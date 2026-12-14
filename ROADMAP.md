@@ -61,8 +61,15 @@
 - [ ] Installer (MSI), auto-update from GitHub releases (#28)
 - [x] English UI option (#29)
 - [x] Accessibility pass, small-screen layout (#30)
-- [ ] Themes (still yellow & blue)
+- [ ] Themes (still yellow & blue) (#59)
 - [x] Reaction mini-game + 2 achievements (#31)
+
+## Design track — *The Holocron* (complete Storybook) (#63)
+- [ ] S0 Split the UI of `index.html` into vanilla JS modules / Web Components, no visual change, one built file kept
+- [ ] S1 Storybook (`@storybook/html-vite`) in `storybook/`, dev only, never shipped in the app
+- [ ] S2 Stories for every component and state: moods, subtitles, listening, drawer tabs, confirmation dialog, achievements, FR/EN, themes, small screen
+- [ ] S3 Interaction, accessibility and visual tests, run in CI
+- [ ] S4 Design system docs (yellow & blue, typography, motion, synthesized sounds) published on GitHub Pages
 
 ---
 
