@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--holo:#6fd8ff}
+:focus-visible{outline:3px solid #ffe066;outline-offset:3px}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:#02030a;color:#d8f3ff;font:16px/1.5 'Chakra Petch',system-ui,sans-serif;overflow:hidden}
@@ -98,7 +99,7 @@ main{position:relative;height:100%;display:flex;flex-direction:column;align-item
 #drives .bar i.full{background:#ff6a5d}
 #drives small{color:#9fb6cc;font-size:12px}
 #fNav{flex-wrap:nowrap!important}
-#fNav button{flex:0 0 40px;padding:0!important}
+#fNav button{flex:0 0 44px;min-height:44px!important;padding:0!important}
 #crumbs{display:flex;flex-wrap:wrap;gap:2px;font-size:13px;min-width:0}
 #crumbs button{min-height:28px!important;padding:0 6px!important;border:0!important;color:#9fe4ff!important;font:13px 'Chakra Petch',sans-serif!important}
 #crumbs span{color:#6fd8ff55;align-self:center}
@@ -116,8 +117,8 @@ main{position:relative;height:100%;display:flex;flex-direction:column;align-item
 #conf #confOk{border-color:#ff6a5d;background:#ff6a5d22;color:#ffb3aa}
 /* Interface adaptable */
 #panel{width:clamp(300px,30vw,400px)}
-main{transition:margin .25s}@media(min-width:761px){body.docked #scrim{display:none}body.docked main{margin-left:clamp(380px,34vw,500px);padding-right:calc(240px*var(--ui,1))}body.docked #log{width:min(100%,860px)!important}body.docked #kb{left:calc(clamp(380px,34vw,500px) + 24px)}}
-@media(max-width:760px){#bar{transform:scale(.8);transform-origin:bottom right;right:10px!important;bottom:10px!important}#mute{left:62px}}
+main{transition:margin .25s}@media(min-width:901px){body.docked #scrim{display:none}body.docked main{margin-left:clamp(380px,34vw,500px);padding-right:calc(240px*var(--ui,1))}body.docked #log{width:min(100%,860px)!important}body.docked #kb{left:calc(clamp(380px,34vw,500px) + 24px)}}
+@media(max-width:900px){#bar{transform:scale(.8);transform-origin:bottom right;right:10px!important;bottom:10px!important}#mute{left:62px}}
 @media(max-height:620px){#bar{transform:scale(.75);transform-origin:bottom right}}
 #panel{position:fixed;top:0;left:0;bottom:0;width:min(320px,86vw);background:radial-gradient(ellipse at 50% 30%,#16233a,#060a14 75%);border-right:1px solid #6fd8ff33;box-shadow:8px 0 30px #000a;padding:24px 20px;z-index:5;transform:translateX(-100%);transition:transform .3s ease;display:flex;flex-direction:column;gap:10px}
 #panel{overflow-y:auto}
@@ -127,6 +128,7 @@ main{transition:margin .25s}@media(min-width:761px){body.docked #scrim{display:n
 #panel h2{margin:0 0 10px;font:600 20px 'Chakra Petch',sans-serif;color:#d8f3ff}
 #panel label{font-size:14px;color:#9fb6cc}
 #panel input{font:16px 'Chakra Petch',sans-serif;padding:12px;border-radius:8px;border:1px solid #6fd8ff44;background:#02030a;color:#d8f3ff}
+#panel select{font:16px 'Chakra Petch',sans-serif;padding:10px;border-radius:8px;border:1px solid #6fd8ff44;background:#02030a;color:#d8f3ff}
 #nmSave{min-height:44px;border:0;border-radius:8px;background:#6fd8ff;color:#02030a;font:600 15px 'Chakra Petch',sans-serif;cursor:pointer}
 #prof{font-size:14px;color:#d8f3ff}
 #prof .ptype{margin:0 0 8px;color:#ffe066}
@@ -231,7 +233,7 @@ main{transition:margin .25s}@media(min-width:761px){body.docked #scrim{display:n
 #st{position:fixed;right:290px;bottom:20px;left:24px;width:auto;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 main{padding-bottom:110px;transition:padding-bottom .25s}
 body:has(#kb.open) main{padding-bottom:200px}
-@media(max-width:760px){#kb{left:16px;transform:none;width:calc(100vw - 32px);bottom:250px}#kb.open{transform:none}main{padding-bottom:260px}}
+@media(max-width:900px){#kb{left:16px;transform:none;width:calc(100vw - 32px);bottom:250px}#kb.open{transform:none}main{padding-bottom:260px}}
 #call,#txt{overflow:visible;background:repeating-linear-gradient(0deg,#6fd8ff0d 0 1px,transparent 1px 3px),radial-gradient(circle at 50% 75%,#1b4a6e,#060a14 70%)!important}
 #call::before{content:"";position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 55%,#6fd8ff 75%,#d8f6ff 80%,transparent 82%);-webkit-mask:radial-gradient(circle,transparent 62%,#000 64%);mask:radial-gradient(circle,transparent 62%,#000 64%);animation:spin 4s linear infinite;opacity:.8;pointer-events:none}
 #call::after{content:"";position:absolute;inset:8px;border-radius:50%;background:repeating-conic-gradient(#6fd8ff88 0 2deg,transparent 2deg 15deg);-webkit-mask:radial-gradient(circle,transparent 86%,#000 88%);mask:radial-gradient(circle,transparent 86%,#000 88%);animation:spin 14s linear infinite reverse;pointer-events:none}
@@ -250,12 +252,13 @@ body:has(#kb.open) main{padding-bottom:200px}
 #bar{transform:scale(var(--ui,1));transform-origin:bottom right}
 #kb{height:calc(68px*var(--ui,1))}#kbIn{font-size:calc(19px*var(--ui,1))}
 #st{font-size:calc(13px*var(--ui,1))}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
 <body>
 <canvas id="cv" aria-hidden="true"></canvas>
 <main>
-<div id="log" aria-live="polite"></div>
+<div id="log" lang="fr" aria-live="polite"></div>
 <div id="bar">
 <button type="button" id="txt" aria-expanded="false" aria-controls="kb" aria-label="Écrire à R2"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5 6 3.5h12l2 2v13l-2 2H6l-2-2z"/><rect x="6.5" y="6" width="11" height="8" rx=".6"/><path d="M8 8.5h6M8 10.5h8M8 12.5h4" stroke-width="1"/><circle cx="8.5" cy="17" r=".9"/><path d="M11.5 17h6"/></svg></button>
 <form id="kb" autocomplete="off"><input id="kbIn" aria-label="Message à R2" maxlength="500"><button id="kbGo" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6"/></svg></button></form>
@@ -284,6 +287,9 @@ body:has(#kb.open) main{padding-bottom:200px}
 <p id="nmOk" aria-live="polite"></p>
 <h3>Son</h3>
 <div class="row"><label for="vol">Volume</label><input id="vol" type="range" min="0" max="1" step="0.05"></div>
+<h3>Mini-jeux</h3>
+<p class="muted" id="reactionStatus" aria-live="polite">Teste tes réflexes : attends le signal puis touche le bouton.</p>
+<button type="button" id="reactionStart">Commencer</button>
 <h3>Succès <span id="succN"></span></h3>
 <ul id="succ"></ul>
 </section>
@@ -306,6 +312,8 @@ body:has(#kb.open) main{padding-bottom:200px}
 <dl id="bInfo"></dl>
 </section>
 <section data-p="sys" hidden>
+<label for="uiLang">Langue de l’interface</label>
+<select id="uiLang"><option value="fr">Français</option><option value="en">English</option></select>
 <div class="loc" hidden>
 <h3>Windows</h3>
 <label class="chk"><input type="checkbox" id="auto"> Lancer R2 au démarrage de Windows</label>
@@ -314,6 +322,7 @@ body:has(#kb.open) main{padding-bottom:200px}
 <label class="chk"><input type="checkbox" data-perm="lire"> Lire les fichiers (tous les lecteurs)</label>
 <label class="chk"><input type="checkbox" data-perm="ecrire"> Créer, écrire, déplacer (zone d’écriture)</label>
 <label class="chk"><input type="checkbox" data-perm="supprimer"> Mettre à la Corbeille (validation à chaque fois)</label>
+<label class="chk"><input type="checkbox" data-perm="notifications"> Notifications Windows</label>
 <label class="chk"><input type="checkbox" data-perm="relance"> Relancer automatiquement l’IA (LM Studio) si elle s’arrête</label>
 <label class="chk"><input type="checkbox" data-perm="encyclo"> Mettre à jour l’encyclopédie chaque semaine (Internet, lecture seule)</label>
 <div class="row"><span class="muted" id="encInfo"></span><button type="button" id="encMaj">Mettre à jour</button></div>
@@ -396,6 +405,92 @@ const $=id=>document.getElementById(id);
 const st=$('st'),cv=$('cv'),cx=cv.getContext('2d'),log=$('log');let sub=null;
 // One continuous conversation with R2, kept in the browser.
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const UI_EN={
+ 'Écrire à R2':'Write to R2','Message à R2':'Message to R2','Envoyer':'Send',
+ 'Parler à R2 (écoute 15 s max)':'Talk to R2 (listens for up to 15 sec)',
+ 'Couper le son':'Mute','Remettre le son':'Unmute','Paramètres':'Settings',
+ 'Centre de contrôle':'Control center','Fermer le tiroir':'Close panel','Sections':'Sections',
+ 'Fichiers':'Files','Puce':'Chip','Système':'System',
+ 'Langue de l’interface':'Interface language','Comment R2 t’appelle':'What should R2 call you?',
+ 'Ton prénom ou surnom':'Your first name or nickname','Enregistrer':'Save','Son':'Sound',
+ 'Volume':'Volume','Succès':'Achievements','Accès rapide':'Quick access','Ce PC':'This PC',
+ 'Accueil':'Home','Dossier parent':'Parent folder','Emplacement':'Location',
+ 'Ouvrir dans l’Explorateur':'Open in File Explorer','Demander à R2':'Ask R2',
+ 'Journal de R2':'R2 activity','Windows':'Windows','Autorisations':'Permissions',
+ 'Lancer R2 au démarrage de Windows':'Launch R2 when Windows starts',
+ 'Accordées une fois : R2 agit ensuite sans redemander. Décoché = outil retiré.':'Granted once: R2 acts without asking again. Unchecked = tool disabled.',
+ 'Lire les fichiers (tous les lecteurs)':'Read files (all drives)',
+ 'Créer, écrire, déplacer (zone d’écriture)':'Create, write, move (write area)',
+ 'Mettre à la Corbeille (validation à chaque fois)':'Move to Recycle Bin (confirm each time)',
+ 'Relancer automatiquement l’IA (LM Studio) si elle s’arrête':'Restart the AI (LM Studio) automatically if it stops',
+ 'Mettre à jour l’encyclopédie chaque semaine (Internet, lecture seule)':'Update the encyclopedia weekly (internet, read-only)',
+ 'Mettre à jour':'Update','Accès aux fichiers':'File access',
+ 'R2 veut mettre à la Corbeille':'R2 wants to move this to the Recycle Bin',
+ 'Récupérable depuis la Corbeille Windows.':'Recoverable from the Windows Recycle Bin.',
+ 'Refuser':'Decline','Mettre à la Corbeille':'Move to Recycle Bin',
+ 'Identification':'Identification','Ton nom':'Your name','Réveiller R2':'Wake R2',
+ 'Il me faut un nom.':'I need a name.','R2 ne sait encore rien de toi.':'R2 does not know anything about you yet.',
+ 'Camp':'Side','Boisson':'Drink','Rythme':'Routine','Paysage':'Landscape','Sabre':'Lightsaber',
+ 'Perso préféré':'Favorite character','Sport ou canapé':'Active or relaxed','Musique':'Music',
+ 'Destination rêvée':'Dream destination','Animal':'Animal','Métier':'Job',
+ 'Rébellion ou Empire':'Rebellion or Empire','Plat préféré':'Favorite food',
+ 'Dernier film':'Last movie','Talent caché':'Hidden talent',
+ 'Le créateur':'The creator','Débloqué : module de traduction actif.':'Unlocked: translation module active.',
+ 'connecté':'connected','injoignable':'unreachable','Modèle':'Model','Chargé':'Loaded',
+ 'oui':'yes','non':'no','désactivée':'disabled','relance en cours…':'restarting…',
+ 'échec :':'failure:','veille':'idle','relance':'restart','Dernière réponse':'Last response',
+ 'Encyclopédie':'Encyclopedia','vide':'empty','Mémoire':'Memory','messages':'messages',
+ 'Pont R2 injoignable.':'R2 bridge is unreachable.','Lecture impossible.':'Could not read the file.',
+ 'Aucune action pour l’instant.':'No activity yet.','Fichier : ':'File: ','Dossier : ':'Folder: ',
+ 'Lecture : ':'Read: ','Écriture : ':'Write: ','Suppression : Corbeille, après ta validation.':'Deletion: Recycle Bin, after your confirmation.',
+ 'R2 t’appellera ':'R2 will call you ','libres sur ':' free of ','Clé USB':'USB drive',
+ 'Disque local':'Local disk','Clé USB':'USB drive','fiches':'entries','à jour du':'updated on',
+ 'Encyclopédie pas encore téléchargée.':'Encyclopedia has not been downloaded yet.',
+ 'Téléchargement du module de traduction…':'Downloading translation module…',
+ 'R2 écrit':'R2 is typing','☆ Le créateur':'☆ The creator','★ Le créateur':'★ The creator'
+};
+const UI_FR=Object.fromEntries(Object.entries(UI_EN).map(([fr,en])=>[en,fr]));
+let uiLang=ls.get('r2_ui_lang')==='en'?'en':'fr';
+function localize(root){
+ const dict=uiLang==='en'?UI_EN:UI_FR;
+ const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+ while(walk.nextNode()){
+  const node=walk.currentNode;
+  if(node.parentElement&&node.parentElement.closest('#log'))continue;
+  const text=node.nodeValue,trimmed=text.trim();
+  if(dict[trimmed]){node.nodeValue=text.replace(trimmed,dict[trimmed]);continue}
+  for(const [from,to] of Object.entries(dict)){
+   if(from.endsWith(' ')&&text.startsWith(from)){node.nodeValue=to+text.slice(from.length);break}
+   if(from.startsWith(' ')&&text.endsWith(from)){node.nodeValue=text.slice(0,-from.length)+to;break}
+  }
+ }
+ const elements=root.nodeType===Node.ELEMENT_NODE?[root,...root.querySelectorAll('*')]:[];
+ for(const el of elements)for(const attr of ['aria-label','placeholder','title']){
+  const value=el.getAttribute(attr),translated=dict[value];
+  if(translated&&translated!==value)el.setAttribute(attr,translated);
+ }
+}
+function setUiLanguage(lang){
+ uiLang=lang==='en'?'en':'fr';
+ ls.set('r2_ui_lang',uiLang);
+ document.documentElement.lang=uiLang;
+ $('uiLang').value=uiLang;
+ localize(document.body);
+}
+const uiObserver=new MutationObserver(records=>{
+ for(const record of records){
+  if(record.type==='attributes'){localize(record.target);continue}
+  for(const node of record.addedNodes){
+   if(node.nodeType===Node.ELEMENT_NODE)localize(node);
+   else if(node.nodeType===Node.TEXT_NODE&&node.parentElement)localize(node.parentElement);
+  }
+ }
+});
+uiObserver.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-label','placeholder','title']});
+document.documentElement.lang=uiLang;
+$('uiLang').value=uiLang;
+localize(document.body);
+$('uiLang').addEventListener('change',e=>setUiLanguage(e.target.value));
 const hist=(()=>{try{const h=JSON.parse(ls.get('r2_hist')||'[]');return Array.isArray(h)?h.filter(m=>m&&(m.role==='user'||m.role==='assistant')&&typeof m.content==='string').slice(-60):[]}catch(e){return[]}})();
 function saveHist(){if(hist.length)ls.set('r2_hist',JSON.stringify(hist.slice(-60)))}
 let SIL=2500,vol=+(()=>{try{return localStorage.getItem('r2_vol')}catch(e){return 0}})()||1,outG=null,muted=(()=>{try{return localStorage.getItem("r2_mute")==="1"}catch(e){return false}})(),ac=null,master,an,buf,busy=false,cur=P.curieux,scale=.05,target=.05,col='#6fd8ff',talkEnd=0;
@@ -462,12 +557,13 @@ function speak(m,text,suite){
  return t;
 }
 // Background: deep stars + holographic wave following the real sound.
-const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
 const stars=Array.from({length:260},()=>({x:Math.random()*2-1,y:Math.random()*2-1,z:Math.random()}));
 function size(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio}
 const ro=new ResizeObserver(size);ro.observe(document.body);size();
 const cc=[111,216,255]; // displayed color, slides toward col
 function draw(ts){
+ const still=motionPreference.matches;
  const W=cv.width,H=cv.height,mid=H*.3,dpr=devicePixelRatio;
  cx.fillStyle='#02030a';cx.fillRect(0,0,W,H);
  for(const s of stars){
@@ -858,12 +954,50 @@ const LOCAL=!!window.R2LOCAL;let curTab='r2',bTimer=0,fCur='';
 if(LOCAL)document.querySelectorAll('#panel .loc').forEach(e=>e.hidden=false);
 const api=(p,o)=>fetch(p,o).then(r=>r.json());
 // Succès : un par mini-jeu (on en ajoutera d'autres ici)
-const SUCCES=()=>[{nom:'Le créateur',detail:unlocked?'Débloqué : module de traduction actif.':'',fait:unlocked,part:unlocked?1:qi/10}];
+let reactionPlayed=store.get('r2_reaction_played')==='1';
+let reactionFast=store.get('r2_reaction_fast')==='1';
+const storedReactionBest=Number(store.get('r2_reaction_best'));
+let reactionBest=Number.isFinite(storedReactionBest)&&storedReactionBest>0?storedReactionBest:0;
+let reactionPhase='idle',reactionSignalAt=0,reactionTimer=0;
+function reactionOutcome(phase,signalAt,clickedAt){
+ if(phase==='waiting'||clickedAt<signalAt)return {early:true,time:0,fast:false};
+ const time=Math.round(clickedAt-signalAt);
+ return {early:false,time,fast:time<=350};
+}
+const SUCCES=()=>[
+ {nom:'Le créateur',detail:unlocked?'Débloqué : module de traduction actif.':'',fait:unlocked,part:unlocked?1:qi/10},
+ {nom:'Réflexes de droïde',detail:reactionPlayed?'Meilleur temps : '+reactionBest+' ms.':'',fait:reactionPlayed,part:reactionPlayed?1:0},
+ {nom:'Réflexes éclair',detail:reactionFast?'Réaction en 350 ms ou moins.':'',fait:reactionFast,part:reactionFast?1:0}
+];
 function renderSucc(){const ul=$('succ');ul.textContent='';const L=SUCCES();$('succN').textContent='· '+L.filter(x=>x.fait).length+' / '+L.length;
  for(const x of SUCCES()){const li=document.createElement('li');if(x.fait)li.className='fait';
   const n=document.createElement('b');n.textContent=(x.fait?'★ ':'☆ ')+x.nom;const d=document.createElement('small');d.textContent=x.detail;d.hidden=!x.detail;
   const bar=document.createElement('span');bar.className='bar';const i=document.createElement('i');i.style.width=Math.round(x.part*100)+'%';bar.append(i);
   li.append(n,d,bar);ul.append(li)}}
+function startReactionGame(){
+ reactionPhase='waiting';$('reactionStart').textContent='Trop tôt ?';$('reactionStatus').textContent='Attends le signal…';
+ reactionTimer=setTimeout(()=>{
+  if(reactionPhase!=='waiting')return;
+  reactionSignalAt=performance.now();reactionPhase='ready';
+  $('reactionStart').textContent='Maintenant !';$('reactionStatus').textContent='À toi !';
+ },800+Math.random()*1800);
+}
+$('reactionStart').addEventListener('click',()=>{
+ if(reactionPhase==='idle'||reactionPhase==='done'){startReactionGame();return}
+ const result=reactionOutcome(reactionPhase,reactionSignalAt,performance.now());
+ if(result.early){
+  clearTimeout(reactionTimer);reactionPhase='idle';
+  $('reactionStart').textContent='Recommencer';$('reactionStatus').textContent='Trop tôt ! Recommence.';
+  return;
+ }
+ reactionPhase='done';reactionPlayed=true;
+ if(!reactionBest||result.time<reactionBest){reactionBest=result.time;store.set('r2_reaction_best',String(reactionBest))}
+ store.set('r2_reaction_played','1');
+ if(result.fast){reactionFast=true;store.set('r2_reaction_fast','1')}
+ $('reactionStart').textContent='Rejouer';
+ $('reactionStatus').textContent='Ton temps : '+result.time+' ms.';
+ renderSucc();
+});
 function tabOpen(t){curTab=t;clearInterval(bTimer);
  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
  document.querySelectorAll('#panel section').forEach(s=>s.hidden=s.dataset.p!==t);
@@ -923,6 +1057,8 @@ async function bStatus(){const dl=$('bInfo');try{const j=await api('/api/status'
  const row=(k,v,c)=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;if(c)dd.className=c;dl.append(dt,dd)};
  row('LM Studio',j.lmstudio?'connecté':'injoignable',j.lmstudio?'ok':'ko');row('Modèle',j.model);row('Chargé',j.loaded?'oui':'non',j.loaded?'ok':'ko');
  const w=j.watchdog;if(w)row('Relance auto',!w.on?'désactivée':w.state==='restarting'?'relance en cours…':w.state==='failed'?'échec : '+(w.lastError||'3 essais'):'veille'+(w.attempts?' ('+w.attempts+' relance'+(w.attempts>1?'s':'')+')':''),w.state==='failed'?'ko':'ok');
+ try{const h=await api('/api/health');row('CPU',h.cpuPercent+' %');row('Mémoire vive',fmt(h.memory.totalBytes-h.memory.freeBytes)+' utilisée / '+fmt(h.memory.totalBytes));
+  const disks=h.disks.filter(d=>d.totalBytes>0);row('Disques',disks.length?disks.map(d=>d.id+' '+fmt(d.freeBytes)+' libres sur '+fmt(d.totalBytes)).join(' · '):'Mesure en cours…')}catch(e){row('Santé du système','indisponible','ko')}
  row('Vitesse',j.tps?j.tps+' jetons/s':'—');row('Dernière réponse',j.last?new Date(j.last).toLocaleTimeString('fr-FR'):'—');try{const e=await api('/api/encyclo');row('Encyclopédie',e.pages?e.pages+' fiches'+(e.busy?' (mise à jour…)':''):'vide',e.pages?'ok':'ko')}catch(_){}
  row('Mémoire',hist.length+' messages')}
  catch(e){dl.textContent='Pont R2 injoignable.'}}
