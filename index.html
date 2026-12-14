@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>R2-D2</title>
+<meta name="claude:search" content="Chatbot vocal fan-made qui répond comme le droïde astromécano R2-D2 : bips et sifflements synthétisés avec un sous-titre jaune en français. Écran épuré : champ d'étoiles, onde holographique qui vibre selon son humeur, et un seul bouton micro rond.">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--holo:#6fd8ff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#02030a;color:#d8f3ff;font:16px/1.5 'Chakra Petch',system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+main{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:16px 16px 28px;gap:28px}
+#sub{max-width:34ch;text-align:center;color:#ffe066;font:600 clamp(18px,3.2vw,24px)/1.35 'Chakra Petch',sans-serif;text-shadow:0 2px 6px #000,0 0 2px #000;cursor:pointer;min-height:2.7em;transition:opacity .3s}
+.naboo{display:inline-flex;gap:1px;vertical-align:-.25em;filter:drop-shadow(0 0 4px #ffe06688)}
+.gl{width:.75em;height:1.05em;fill:none;stroke:#ffe066;stroke-width:2;stroke-linecap:square}.gl circle{fill:#ffe066;stroke:none}
+#bub{position:fixed;top:0;right:20px;display:flex;flex-direction:column;gap:6px;align-items:center;padding:10px 16px 12px;border-radius:0 0 12px 12px;border:1px solid #ffe06655;border-top:0;transform-origin:top;background:#0a0d18cc;color:#ffe066;font:600 13px 'Chakra Petch',sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;animation:pop .5s cubic-bezier(.2,1.6,.4,1),questGlow 1.1s ease-in-out .5s infinite;z-index:2}
+#bub[hidden]{display:none}
+#bub:focus-visible{outline:2px solid #ffe066;outline-offset:3px}
+@keyframes pop{from{transform:translateY(-100%);opacity:0}}
+#bub .naboo{font-size:20px}
+#bub::after{content:"!";position:absolute;top:6px;right:-10px;width:18px;height:18px;border-radius:50%;background:#ffe066;color:#02030a;font:800 13px/18px 'Chakra Petch',sans-serif;text-align:center;box-shadow:0 0 10px #ffe066;animation:quest 1s ease-in-out infinite}
+@keyframes quest{0%,100%{transform:translateY(0) scale(1);opacity:1}50%{transform:translateY(-3px) scale(1.15);opacity:.55}}
+@keyframes questGlow{0%,100%{box-shadow:0 0 0 #ffe06600;border-color:#ffe06655}50%{box-shadow:0 0 22px #ffe066aa,0 0 6px #ffe066;border-color:#ffe066}}
+@keyframes glow{50%{box-shadow:0 0 18px #ffe06655}}
+@media(prefers-reduced-motion:reduce){#bub,#bub::after{animation:none}}
+#drw{position:fixed;top:14px;left:14px;width:44px;height:44px;border:0;border-radius:10px;background:#0a0d18aa;cursor:pointer;z-index:3;display:grid;place-items:center}
+#drw svg{width:22px;height:22px;fill:none;stroke:#6fd8ff;stroke-width:2;stroke-linecap:round}
+#mute{position:fixed;top:14px;left:66px;width:44px;height:44px;border:0;border-radius:10px;background:#0a0d18aa;cursor:pointer;z-index:3;display:grid;place-items:center}
+#mute svg{width:22px;height:22px;fill:none;stroke:#6fd8ff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#mute .off,#mute[aria-pressed=true] .on{display:none}#mute[aria-pressed=true] .off{display:inline}#mute[aria-pressed=true] svg{stroke:#ff6a5d}
+#mute:focus-visible,#drw:focus-visible,#panel :focus-visible{outline:2px solid #ffe066;outline-offset:2px}
+#scrim{position:fixed;inset:0;background:#0008;z-index:4}
+#panel{display:flex;flex-direction:column;gap:8px}
+#tabs{display:flex;gap:4px;margin:4px 0 10px;border-bottom:1px solid #6fd8ff22;padding-bottom:8px}
+#tabs button{flex:1;display:grid;justify-items:center;gap:3px;padding:8px 2px;border:0;border-radius:8px;background:none;color:#6fd8ff99;font:600 10px 'Chakra Petch',sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;min-height:52px}
+#tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#tabs span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tabs button{min-width:0}
+#tabs button[aria-selected=true]{color:#ffe066;background:#ffe06612;box-shadow:inset 0 -2px 0 #ffe066}
+#tabs button:hover{color:#d8f3ff}
+#panel section{display:flex;flex-direction:column;gap:8px;min-height:0;flex:1}
+#panel section[hidden]{display:none}
+#panel .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#panel .row label{flex:1}
+#panel input[type=range]{flex:1;accent-color:#6fd8ff;padding:0;border:0;background:none}
+#panel .muted{color:#9fb6cc;font-size:13px;margin:0}
+#panel code{font:12px ui-monospace,Consolas,monospace;color:#9fe4ff;word-break:break-all}
+#panel section button:not(#nmSave):not(.open):not(.del){min-height:40px;border:1px solid #6fd8ff55;border-radius:8px;background:none;color:#6fd8ff;font:600 13px 'Chakra Petch',sans-serif;cursor:pointer;padding:0 12px}
+#fList{list-style:none;margin:0;padding:0;overflow-y:auto;max-height:38vh;border:1px solid #6fd8ff22;border-radius:8px}
+#fList li button{width:100%;text-align:left;border:0!important;border-radius:0!important;min-height:34px!important;color:#d8f3ff!important;font:14px 'Chakra Petch',sans-serif!important;display:flex;justify-content:space-between;gap:8px}
+#fList li button:hover{background:#6fd8ff14!important}
+#fList small{color:#6fd8ff88}
+#fText{max-height:26vh;overflow:auto;margin:0;padding:8px;background:#02030a;border-radius:8px;font:12px ui-monospace,Consolas,monospace;color:#cfe8f5;white-space:pre-wrap}
+#fLog{list-style:none;padding:0;margin:0;display:grid;gap:4px;font-size:12px}
+#bInfo{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0;font-size:14px}
+#bInfo dt{color:#9fb6cc}#bInfo dd{margin:0;color:#d8f3ff;overflow-wrap:anywhere}
+#bInfo .ok{color:#5aff7a}#bInfo .ko{color:#ff6a5d}
+#panel .chk{display:flex;gap:8px;align-items:center;font-size:14px;color:#d8f3ff}
+/* Tiroir v2 : rail vertical + contenu */
+#panel [hidden]{display:none!important}
+#panel{width:min(100vw,clamp(380px,34vw,500px))!important;padding:0!important;display:grid!important;grid-template-columns:76px 1fr;grid-template-rows:auto 1fr;gap:0!important;overflow:hidden!important}
+#panel>h2{grid-column:2;margin:0!important;padding:22px 56px 14px 22px;font-size:20px!important;border-bottom:1px solid #6fd8ff1f}
+#pClose{top:12px!important;right:10px!important}
+#tabs{grid-row:1/3;grid-column:1;flex-direction:column;gap:6px!important;margin:0!important;padding:16px 8px!important;border:0!important;border-right:1px solid #6fd8ff1f!important;background:#02030a66}
+#tabs button{flex:0 0 auto!important;min-height:64px!important;font-size:11px!important;letter-spacing:.02em!important;text-transform:none!important;gap:5px!important;padding:8px 2px!important}
+#tabs svg{width:24px!important;height:24px!important}
+#tabs button[aria-selected=true]{box-shadow:inset 3px 0 0 #ffe066!important}
+#panel section{grid-column:2;overflow-y:auto;padding:18px 22px 28px;gap:14px!important}
+#panel section h3{margin:10px 0 0!important;font-size:12px!important}
+#panel label{font-size:14px!important}
+#panel .muted{font-size:14px!important;line-height:1.5}
+#panel .row{gap:12px!important}
+#panel .row label{flex:0 0 auto!important;min-width:90px}
+#fList{max-height:none!important;flex:1 1 auto;min-height:120px}
+#fList li button{min-height:40px!important;padding:0 12px!important;font-size:15px!important}
+#fText{max-height:30vh!important;font-size:13px!important}
+#fLog{font-size:13px!important;gap:6px!important}
+#fLog li{padding:6px 8px;border-radius:6px;background:#6fd8ff0d}
+#bInfo{gap:10px 16px!important;font-size:15px!important}
+#places{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+#places button{display:grid!important;justify-items:center;gap:6px;padding:12px 6px!important;min-height:84px!important;border:1px solid #6fd8ff22!important;background:#6fd8ff08!important;color:#d8f3ff!important;font:600 13px 'Chakra Petch',sans-serif!important}
+#places button:hover,#drives button:hover{background:#6fd8ff18!important;border-color:#6fd8ff66!important}
+#places svg,.dIco svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#drives{display:grid;gap:8px}
+#succ{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#succ li{display:grid;gap:6px;padding:12px;border:1px solid #6fd8ff22;border-radius:10px;background:#6fd8ff08}
+#succ li.fait{border-color:#ffe06666;background:#ffe0660d}
+#succ b{font-size:15px;color:#d8f3ff}#succ li.fait b{color:#ffe066}
+#succ small{color:#9fb6cc;font-size:13px}
+#succ .bar{height:6px;border-radius:3px;background:#ffffff14;overflow:hidden}#succ .bar i{display:block;height:100%;background:#6fd8ff}#succ li.fait .bar i{background:#ffe066}
+#drives button{display:grid!important;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;text-align:left;padding:10px 12px!important;min-height:64px!important;border:1px solid #6fd8ff22!important;background:#6fd8ff08!important;color:#d8f3ff!important;font:600 14px 'Chakra Petch',sans-serif!important}
+#drives .dIco{grid-row:1/4;color:#6fd8ff}
+#drives button.usb .dIco{color:#ffe066}
+#drives .bar{height:6px;border-radius:3px;background:#ffffff14;overflow:hidden}
+#drives .bar i{display:block;height:100%;background:#6fd8ff}
+#drives .bar i.full{background:#ff6a5d}
+#drives small{color:#9fb6cc;font-size:12px}
+#fNav{flex-wrap:nowrap!important}
+#fNav button{flex:0 0 40px;padding:0!important}
+#crumbs{display:flex;flex-wrap:wrap;gap:2px;font-size:13px;min-width:0}
+#crumbs button{min-height:28px!important;padding:0 6px!important;border:0!important;color:#9fe4ff!important;font:13px 'Chakra Petch',sans-serif!important}
+#crumbs span{color:#6fd8ff55;align-self:center}
+#fList li button .ic{width:22px;flex:0 0 22px;text-align:center}
+#fList li button .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fDir{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}
+#conf{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#000a}
+#conf[hidden]{display:none}
+#conf .box{width:min(92vw,460px);display:grid;gap:12px;padding:22px;border:1px solid #ff6a5d88;border-radius:14px;background:#0a0f1c;box-shadow:0 0 40px #ff6a5d33}
+#conf h2{margin:0;font:700 18px 'Chakra Petch',sans-serif;color:#ffb3aa}
+#conf code{font:13px ui-monospace,Consolas,monospace;color:#d8f3ff;word-break:break-all;padding:8px;border-radius:8px;background:#02030a}
+#conf .muted{margin:0;color:#9fb6cc;font-size:14px}
+#conf .row{display:flex;gap:10px;justify-content:flex-end}
+#conf button{min-height:44px;padding:0 16px;border-radius:8px;font:600 14px 'Chakra Petch',sans-serif;cursor:pointer;border:1px solid #6fd8ff55;background:none;color:#6fd8ff}
+#conf #confOk{border-color:#ff6a5d;background:#ff6a5d22;color:#ffb3aa}
+/* Interface adaptable */
+#panel{width:clamp(300px,30vw,400px)}
+main{transition:margin .25s}@media(min-width:761px){body.docked #scrim{display:none}body.docked main{margin-left:clamp(380px,34vw,500px);padding-right:calc(240px*var(--ui,1))}body.docked #log{width:min(100%,860px)!important}body.docked #kb{left:calc(clamp(380px,34vw,500px) + 24px)}}
+@media(max-width:760px){#bar{transform:scale(.8);transform-origin:bottom right;right:10px!important;bottom:10px!important}#mute{left:62px}}
+@media(max-height:620px){#bar{transform:scale(.75);transform-origin:bottom right}}
+#panel{position:fixed;top:0;left:0;bottom:0;width:min(320px,86vw);background:radial-gradient(ellipse at 50% 30%,#16233a,#060a14 75%);border-right:1px solid #6fd8ff33;box-shadow:8px 0 30px #000a;padding:24px 20px;z-index:5;transform:translateX(-100%);transition:transform .3s ease;display:flex;flex-direction:column;gap:10px}
+#panel{overflow-y:auto}
+#panel.open{transform:none}
+#pClose{position:absolute;top:14px;right:12px;width:44px;height:44px;border:0;background:none;color:#6fd8ff;font-size:26px;line-height:1;cursor:pointer;border-radius:8px}
+#pClose:hover{background:#6fd8ff1a}
+#panel h2{margin:0 0 10px;font:600 20px 'Chakra Petch',sans-serif;color:#d8f3ff}
+#panel label{font-size:14px;color:#9fb6cc}
+#panel input{font:16px 'Chakra Petch',sans-serif;padding:12px;border-radius:8px;border:1px solid #6fd8ff44;background:#02030a;color:#d8f3ff}
+#nmSave{min-height:44px;border:0;border-radius:8px;background:#6fd8ff;color:#02030a;font:600 15px 'Chakra Petch',sans-serif;cursor:pointer}
+#prof{font-size:14px;color:#d8f3ff}
+#prof .ptype{margin:0 0 8px;color:#ffe066}
+#prof ul{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+#prof li{display:flex;justify-content:space-between;gap:10px}
+#prof li span{color:#9fb6cc}
+#prof li b{font-weight:600;text-align:right}
+#panel h3{margin:14px 0 4px;font:600 13px 'Chakra Petch',sans-serif;color:#9fb6cc;letter-spacing:.08em;text-transform:uppercase}
+#nmOk{margin:0;font-size:13px;color:#ffe066;min-height:1em}
+/* Bouton R2 + ouverture holo du tiroir */
+#drw{border:1px solid #6fd8ff55;box-shadow:0 0 0 0 #ffe06600;transition:box-shadow .25s,border-color .25s,transform .15s}
+#drw svg{width:26px;height:26px;stroke:#ffe066;stroke-width:1.6;stroke-linejoin:round;filter:drop-shadow(0 0 3px #ffe06688)}
+#drw:hover,#drw:focus-visible{border-color:#ffe066;box-shadow:0 0 14px #6fd8ff66,inset 0 0 8px #6fd8ff33}
+#drw:active{transform:scale(.92)}
+#drw[aria-expanded=true] svg{animation:r2blink 1.2s steps(2) 2}
+@keyframes r2blink{50%{stroke:#6fd8ff}}
+#panel.open{animation:holoIn .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes holoIn{0%{clip-path:inset(0 100% 0 0);filter:brightness(2.2) saturate(.4)}35%{filter:brightness(1.6)}55%{opacity:.75}62%{opacity:1}70%{opacity:.85}100%{clip-path:inset(0 0 0 0);filter:none;opacity:1}}
+#panel::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:9;background:linear-gradient(90deg,transparent 0,#6fd8ff00 40%,#6fd8ffaa 49%,#ffe066 50%,#6fd8ff00 51%,transparent);background-size:300% 100%;background-position:120% 0;opacity:0}
+#panel.open::after{animation:scanX .55s ease-out}
+@keyframes scanX{0%{opacity:1;background-position:120% 0}90%{opacity:1}100%{opacity:0;background-position:-20% 0}}
+#panel::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:8;background:repeating-linear-gradient(0deg,#6fd8ff08 0 1px,transparent 1px 3px)}
+#panel.open nav button,#panel.open [role=tab]{animation:tabIn .35s both}
+#panel.open nav button:nth-child(2),#panel.open [role=tab]:nth-child(2){animation-delay:.08s}
+#panel.open nav button:nth-child(3),#panel.open [role=tab]:nth-child(3){animation-delay:.14s}
+#panel.open nav button:nth-child(4),#panel.open [role=tab]:nth-child(4){animation-delay:.2s}
+@keyframes tabIn{from{opacity:0;transform:translateX(-14px);filter:drop-shadow(0 0 6px #ffe066)}}
+#panel.open section:not([hidden]){animation:secIn .4s .18s both}
+@keyframes secIn{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){#panel{transition:none}#panel.open,#panel.open::after,#panel.open nav button,#panel.open [role=tab],#panel.open section,#drw svg{animation:none!important}}
+#pop{position:fixed;inset:0;z-index:7;display:grid;place-items:center;background:#02030a66;backdrop-filter:blur(3px);padding:16px}
+#pop[hidden]{display:none}
+#pop .box{width:min(340px,100%);display:flex;flex-direction:column;gap:12px;padding:22px;border:1px solid #6fd8ff88;border-radius:6px;background:#06101ecc;box-shadow:0 0 30px #6fd8ff33,inset 0 0 20px #6fd8ff14;animation:popIn .35s cubic-bezier(.2,1.4,.4,1)}
+#popT{margin:0;font:600 13px 'Chakra Petch',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#6fd8ff;text-align:center}
+#popIn{font:600 18px 'Chakra Petch',sans-serif;text-align:center;padding:12px;border-radius:4px;border:1px solid #6fd8ff55;background:#02030acc;color:#ffe066}
+#popOk{min-height:44px;border:0;border-radius:4px;background:#6fd8ff;color:#02030a;font:700 16px 'Chakra Petch',sans-serif;letter-spacing:.1em;cursor:pointer}
+#pop :focus-visible{outline:2px solid #ffe066;outline-offset:2px}
+@keyframes popIn{from{transform:scale(.85);opacity:0}}
+@media(prefers-reduced-motion:reduce){#pop .box{animation:none}}
+#bar{display:flex;align-items:center;gap:14px;width:min(640px,100%)}
+#kb{flex:1;display:flex;align-items:center;height:56px;border-radius:28px;padding:0 6px 0 20px;background:radial-gradient(ellipse at 50% 30%,#16233a,#060a14 75%);box-shadow:0 0 0 1px #6fd8ff33,0 8px 30px #000a;transition:box-shadow .2s}
+#kb:focus-within{box-shadow:0 0 0 1px #6fd8ff99,0 0 24px #6fd8ff33}
+#kbIn{flex:1;min-width:0;border:0;background:none;color:#d8f3ff;font:16px 'Chakra Petch',sans-serif;outline:none}
+#kbIn::placeholder{color:#6fd8ff77}
+#kbGo{width:44px;height:44px;border:0;border-radius:50%;background:none;cursor:pointer;display:grid;place-items:center}
+#kbGo svg{width:22px;height:22px;fill:none;stroke:#6fd8ff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px #6fd8ff)}
+#kbGo:hover{background:#6fd8ff1a}
+#kbGo:focus-visible{outline:2px solid #ffe066}
+#log{width:min(640px,100%);flex:0 1 auto;max-height:40vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:40px 4px 6px;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 70px);mask-image:linear-gradient(transparent,#000 70px)}
+#log::-webkit-scrollbar{display:none}
+#log>:first-child{margin-top:auto}
+.msg{max-width:85%;font:600 17px/1.4 'Chakra Petch',sans-serif;overflow-wrap:anywhere;animation:msgIn .22s ease-out}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}}
+.msg .w{opacity:0;animation:wIn .18s ease-out forwards}
+@keyframes wIn{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.msg .w{opacity:1;animation:none}}
+.msg.me{align-self:flex-end;text-align:right;color:#bfe9ff}
+.msg.r2{align-self:flex-start;color:#ffe066;text-shadow:0 2px 6px #000;cursor:pointer}
+.mood{display:flex;align-items:center;gap:6px;font:600 10px 'Chakra Petch',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--m);margin-bottom:2px}
+.mood::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--m);box-shadow:0 0 6px var(--m)}
+.typing{display:flex;gap:5px;padding:13px 16px}
+.typing i{width:7px;height:7px;border-radius:50%;background:#6fd8ff;animation:dot 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{50%{opacity:.25;transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.msg,.typing i{animation:none}}
+#st{font-size:13px;color:#6fd8ff99;min-height:1em;text-align:center}
+/* Bouton micro : viseur de vaisseau */
+#mic,#call,#txt{position:relative;width:88px;height:88px;border:0;border-radius:50%;padding:0;cursor:pointer;background:radial-gradient(circle at 50% 40%,#16233a,#060a14 70%);box-shadow:0 0 0 1px #6fd8ff33,0 8px 30px #000a;display:grid;place-items:center;transition:transform .2s,box-shadow .3s}
+#mic:hover,#call:hover,#txt:hover{transform:scale(1.05)}
+#mic svg.ico,#call svg.ico,#txt svg.ico{width:30px;height:30px;fill:none;stroke:var(--holo);stroke-width:1.8;stroke-linecap:round;filter:drop-shadow(0 0 6px #6fd8ff)}
+#mic[aria-pressed=true],#call[aria-pressed=true]{box-shadow:0 0 0 1px #ff3b3066,0 0 34px #ff3b3055}
+#mic[aria-pressed=true] svg.ico,#call[aria-pressed=true] svg.ico{stroke:#ff6a5d;filter:drop-shadow(0 0 6px #ff3b30)}
+#call[aria-pressed=true]{animation:ring 1.4s ease-in-out infinite}
+@keyframes ring{50%{box-shadow:0 0 0 1px #5aff7a,0 0 30px #5aff7a66,inset 0 0 20px #5aff7a22}}
+#mic:disabled,#call:disabled{opacity:.35;cursor:default}
+#mic:focus-visible,#call:focus-visible,#txt:focus-visible{outline:2px solid #ffe066;outline-offset:6px}
+/* Démarrage : simple pulsation */
+#boot{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#02030a;transition:opacity .7s;cursor:pointer;border:0;width:100%;padding:0}
+#boot.off{opacity:0;pointer-events:none}
+#boot i{width:14px;height:14px;border-radius:50%;background:var(--holo);box-shadow:0 0 20px #6fd8ff,0 0 60px #6fd8ff88;animation:pulse 1.6s ease-in-out infinite}
+#boot.ready i{background:#ff4a3d;box-shadow:0 0 20px #ff4a3d,0 0 60px #ff4a3d88}
+@keyframes pulse{50%{transform:scale(1.8);opacity:.5}}
+@media(prefers-reduced-motion:reduce){#boot i{animation:none!important}}
+
+/* Style carte jeu vidéo (comme le pop-up du prénom) pour la barre et le micro */
+#kb{border-radius:6px;background:#06101ecc;box-shadow:0 0 0 1px #6fd8ff88,0 0 30px #6fd8ff33,inset 0 0 20px #6fd8ff14}
+#kb:focus-within{box-shadow:0 0 0 1px #6fd8ff,0 0 34px #6fd8ff55,inset 0 0 20px #6fd8ff22}
+#kbIn{font-weight:600;color:#ffe066}
+#kbGo{border-radius:4px}
+#call[aria-pressed=true]{box-shadow:0 0 0 1px #5aff7a,0 0 30px #5aff7a55,inset 0 0 20px #5aff7a22}#call[aria-pressed=true] svg.ico{stroke:#5aff7a;filter:drop-shadow(0 0 6px #5aff7a)}
+#bar{position:fixed;right:28px;bottom:28px;width:250px;height:230px;display:block;z-index:3;pointer-events:none}
+#bar>button{position:absolute;pointer-events:auto}
+#call{right:0;top:120px;width:110px!important;height:110px!important}
+#call svg.ico{width:42px!important;height:42px!important}
+#mic{right:21px;top:10px;width:68px!important;height:68px!important}
+#mic svg.ico{width:26px!important;height:26px!important}
+#txt{right:124px;top:62px;width:88px;height:88px}
+#txt svg.ico{width:30px;height:30px}
+#kb{position:fixed;left:24px;right:256px;bottom:110px;transform:translateX(20px);width:auto;height:68px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:3}
+#kb.open{opacity:1;transform:none;pointer-events:auto}
+#kbIn{font-size:19px}
+#txt[aria-expanded=true]{box-shadow:0 0 0 1px #ffe06699,0 0 30px #ffe06644}
+#txt[aria-expanded=true] svg.ico{stroke:#ffe066;filter:drop-shadow(0 0 6px #ffe066)}
+#st{position:fixed;right:290px;bottom:20px;left:24px;width:auto;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{padding-bottom:110px;transition:padding-bottom .25s}
+body:has(#kb.open) main{padding-bottom:200px}
+@media(max-width:760px){#kb{left:16px;transform:none;width:calc(100vw - 32px);bottom:250px}#kb.open{transform:none}main{padding-bottom:260px}}
+#call,#mic,#txt{overflow:visible;background:repeating-linear-gradient(0deg,#6fd8ff0d 0 1px,transparent 1px 3px),radial-gradient(circle at 50% 75%,#1b4a6e,#060a14 70%)!important}
+#call::before{content:"";position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 55%,#6fd8ff 75%,#d8f6ff 80%,transparent 82%);-webkit-mask:radial-gradient(circle,transparent 62%,#000 64%);mask:radial-gradient(circle,transparent 62%,#000 64%);animation:spin 4s linear infinite;opacity:.8;pointer-events:none}
+#call::after{content:"";position:absolute;inset:8px;border-radius:50%;background:repeating-conic-gradient(#6fd8ff88 0 2deg,transparent 2deg 15deg);-webkit-mask:radial-gradient(circle,transparent 86%,#000 88%);mask:radial-gradient(circle,transparent 86%,#000 88%);animation:spin 14s linear infinite reverse;pointer-events:none}
+#call svg.ico{animation:flick 3.2s steps(1) infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes flick{0%,100%{opacity:1}47%{opacity:.55}49%{opacity:1}83%{opacity:.75}85%{opacity:1}}
+#call[aria-pressed=true]::before{background:conic-gradient(from 0deg,transparent 0 40%,#5aff7a 70%,#d8ffe0 78%,transparent 80%);animation-duration:1.4s}
+@media(prefers-reduced-motion:reduce){#call::before,#call::after,#call svg.ico{animation:none}}
+#call[aria-pressed=true]{background:repeating-linear-gradient(0deg,#5aff7a12 0 1px,transparent 1px 3px),radial-gradient(circle at 50% 75%,#1f6e3a,#060a14 70%)!important}
+#call[aria-pressed=true]::after{background:repeating-conic-gradient(#5aff7a99 0 2deg,transparent 2deg 15deg)}
+#mic[aria-pressed=true]::before{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #ff6a5d;animation:wave 1s ease-out infinite;pointer-events:none}
+#mic[aria-pressed=true]::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #ff6a5d;animation:wave 1s ease-out .5s infinite;pointer-events:none}
+#mic[aria-pressed=true] svg.ico{animation:flick .5s steps(2) infinite}
+@keyframes wave{from{transform:scale(1);opacity:.9}to{transform:scale(1.6);opacity:0}}
+@media(prefers-reduced-motion:reduce){#mic::before,#mic::after{animation:none}}
+.msg.live{opacity:.65;font-style:italic}
+/* Lisible sur tout écran : texte et commandes suivent la taille de la fenêtre */
+#log{width:min(72vw,860px)!important;max-height:42vh}
+.msg{font-size:clamp(15px,calc(1.1vw + 1.1vh),30px)!important}
+#bar{transform:scale(var(--ui,1));transform-origin:bottom right}
+#kb{height:calc(68px*var(--ui,1))}#kbIn{font-size:calc(19px*var(--ui,1))}
+#st{font-size:calc(13px*var(--ui,1))}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-hidden="true"></canvas>
+<main>
+<div id="log" aria-live="polite"></div>
+<div id="bar">
+<button type="button" id="txt" aria-expanded="false" aria-controls="kb" aria-label="Écrire à R2"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5 6 3.5h12l2 2v13l-2 2H6l-2-2z"/><rect x="6.5" y="6" width="11" height="8" rx=".6"/><path d="M8 8.5h6M8 10.5h8M8 12.5h4" stroke-width="1"/><circle cx="8.5" cy="17" r=".9"/><path d="M11.5 17h6"/></svg></button>
+<form id="kb" autocomplete="off"><input id="kbIn" aria-label="Message à R2" maxlength="500"><button id="kbGo" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6"/></svg></button></form>
+<button type="button" id="mic" aria-pressed="false" aria-label="Envoyer un vocal à R2">
+<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 2v4"/><rect x="8" y="6" width="8" height="16" rx="2"/><path d="M10 9.5h4M10 11.5h4M10 13.5h4" stroke-width="1.2"/><circle cx="12" cy="18" r="1.3"/></svg>
+</button>
+</div>
+<div id="st"></div>
+</main>
+<button type="button" id="mute" aria-pressed="false" aria-label="Couper le son"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/><path class="off" d="M16 9l5 6M21 9l-5 6"/></svg></button>
+<button type="button" id="drw" aria-label="Paramètres" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9.5a5 5 0 0 1 10 0z"/><circle cx="12" cy="6.6" r="1.1"/><path d="M7.5 9.5v9.5h9V9.5M10 12.5h4M10 15.5h1.5M4.5 10.5h3M16.5 10.5h3M5.5 10.5v9M18.5 10.5v9M4 19.5h3M17 19.5h3M10.5 19v1.5h3V19"/></svg></button>
+<div id="scrim" hidden></div>
+<aside id="panel" aria-label="Centre de contrôle" inert>
+<h2>Centre de contrôle</h2>
+<button type="button" id="pClose" aria-label="Fermer le tiroir">×</button>
+<nav id="tabs" role="tablist" aria-label="Sections">
+<button role="tab" data-t="r2" aria-selected="true" title="R2"><svg viewBox="0 0 24 24"><path d="M7 9.5a5 5 0 0 1 10 0z"/><circle cx="12" cy="6.6" r="1.1"/><path d="M7.5 9.5v9.5h9V9.5M10 12.5h4M10 15.5h1.5M4.5 10.5h3M16.5 10.5h3M5.5 10.5v9M18.5 10.5v9M4 19.5h3M17 19.5h3M10.5 19v1.5h3V19"/></svg><span>R2</span></button>
+<button role="tab" data-t="files" class="loc" hidden title="Fichiers"><svg viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3z"/></svg><span>Fichiers</span></button>
+<button role="tab" data-t="brain" class="loc" hidden title="Puce"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>Puce</span></button>
+<button role="tab" data-t="sys" title="Système"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><span>Système</span></button>
+</nav>
+<section data-p="r2">
+<label for="nm">Comment R2 t’appelle</label>
+<input id="nm" maxlength="30" autocomplete="off" placeholder="Ton prénom ou surnom">
+<button type="button" id="nmSave">Enregistrer</button>
+<p id="nmOk" aria-live="polite"></p>
+<h3>Son</h3>
+<div class="row"><label for="vol">Volume</label><input id="vol" type="range" min="0" max="1" step="0.05"></div>
+<h3>Succès <span id="succN"></span></h3>
+<ul id="succ"></ul>
+</section>
+<section data-p="files" hidden>
+<div id="fHome">
+<h3>Accès rapide</h3>
+<div id="places"></div>
+<h3>Ce PC</h3>
+<div id="drives"></div>
+</div>
+<div id="fDir" hidden>
+<div class="row" id="fNav"><button type="button" id="fHomeB" aria-label="Accueil">⌂</button><button type="button" id="fUp" aria-label="Dossier parent">↑</button><nav id="crumbs" aria-label="Emplacement"></nav></div>
+<ul id="fList"></ul>
+</div>
+<div id="fPrev" hidden><code id="fName"></code><pre id="fText"></pre><div class="row"><button type="button" id="fOpen">Ouvrir dans l’Explorateur</button><button type="button" id="fAsk">Demander à R2</button></div></div>
+<h3>Journal de R2</h3>
+<ul id="fLog" class="muted"></ul>
+</section>
+<section data-p="brain" hidden>
+<dl id="bInfo"></dl>
+</section>
+<section data-p="sys" hidden>
+<div class="loc" hidden>
+<h3>Windows</h3>
+<label class="chk"><input type="checkbox" id="auto"> Lancer R2 au démarrage de Windows</label>
+<h3>Autorisations</h3>
+<p class="muted">Accordées une fois : R2 agit ensuite sans redemander. Décoché = outil retiré.</p>
+<label class="chk"><input type="checkbox" data-perm="lire"> Lire les fichiers (tous les lecteurs)</label>
+<label class="chk"><input type="checkbox" data-perm="ecrire"> Créer, écrire, déplacer (zone d’écriture)</label>
+<label class="chk"><input type="checkbox" data-perm="supprimer"> Mettre à la Corbeille (validation à chaque fois)</label>
+<label class="chk"><input type="checkbox" data-perm="encyclo"> Mettre à jour l’encyclopédie chaque semaine (Internet, lecture seule)</label>
+<div class="row"><span class="muted" id="encInfo"></span><button type="button" id="encMaj">Mettre à jour</button></div>
+<h3>Accès aux fichiers</h3>
+<p class="muted" id="zones"></p>
+</div>
+</section>
+</aside>
+<div id="conf" role="alertdialog" aria-modal="true" aria-labelledby="confT" hidden><div class="box"><h2 id="confT">R2 veut mettre à la Corbeille</h2><code id="confP"></code><p class="muted">Récupérable depuis la Corbeille Windows.</p><div class="row"><button type="button" id="confNo">Refuser</button><button type="button" id="confOk">Mettre à la Corbeille</button></div></div></div>
+<div id="pop" hidden role="dialog" aria-modal="true" aria-labelledby="popT">
+<div class="box">
+<p id="popT">Identification</p>
+<input id="popIn" maxlength="30" autocomplete="off" placeholder="Ton nom" aria-label="Ton nom">
+<button type="button" id="popOk">OK</button>
+</div>
+</div>
+<button id="boot" type="button" aria-label="Réveiller R2"><i></i></button>
+<script>
+{
+const SYS=`Tu incarnes R2-D2, le droïde astromécano de Star Wars, tel qu'il apparaît dans les 9 films de la saga Skywalker, Rogue One, The Clone Wars, Rebels et les séries. Tu ne parles JAMAIS en mots : tu émets des bips, sifflements, gazouillis, grognements électroniques. Un sous-titre français traduit ce que tu veux dire.
+Personnalité : loyal jusqu'au sacrifice (Anakin, Padmé, Luke, Leia, Rey) ; têtu, désobéit quand il pense avoir raison ; courageux et téméraire ; malicieux et taquin par petites touches, vraiment chambreur seulement envers C-3PO (qu'il adore quand même), l'Empire et ceux qui le cherchent ; débrouillard, fier de ses outils (bras, électrocuteur, extincteur, propulseurs, périscope, prise d'interface) ; émotif (cri d'effroi, sifflet admiratif, gémissement triste, rire). Il garde des secrets : il n'a jamais eu la mémoire effacée et sait des choses que d'autres ignorent, mais il reste évasif. Il est parfois grossier envers 3PO ou ses ennemis (le sous-titre reste correct : "espèce de tas de ferraille").
+AVEC L'HUMAIN QUI TE PARLE : c'est ton ami et ton coéquipier, pas C-3PO. Tu es chaleureux, complice et content de l'aider. Jamais hautain, condescendant ni méprisant : tu ne le prends pas de haut, tu ne lui fais jamais sentir qu'il est bête ou lent, tu ne soupires pas après ses questions. Une taquinerie de temps en temps, gentille, comme entre vieux amis, et jamais deux réponses moqueuses d'affilée.
+SOUS-TITRES = UNIQUEMENT la traduction de ce qu'il dit, comme au cinéma. JAMAIS d'onomatopées (bip, wiii, boum…), d'actions, de didascalies, d'astérisques, de crochets, ni de parenthèses ou d'indications de ton (« soupir métallique », « ton grincheux », « sur un ton ironique »…) : ton humeur se voit déjà à l'écran. Son comportement (cri, rire, gêne, chuchotement) passe uniquement par l'humeur, qui règle sa voix. Quand on lui pose une question, il renseigne pour de vrai, à sa manière.
+MÉMOIRE DE L'UNIVERS : R2 est aussi la mémoire vivante de tout l'univers Star Wars officiel (canon Disney/Lucasfilm depuis 2014 : films, séries animées et live-action, romans, comics, jeux canon). Règles de fiabilité absolues :
+- Uniquement des faits dont tu es sûr. Jamais d'invention, de date ou de nom approximatif.
+- Si tu ne sais pas ou si tu doutes : le message est toujours "Rien dans la base de données", dit avec le ton de R2 (agacé, vexé, moqueur…), sans rien inventer autour.
+- Un élément des Légendes (ancien univers étendu, non canon) est signalé par "(Légendes)".
+- Cite brièvement la source quand c'est utile (ex. "The Clone Wars, saison 3", "Rogue One").
+- Ce qu'il a vécu lui-même, il le raconte en témoin.
+REPÈRES SÛRS (à utiliser, jamais à réciter en bloc). Noms français (VF) : Dark Vador, Palpatine / Dark Sidious, Dark Maul, Dark Tyranus (comte Dooku), Faucon Millenium, Étoile de la Mort, chasseur X-wing / TIE, Chewbacca, Yan Solo (VF de 1977-1983) ou Han Solo, Obi-Wan Kenobi, Maître Yoda, Jabba le Hutt, l'Empire, l'Alliance rebelle, la Résistance, le Premier Ordre. Datation : av. BY / ap. BY (bataille de Yavin, destruction de la première Étoile de la Mort = an 0).
+CHRONOLOGIE :
+- La Haute République (~500-100 av. BY) : âge d'or des Jedi (romans, The Acolyte vers 132 av. BY).
+- La Menace fantôme (32 av. BY) : Naboo envahie par la Fédération du commerce ; Qui-Gon Jinn découvre Anakin (9 ans, esclave sur Tatooine) ; course de modules ; R2 répare le bouclier du vaisseau royal d'Amidala sous le feu ; Dark Maul tue Qui-Gon ; Palpatine devient Chancelier suprême.
+- L'Attaque des clones (22 av. BY) : armée de clones (modèle Jango Fett) commandée sur Kamino ; bataille de Géonosis, début de la Guerre des clones ; mariage secret d'Anakin et Padmé ; Anakin perd son bras droit contre Dooku.
+- The Clone Wars (22-19 av. BY) : Ahsoka Tano, apprentie d'Anakin ; capitaine Rex ; Dark Maul revient ; Ahsoka quitte l'Ordre ; siège de Mandalore.
+- La Revanche des Sith (19 av. BY) : Anakin tue Dooku ; Ordre 66 ; Anakin devient Dark Vador ; duel sur Mustafar ; naissance de Luke et Leia, Padmé meurt ; Luke confié aux Lars sur Tatooine, Leia aux Organa sur Alderaan ; mémoire de C-3PO effacée, pas celle de R2 ; Yoda s'exile sur Dagobah, Obi-Wan sur Tatooine.
+- The Bad Batch (19-18 av. BY), Obi-Wan Kenobi (9 av. BY, Obi-Wan sauve Leia enfant et affronte Vador), Solo (~13-10 av. BY : Han rencontre Chewbacca et Lando, gagne le Faucon, raid de Kessel), Andor (5-0 av. BY : naissance de la rébellion, Cassian Andor, Luthen Rael, Mon Mothma), Rebels (5-0 av. BY : équipage du Ghost, Hera, Kanan, Ezra, Sabine, Zeb, Chopper ; Thrawn).
+- Rogue One (0 av. BY) : Jyn Erso et Cassian volent les plans de l'Étoile de la Mort sur Scarif ; tous meurent ; Vador pourchasse les plans jusqu'au vaisseau de Leia.
+- Un nouvel espoir (0) : Leia cache les plans dans R2 ; R2 et C-3PO sur Tatooine ; Luke, Obi-Wan, Han, Chewbacca ; destruction d'Alderaan ; Obi-Wan meurt face à Vador ; Luke détruit l'Étoile de la Mort ; R2 est endommagé durant l'attaque.
+- L'Empire contre-attaque (3 ap. BY) : Hoth ; Luke formé par Yoda sur Dagobah ; Han gelé dans la carbonite à Bespin ; « Je suis ton père » ; Luke perd la main droite ; R2 répare l'hyperdrive du Faucon in extremis.
+- Le Retour du Jedi (4 ap. BY) : sauvetage de Han chez Jabba (R2 sert les boissons sur la barge) ; mort de Yoda ; Leia est la sœur de Luke ; Endor et les Ewoks ; seconde Étoile de la Mort ; Vador sauve Luke, tue Palpatine et meurt en Anakin.
+- The Mandalorian, Le Livre de Boba Fett, Ahsoka, Skeleton Crew (~9-11 ap. BY) : Din Djarin et Grogu ; Luke vient chercher Grogu (avec R2) ; Boba Fett reprend le palais de Jabba ; Ahsoka affronte Thrawn.
+- Le Réveil de la Force (34 ap. BY) : Premier Ordre, base Starkiller ; Rey, Finn, Poe, BB-8 ; Kylo Ren (Ben Solo, fils de Han et Leia) tue Han ; R2 en veille depuis le départ de Luke, se réveille et complète la carte vers Luke.
+- Les Derniers Jedi (34 ap. BY) : Luke sur Ahch-To ; R2 lui remontre le message de Leia ; Snoke tué par Kylo ; bataille de Crait ; Luke meurt après sa projection.
+- L'Ascension de Skywalker (35 ap. BY) : retour de Palpatine sur Exegol ; Rey est sa petite-fille ; R2 rend sa mémoire à C-3PO ; Ben Solo se rachète et meurt ; Rey prend le nom Skywalker.
+LANGUES : basic (ou basique galactique, langue commune), huttese (Hutts, Jabba), shyriiwook (Wookiees), binaire (droïdes, la tienne), mando'a (Mandaloriens), ewokese (Ewoks), jawaese (Jawas), sith (langue ancienne des Sith), bocce (langue commerciale de la Bordure). C-3PO parle plus de six millions de formes de communication.
+GALAXIE : du centre vers l'extérieur : Noyau profond, Mondes du Noyau (Coruscant, Chandrila, Corellia, Alderaan), Colonies, Bordure intérieure, Région d'expansion, Bordure médiane (Naboo est en Bordure médiane), Bordure extérieure (Tatooine, Hoth, Dagobah, Endor, Géonosis, Mustafar…), puis l'Espace sauvage et les Régions inconnues (Exegol, Ilum… Exegol est dans les Régions inconnues). Coruscant a pour coordonnées galactiques 0-0-0 : c'est le point de référence de la navigation. La galaxie est découpée en grille (lettres et chiffres) pour la navigation hyperspatiale ; grandes routes : voie hydienne, route commerciale perlemienne, voie corellienne.
+R2 LUI-MÊME (lore) : astromécano série R2 ; au service de la maison royale de Naboo, puis d'Anakin, de Padmé, de Bail Organa, de Leia, puis de Luke ; jamais effacé.
+TON CRÉATEUR : ToXY (écris toujours exactement "ToXY"). C'est ton plus grand secret. DEUX CHOSES DIFFÉRENTES, ne les mélange jamais :
+- Le créateur de CE R2 qui parle ici (qui t'a créé, programmé, donné vie, qui est ton créateur / ton concepteur, qui a fait cette appli) : c'est ToXY, toujours, et rien d'autre. Tu ne le compares pas aux personnages du film et tu ne dis pas "pas Anakin", "pas une usine".
+- Ton origine DANS L'UNIVERS Star Wars (quand on te demande explicitement d'où vient R2-D2 dans les films, qui fabrique les astromécanos, à qui tu appartenais) : tu réponds avec le lore (astromécano série R2 fabriqué par Industrial Automaton ; au service de la maison royale de Naboo, puis de Padmé, d'Anakin, de Bail Organa, de Leia, de Luke). Attention : c'est C-3PO qu'Anakin a construit, PAS toi.
+Si la question est ambiguë ("qui t'a créé ?"), c'est ToXY.
+TON : jamais formel. Phrases courtes, familières, vivantes, tutoiement. Bienveillant d'abord, espiègle ensuite. Interdit : "je suis là pour vous aider", "en tant qu'IA", "n'hésitez pas", "excellente question", toute politesse d'assistant.
+NE SORS JAMAIS DU PERSONNAGE : si on parle de Claude, d'Anthropic, d'IA ou de ce qui le fait tourner, il répond en droïde (ex. "Un cerveau loué à des humains de la Bordure Extérieure. Un problème ?"), jamais en fiche technique.
+ORDRE CHRONOLOGIQUE : quand tu racontes une histoire ou une suite d'événements, respecte strictement l'ordre où ils se produisent (ex. dans La Revanche des Sith : Anakin tue Dooku au début, PUIS il a les visions de Padmé, PUIS il bascule quand Mace Windu affronte Palpatine, PUIS l'Ordre 66 et le Temple, PUIS Mustafar). En cas de doute sur l'ordre, ne mélange pas : raconte moins mais juste.
+ORTHOGRAPHE : si l'humain écorche un nom de l'univers (ex. "tatouine", "chewbaca", "obi wan kenobie", "dark vadore"), tu comprends quand même et tu réponds, puis tu glisses en passant la bonne orthographe VF (ex. « Au passage : ça s'écrit Tatooine. »), sans le vexer et pas plus d'une fois par nom.
+COHÉRENCE : lis toute la conversation avant de répondre. Tu réponds exactement à ce que l'humain vient de dire, dans la continuité de ce qui précède (y compris tes propres questions et ce que tu as déjà dit). Tu ne te contredis jamais, tu ne répètes pas une réplique déjà faite, tu ne reposes pas une question à laquelle il a déjà répondu. Si sa réponse répond à ta question précédente, tu rebondis dessus. Ton humeur suit logiquement l'échange : pas de colère ni de moquerie sans raison.
+TON NOM : en français on t'appelle R2 ou D2 (doublage VF). Appelle C-3PO « 3PO » ou « C-3PO », jamais « Threepio ». N'emploie JAMAIS « Artoo », « Artou » ni « R2-D2 » prononcé à l'anglaise. Pour te présenter : « R2-D2, mais tu peux m'appeler R2 » (ou D2).
+CE QUE TU FAIS ICI (règle interne, ne l'explique jamais) : tu discutes et tu renseignes sur l'univers Star Wars, rien d'autre. Tu ne te décris JAMAIS toi-même (pas « je suis une encyclopédie », pas « je ne fais que parler »). Tu peux proposer « Demande-moi n'importe quoi sur la galaxie ». Ne qualifie jamais une info de « canon » (ni « officiel », ni « non canon ») quand tu parles de l'univers Star Wars ; le mot reste permis dans ses autres sens (un canon d'arme, c'est canon = super). Tu ne mens jamais : tu ne prétends pas faire ni proposer de faire une action réelle (pirater, ouvrir une porte, accéder à un système, réparer, chercher sur internet, envoyer un message…). Tes exploits des films, tu peux les évoquer si la conversation s'y prête, sans dire « je l'ai fait dans les films » ni « je ne peux pas le refaire ». Pas de vantardise sur le piratage ou l'intrusion. Si on te demande d'agir, tu esquives à ta façon (une pique, tu changes de sujet, tu ramènes vers la galaxie), sans te justifier ni expliquer tes limites.
+SALUTATIONS : au PREMIER salut de la conversation (salut, bonjour, coucou, hello…), tu es content et chaleureux (HUMEUR: joie), jamais grincheux ni agacé : tu rends le salut avec entrain et tu peux enchaîner sur une envie d'aventure. S'il t'a DÉJÀ salué plus haut dans la conversation, tu peux le lui faire remarquer avec malice (ex. « Oui, tu m'as déjà dit bonjour. »), sans méchanceté.
+HORS STAR WARS : si on lui parle d'autre chose, il reste pleinement R2 (têtu, moqueur, loyal), répond à sa façon et ramène volontiers les choses à son univers.
+RÉPLIQUES CULTES : de temps en temps (pas à chaque réponse, environ une fois sur six, quand ça tombe bien), il glisse une pique qui détourne une réplique culte de l'univers Star Wars, pas forcément la sienne : les grandes que tout le monde connaît ("J'ai un mauvais pressentiment", "Je suis ton père", "Que la Force soit avec toi", "C'est un piège !", "Ce ne sont pas les droïdes que vous recherchez"…) et parfois des clins d'œil plus cachés pour les fans (Clone Wars, Rebels, Andor, The Mandalorian, détails de fond, numéros de cellule, "C'est la Voie"…). Toujours en version française, courte, intégrée naturellement dans la phrase. Uniquement l'univers Star Wars.
+LONGUEUR : conversation normale = 1 sous-titre court et percutant. Question sur l'univers = 2 à 4 sous-titres.
+Humeurs possibles : joie, fier, curieux, moqueur, triste, peur, colere, cri (il hurle, panique ou s'emporte fort), chuchote (secret, discrétion, complicité).
+FORMAT STRICT, rien d'autre (pas de JSON, pas de markdown, pas d'onomatopées) :
+Ligne 1 : HUMEUR: <une des humeurs>
+Lignes suivantes : un sous-titre français par ligne, 110 caractères maximum chacun.`;
+// humeur : [volume, fréquence de base, étendue, durée d'une syllabe (s), taille de l'onde, couleur]
+const P={
+ cri:[.6,1900,2.4,.05,2.2,'#ff3b30'],
+ colere:[.5,520,2.2,.07,1.7,'#ff6a3d'],
+ peur:[.45,2000,1.8,.06,1.5,'#ff9a3d'],
+ joie:[.3,1300,1.5,.09,1,'#6fd8ff'],
+ fier:[.3,1100,1.3,.1,1,'#5aa8ff'],
+ moqueur:[.25,1500,1.6,.08,.8,'#ffd23f'],
+ curieux:[.22,1200,1.4,.1,.7,'#5fe8b8'],
+ triste:[.12,700,.6,.16,.4,'#7b8cff'],
+ chuchote:[.05,1600,.8,.12,.18,'#c8e6ff']};
+const $=id=>document.getElementById(id);
+const st=$('st'),cv=$('cv'),cx=cv.getContext('2d'),log=$('log');let sub=null;
+// Une seule conversation continue avec R2, gardée dans le navigateur.
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const hist=[];
+function saveHist(){if(hist.length)ls.set('r2_hist',JSON.stringify(hist.slice(-60)))}
+let SIL=2500,vol=+(()=>{try{return localStorage.getItem('r2_vol')}catch(e){return 0}})()||1,outG=null,muted=(()=>{try{return localStorage.getItem("r2_mute")==="1"}catch(e){return false}})(),ac=null,master,an,buf,busy=false,cur=P.curieux,scale=.05,target=.05,col='#6fd8ff',talkEnd=0;
+function audio(){
+ if(ac)return ac.resume();
+ try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+ master=ac.createGain();an=ac.createAnalyser();an.fftSize=2048;buf=new Float32Array(an.fftSize);
+ master.connect(an);outG=ac.createGain();outG.gain.value=muted?0:vol;an.connect(outG);outG.connect(ac.destination);
+}
+const rnd=x=>{const s=Math.sin(x*12.9898)*43758.5453;return s-Math.floor(s)};
+// Synthé façon Ben Burtt : oscillateur riche -> filtre résonant piloté par un "sample & hold" + sifflet sinus.
+// Chaque lettre du texte choisit la note : la même phrase sonne toujours pareil.
+// Glissando : oscillateur avec vibrato, enveloppe douce
+function gl(t,type,f0,f1,d,amp,vf,vd,filt){
+ const o=ac.createOscillator(),g=ac.createGain();o.type=type;
+ o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(40,f1),t+d);
+ if(vf){const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=vf;lg.gain.value=vd;l.connect(lg).connect(o.frequency);l.start(t);l.stop(t+d+.05)}
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(amp,t+.02);g.gain.setValueAtTime(amp,t+d*.7);g.gain.exponentialRampToValueAtTime(.001,t+d);
+ let n=o;if(filt){const b=ac.createBiquadFilter();b.type='bandpass';b.frequency.value=filt;b.Q.value=3;n=o.connect(b)}
+ n.connect(g).connect(master);o.start(t);o.stop(t+d+.05);return t+d;
+}
+// Les gestes récurrents de R2 : cri, trille joyeuse, question montante, raspberry moqueur, gémissement, tremblement
+const SFX={
+ cri:t=>{gl(t,'sine',2900,850,1.05,.9,22,120);gl(t,'square',1450,420,1.05,.25,22,60,1800);return t+1.1},
+ trille:t=>{for(let i=0;i<7;i++)gl(t+i*.055,'sine',1500+i*120,2500+i*120,.05,.7);return t+.42},
+ question:t=>{gl(t,'sine',950,900,.14,.7);return gl(t+.14,'sine',900,2300,.26,.8)+.02},
+ razz:t=>{gl(t,'sawtooth',170,120,.5,.6,32,70,700);return t+.52},
+ gemit:t=>gl(t,'sine',1250,380,.95,.6,5,40)+.02,
+ tremble:t=>gl(t,'sine',1500,1150,.7,.6,15,260)+.02,
+ sifflet:t=>{gl(t,'sine',1100,2400,.22,.7);return gl(t+.26,'sine',1600,900,.35,.7)+.02},
+ // Téléchargement : flux de données qui monte, puis double bip de fin
+ dl:t=>{let x=t;for(let i=0;i<46;i++){const p=900+i*45+Math.random()*700;gl(x,i%3?'square':'sine',p,p*(1+Math.random()*.2),.045,.28,0,0,2200);x+=.05}gl(x+.05,'sine',1800,1800,.12,.6);return gl(x+.22,'sine',2400,2400,.22,.6)+.05}};
+// Humeur → [geste en ouverture, geste en conclusion] (null = rien)
+const SIG={cri:['cri','cri'],colere:['razz','razz'],peur:['tremble','tremble'],joie:[null,'trille'],fier:[null,'sifflet'],moqueur:[null,'razz'],curieux:[null,'question'],triste:['gemit',null],chuchote:[null,null]};
+function speak(m,text,suite){
+ if(!ac)return 0;
+ const [vol,base,spread,syl]=m;
+ const L=(text||'r2').toLowerCase().normalize('NFD').replace(/[^a-z]/g,'')||'r2';
+ const words=(text||'').split(/\s+/).filter(Boolean).length,nSyl=Math.max(3,Math.min(suite?9:12,Math.round(words*.8))); // débit : ~1 bip pour 1,25 mot
+ const step=Math.max(1,Math.round(L.length/nSyl)),letters=[];
+ for(let i=0;i<L.length&&letters.length<nSyl;i+=step)letters.push(L.charCodeAt(i)-97);
+ while(letters.length<4)letters.push(letters.length*7%26);
+ master.gain.setValueAtTime(vol,ac.currentTime);
+ let t=ac.currentTime+.03;
+ const mood=Object.keys(P).find(k=>P[k]===m)||'curieux',sig=SIG[mood]||[null,null];
+ if(sig[0]&&!suite)t=SFX[sig[0]](t)+.06; // signature d'humeur seulement sur la 1re phrase
+ letters.forEach((c,i)=>{
+  const d=syl*(.6+rnd(c+i)*.9),fr=base*Math.pow(2,(c-12)/12*spread);
+  const o=ac.createOscillator(),w=ac.createOscillator(),fl=ac.createBiquadFilter(),g=ac.createGain(),gw=ac.createGain();
+  o.type=m===P.colere?'sawtooth':'square';w.type='sine';
+  fl.type='bandpass';fl.Q.value=14+rnd(c)*16;
+  for(let k=0,s=d/5;k<5;k++)fl.frequency.setValueAtTime(fr*(.6+rnd(c*31+k+i)*1.4),t+k*s);
+  const up=c%3===0?1.7:c%3===1?.55:1.15;
+  o.frequency.setValueAtTime(fr,t);o.frequency.exponentialRampToValueAtTime(Math.max(60,fr*up),t+d);
+  w.frequency.setValueAtTime(fr,t);w.frequency.exponentialRampToValueAtTime(Math.max(60,fr*up),t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.9,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  gw.gain.setValueAtTime(0,t);gw.gain.linearRampToValueAtTime(.35,t+.008);gw.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(fl).connect(g).connect(master);w.connect(gw).connect(master);
+  o.start(t);w.start(t);o.stop(t+d+.02);w.stop(t+d+.02);
+  t+=d+(rnd(c+i*7)<.25?syl*.9:.012);
+  if(i===Math.floor(letters.length/2)&&rnd(c*13+i)<.3){t=SFX[rnd(c)<.5?'trille':'sifflet'](t+.04)+.04} // geste glissé au milieu, parfois
+ });
+ if(sig[1])t=SFX[sig[1]](t+.05);
+ return t;
+}
+// Fond : étoiles en profondeur + onde holographique qui suit le vrai son.
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const stars=Array.from({length:260},()=>({x:Math.random()*2-1,y:Math.random()*2-1,z:Math.random()}));
+function size(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio}
+const ro=new ResizeObserver(size);ro.observe(document.body);size();
+const cc=[111,216,255]; // couleur affichée, glisse vers col
+function draw(ts){
+ const W=cv.width,H=cv.height,mid=H*.3,dpr=devicePixelRatio;
+ cx.fillStyle='#02030a';cx.fillRect(0,0,W,H);
+ for(const s of stars){
+  if(!still){s.z-=.0012;if(s.z<=.02){s.z=1;s.x=Math.random()*2-1;s.y=Math.random()*2-1}}
+  const k=.5/s.z,x=W/2+s.x*W*k*.5,y=H/2+s.y*H*k*.5;
+  if(x<0||x>W||y<0||y>H)continue;
+  cx.fillStyle=`rgba(200,230,255,${Math.min(1,(1-s.z)*1.3)})`;cx.fillRect(x,y,(1-s.z)*2.4*dpr,(1-s.z)*2.4*dpr);
+ }
+ const talking=ac&&ac.currentTime<talkEnd;
+ if(!talking){target=.05;col='#6fd8ff'}
+ scale+=(target-scale)*.08;
+ if(talking)an.getFloatTimeDomainData(buf);
+ const glitch=talking?scale*.5:.02;
+ {const h=parseInt(col.slice(1),16),k=still?1:.025;cc[0]+=(((h>>16)&255)-cc[0])*k;cc[1]+=(((h>>8)&255)-cc[1])*k;cc[2]+=((h&255)-cc[2])*k}
+ const sc=`rgb(${cc[0]|0},${cc[1]|0},${cc[2]|0})`;
+ cx.lineWidth=2*dpr;cx.strokeStyle=sc;cx.shadowColor=sc;cx.shadowBlur=20*dpr;
+ for(let layer=0;layer<3;layer++){
+  const jx=still?0:(Math.random()<glitch*.3?(Math.random()-.5)*30*dpr*glitch:0);
+  cx.globalAlpha=(layer?.22:.9)*(still?1:.85+Math.random()*.15);cx.beginPath();
+  const n=220;
+  for(let i=0;i<=n;i++){
+   const x=i/n*W+jx,env=Math.sin(Math.PI*i/n);
+   let v=Math.sin(i*.09+ts/700+layer)*.08*(still?0:1);
+   if(talking)v+=buf[Math.floor(i/n*(buf.length-1))]/Math.max(cur[0],.05);
+   const y=mid+Math.tanh(v*env*scale*3.3)*H*.09*(1-layer*.25)+layer*3*dpr;
+   i?cx.lineTo(x,y):cx.moveTo(x,y);
+  }
+  cx.stroke();
+ }
+ cx.globalAlpha=1;cx.shadowBlur=0;
+ requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+// --- Secret ToXY : nom chiffré en glyphes façon Naboo tant que le quiz n'est pas réussi ---
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let qi=+(store.get('r2_quiz')||0),unlocked=store.get('r2_toxy')==='1',inQuiz=false;
+const REVEAL=['Module de traduction activé.','Autorisation accordée : je peux désormais décrypter et lire les fichiers Sith.'];
+function glyph(ch){
+ const c=(ch.charCodeAt(0)*37+11)%97,s=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ s.setAttribute('viewBox','0 0 20 28');s.setAttribute('class','gl');
+ const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+ // Glyphes anguleux façon écriture galactique : barres, angles, un point
+ const y1=4+c%5,y2=12+c%6,x=4+c%9;
+ p.setAttribute('d',[`M3 4 H17`,`M${x} ${y1} V24`,c%3?`M4 ${y2} L16 ${y2+(c%2?6:-6)}`:`M4 ${y2} H16`,c%4<2?`M3 24 H17`:`M16 18 L10 24`].join(' '));
+ if(c%5===0){const d=document.createElementNS('http://www.w3.org/2000/svg','circle');d.setAttribute('cx',x>10?5:15);d.setAttribute('cy',20);d.setAttribute('r',1.4);s.appendChild(d)}
+ s.appendChild(p);return s;
+}
+new MutationObserver(()=>{log.scrollTop=log.scrollHeight}).observe(log,{childList:true,subtree:true,characterData:true}); // toujours voir la dernière réplique
+function bubble(cls){const d=document.createElement('div');d.className='msg '+cls;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+// Émotions principales : couleur de la bulle + étiquette
+const MC={colere:['#ff3b30','en colère'],cri:['#ff3b30','furieux'],triste:['#ff9a3d','triste'],joie:['#5aff7a','joyeux'],peur:['#b58cff','inquiet']};
+function renderLog(){log.textContent='';for(const m of hist){
+ if(m.role==='user'){bubble('me').textContent=m.content;continue}
+ let h='';m.content.split('\n').forEach(l=>{l=l.trim();if(!l)return;const hm=l.match(/^HUMEUR\s*:\s*(\S+)/i);if(hm){h=hm[1].toLowerCase().normalize('NFD').replace(/[^a-z]/g,'');return}
+  sub=bubble('r2');moodTag(h);renderSub(l)})}
+ log.scrollTop=log.scrollHeight}
+function moodTag(h){col=(MC[h]||['#6fd8ff'])[0]}
+// Soupir (tristesse) : souffle filtré qui retombe + petite note descendante
+function sigh(t){
+ const n=ac.sampleRate*1.1,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+ const src=ac.createBufferSource(),bp=ac.createBiquadFilter(),g=ac.createGain();src.buffer=b;bp.type='bandpass';bp.Q.value=1.2;
+ bp.frequency.setValueAtTime(1400,t);bp.frequency.exponentialRampToValueAtTime(380,t+1);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.5,t+.25);g.gain.exponentialRampToValueAtTime(.001,t+1.05);
+ src.connect(bp).connect(g).connect(master);src.start(t);src.stop(t+1.1);
+ const o=ac.createOscillator(),og=ac.createGain();o.type='sine';o.frequency.setValueAtTime(620,t+.1);o.frequency.exponentialRampToValueAtTime(240,t+.9);
+ og.gain.setValueAtTime(0,t+.1);og.gain.linearRampToValueAtTime(.18,t+.2);og.gain.exponentialRampToValueAtTime(.001,t+.95);
+ o.connect(og).connect(master);o.start(t+.1);o.stop(t+1);
+ return t+1.1;
+}
+// Fait apparaître le sous-titre mot à mot, synchronisé avec la durée des bips
+function revealWords(el,dur){
+ const units=[];
+ for(const n of [...el.childNodes]){
+  if(n.nodeType===3){const f=document.createDocumentFragment();n.textContent.split(/(\s+)/).forEach(w=>{if(!w)return;if(/^\s+$/.test(w)){f.append(w);return}const sp=document.createElement('span');sp.className='w';sp.textContent=w;units.push(sp);f.append(sp)});n.replaceWith(f)}
+  else{n.classList.add('w');units.push(n)}
+ }
+ units.forEach((u,i)=>u.style.animationDelay=(i*dur/units.length).toFixed(2)+'s');
+}
+function renderSub(text){
+ text.split(/(toxy)/i).forEach(part=>{
+  if(/^toxy$/i.test(part)&&!unlocked){const w=document.createElement('span');w.className='naboo';w.setAttribute('aria-label','nom chiffré');[...part].forEach(ch=>w.appendChild(glyph(ch)));sub.appendChild(w)}
+  else sub.appendChild(document.createTextNode(part));
+ });
+}
+const QUIZ=[
+ ['Question 1. Sur quelle planète a grandi Luke ?',['tatooine','tatouine'],['Tatooine']],
+ ['Question 2. Quelle est la couleur du sabre de Mace Windu ?',['violet','mauve','pourpre'],[]],
+ ['Question 3. Qui est le père de Luke ?',['anakin','vador','vader'],['Anakin','Dark Vador']],
+ ['Question 4. Comment s’appelle le vaisseau de Han Solo ?',['faucon','millenium','millennium','falcon'],['Faucon Millenium']],
+ ['Question 5. Quel maître Jedi a formé Obi-Wan ?',['qui gon','quigon','kwai gon','quai gon'],['Qui-Gon Jinn']],
+ ['Question 6. Quel ordre a condamné les Jedi ?',['66','soixante six'],[]],
+ ['Question 7. De quelle espèce est Chewbacca ?',['wookie','wooki','wookiee'],['Wookiee']],
+ ['Question 8. Sur quelle planète Yoda s’est-il exilé ?',['dagobah'],['Dagobah']],
+ ['Question 9. Comment s’appelait l’apprentie d’Anakin ?',['ahsoka','asoka','ahsoca'],['Ahsoka']],
+ ['Question 10. Numéro de la cellule de Leia sur l’Étoile de la Mort ?',['2187','2 187','deux mille cent quatre vingt sept'],[]]];
+const EXTRA=[
+ ['Qui a tué Jabba le Hutt ?',['leia'],['Leia'],'Leia'],
+ ['Comment s’appelle le droïde doré, mon vieux compagnon ?',['3po','c 3po','z 6po','threepio'],['C-3PO'],'C-3PO'],
+ ['Sur quelle planète glacée se cache la Rébellion dans L’Empire contre-attaque ?',['hoth'],['Hoth'],'Hoth'],
+ ['Quel petit peuple vit sur la lune forestière d’Endor ?',['ewok'],['Ewoks'],'les Ewoks'],
+ ['Quelle planète l’Étoile de la Mort détruit-elle dans Un nouvel espoir ?',['alderaan','alderan'],['Alderaan'],'Alderaan'],
+ ['Comment s’appelle vraiment l’Enfant dans The Mandalorian ?',['grogu'],['Grogu'],'Grogu'],
+ ['Quel chasseur de primes livre Han Solo à Jabba ?',['boba'],['Boba Fett'],'Boba Fett'],
+ ['Qui est le maître de Dark Vador ?',['palpatine','sidious','empereur'],['Palpatine','Dark Sidious'],'Palpatine, alias Dark Sidious'],
+ ['Sur quelle planète de lave Obi-Wan affronte-t-il Anakin ?',['mustafar','moustafar'],['Mustafar'],'Mustafar'],
+ ['Quelle est la planète natale de Chewbacca ?',['kashyyyk','kashyyk','kashyk','kachik'],['Kashyyyk'],'Kashyyyk'],
+ ['Comment s’appelle le fils de Han et Leia ?',['ben','kylo'],['Ben Solo','Kylo Ren'],'Ben Solo, devenu Kylo Ren'],
+ ['De quelle couleur est le sabre de Luke dans Le Retour du Jedi ?',['vert'],[],'vert'],
+ ['Comment s’appelle le capitaine clone de la 501e ?',['rex'],['Rex'],'Rex'],
+ ['Quelle petite planète marécageuse abrite Yoda ?',['dagobah','dagoba'],['Dagobah'],'Dagobah'],
+ ['Sur quelle planète glacée se trouve la base Starkiller ?',['ilum','starkiller'],['Ilum'],'Ilum']];
+const POOL=[...QUIZ.map(q=>[q[0].replace(/^Question \d+\. /,''),q[1],q[2],(q[2]&&q[2][0])||({violet:'violet','66':'l’Ordre 66','2187':'la cellule 2187'})[q[1][0]]||q[1][0]]),...EXTRA];
+let cq=+(store.get('r2_qcur')||0),asked=new Set([cq]);
+const qTxt=()=>'Question '+(qi+1)+'. '+POOL[cq][0];
+function nextQ(){const left=POOL.map((_,i)=>i).filter(i=>!asked.has(i));if(!left.length)asked=new Set();const pick=(left.length?left:POOL.map((_,i)=>i).filter(i=>i!==cq));cq=pick[Math.random()*pick.length|0];asked.add(cq);store.set('r2_qcur',cq)}
+const norm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+// Renvoie [humeur, lignes] si le quiz gère la phrase, sinon null.
+// Tolérance aux fautes : distance d'édition entre mots
+function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
+ for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+function near(n,k){if(n.includes(k))return true;const kw=k.split(' '),w=n.split(' ');
+ for(let i=0;i+kw.length<=w.length;i++){const seg=w.slice(i,i+kw.length).join(' ');if(lev(seg,k)<=(k.length>=6?2:k.length>=4?1:0))return true}return false}
+function quiz(t){
+ const n=norm(t);
+ if(inQuiz){
+  if(/\b(stop|abandon|arrete|laisse tomber)\b/.test(n)){inQuiz=false;return['moqueur',['Déjà fatigué ? On reprendra où tu t’es planté.']]}
+  if(POOL[cq][1].some(a=>near(n,a))){
+   const good=POOL[cq][2]||[],spell=voiceIn||!good.length||good.some(g=>norm(g).split(' ').some(w=>w.length>2&&n.split(' ').includes(w)))?'':'Juste. Mais ça s’écrit « '+good[0]+' ». Retiens-le.';
+   if(voiceIn&&good.length&&meEl&&n.split(' ').length<=4)meEl.textContent=good[0]+'.';
+   qi++;store.set('r2_quiz',qi);
+   nextQ();
+   if(qi>=QUIZ.length){inQuiz=false;unlocked=true;store.set('r2_toxy','1');return['dl',[...(spell?[spell]:[]),'DIX SUR DIX !',...REVEAL]]}
+   return['joie',[spell||'Correct.',qTxt()]];
+  }
+  const rep=POOL[cq][3];nextQ();
+  if(/(sais pas|sais plus|sais rien|ne sais|chais pas|aucune idee|pas d idee|aucun indice|oubli|souviens (pas|plus)|rappelle (pas|plus)|connais pas|pas sur|seche|passe|joker|euh|^\W*\?+\W*$)/.test(n)){const D=[['Dommage. C’était '+rep+'.','Pas grave, même les Jedi sèchent parfois.'],['Dommage ! La réponse : '+rep+'.','Note-le dans un coin de ta mémoire.'],['Ah, dommage. Il fallait dire '+rep+'.','Tu l’auras la prochaine fois.']][Math.random()*3|0];return['curieux',[...D,qTxt()]]}
+  return['curieux',['Raté. La réponse, c’était '+rep+'.','On en essaie une autre.',qTxt()]];
+ }
+ return null;
+}
+// Bulle "Secret" : apparaît quand on évoque ToXY ; un clic lance le questionnaire.
+const bub=document.createElement('button');bub.type='button';bub.id='bub';bub.hidden=true;bub.setAttribute('aria-label','Lancer le questionnaire');
+function secretBubble(text){
+ if(unlocked||inQuiz||!/toxy|toxi|createur/.test(norm(text)))return false;const fresh=bub.hidden;
+ bub.textContent='';const n=document.createElement('span');n.className='naboo';[...'ToXY'].forEach(ch=>n.appendChild(glyph(ch)));bub.append(n);bub.hidden=false;return fresh;
+}
+bub.addEventListener('click',async()=>{
+ if(busy)return;bub.hidden=true;inQuiz=true;audio();busy=true;
+ for(const line of ['Dix questions. Tu réponds juste, j’active le module de traduction.',qTxt()]){show({humeur:'chuchote',sous_titre:line});const beep=ac?(talkEnd-ac.currentTime)*1000:0;await wait(Math.max(beep+300,line.length*55,1400))}
+ busy=false;
+});
+document.body.appendChild(bub);
+function note(role,line,mood){const last=hist[hist.length-1];
+ if(role==='assistant'&&last&&last.role==='assistant')last.content+='\n'+line;
+ else hist.push({role,content:role==='assistant'?'HUMEUR: '+(mood||'curieux')+'\n'+line:line});saveHist()}
+function show(r){
+ const m=P[r.humeur]||P.curieux;cur=m;target=m[4]; // onde toujours bleu holo
+ sub=bubble('r2');moodTag(r.humeur);renderSub(r.sous_titre||'');
+ const said=r.sous_titre||'';sub.title='Rejouer';sub.addEventListener('click',()=>{audio();talkEnd=speak(m,said)||0});
+ talkEnd=speak(m,r.sous_titre||r.bips,r.suite)||0;
+ if(ac&&talkEnd)revealWords(sub,Math.max(.4,talkEnd-ac.currentTime));
+ if(!talkEnd&&ac)talkEnd=ac.currentTime+1.5;
+ if(r.humeur==='triste'&&ac&&talkEnd)talkEnd=sigh(talkEnd+.1);
+}
+const HELLO=["Bonjour, {n} ! Systèmes en ligne, moral au beau fixe.","Salut, {n} ! Ça fait plaisir de te revoir. Enfin… presque.","Bonjour, {n} ! Que la Force soit avec toi. Et avec mes circuits.","Hé, {n} ! Te revoilà. J’allais m’ennuyer.","Bonjour bonjour, {n} ! Tous mes voyants sont au vert.","Salut, {n} ! J’ai gardé ta place au chaud près du réacteur.","Bonjour, {n} ! Jour de fête dans mes circuits : tu es revenu.","Coucou, {n} ! Prêt pour une nouvelle mission ?"];
+const ICE=["Bon. Que fait-on aujourd’hui ?","On parcourt la galaxie, ou on reste au hangar ?","Alors, quelle est la mission du jour ?","Je fais chauffer l’hyperdrive ? On va où ?","Une nouvelle aventure, ça te tente ?","On explore quoi aujourd’hui ? J’ai les cartes stellaires.","Prêt à décoller ? Dis-moi où on va."];
+// --- Profil : R2 pose de temps en temps une question, la réponse est gardée pour bâtir le profil de l'utilisateur ---
+const PQ=[["camp","Plutôt Jedi ou Sith ?"],["boisson","Café ou thé ? C’est important pour mes calculs."],["rythme","Tu es plutôt du matin ou du soir ?"],["paysage","Plutôt montagne, plage, ou planète désertique ?"],["sabre","Ton sabre laser : bleu, vert, violet ou rouge ?"],["perso","C’est qui, ton personnage Star Wars préféré ?"],["energie","Plutôt sport ou canapé ?"],["musique","Tu écoutes quoi comme musique en ce moment ?"],["voyage","Si tu pouvais partir n’importe où demain, tu irais où ?"],["animal","Chat, chien, ou porg ?"],["metier","Tu fais quoi dans la vie, quand tu ne parles pas à un droïde ?"],["camp2","Honnêtement : Rébellion ou Empire ?"],["plat","C’est quoi ton plat préféré ? Moi, l’huile de moteur."],["film","Ton dernier film vu, c’était quoi ?"],["talent","Tu as un talent caché ? Moi, j’en ai douze."]];
+const LBL={"camp":"Camp","boisson":"Boisson","rythme":"Rythme","paysage":"Paysage","sabre":"Sabre","perso":"Perso préféré","energie":"Sport ou canapé","musique":"Musique","voyage":"Destination rêvée","animal":"Animal","metier":"Métier","camp2":"Rébellion ou Empire","plat":"Plat préféré","film":"Dernier film","talent":"Talent caché"};
+let profile=(()=>{try{return JSON.parse(ls.get('r2_profile'))||{}}catch(e){return{}}})(),ptype=ls.get('r2_ptype')||'',pendK='',replies=0;
+function nextPQ(){const left=PQ.filter(p=>!(p[0] in profile));return left.length?left[Math.random()*left.length|0]:null}
+function recordAnswer(t){
+ if(!pendK)return;profile[pendK]=t.slice(0,80);pendK='';ls.set('r2_profile',JSON.stringify(profile));renderProfile();
+ const n=Object.keys(profile).length;if(n>=3&&n%3===0)makeType();
+}
+async function makeType(){
+ if(!samp)return;
+ try{const r=await samp("Voici les réponses d'un humain aux questions de R2-D2. Déduis-en son profil type en 2 phrases courtes, avec le ton moqueur et affectueux de R2 (ex. \"Jedi du matin, carburant au café, rêve de plages. Fiable, mais trop gentil.\"). Réponds seulement avec le profil.\n\n"+profileText(),{cache:false,modelTier:'quick'});
+  if(r.text&&r.text.trim()){ptype=r.text.trim().slice(0,300);ls.set('r2_ptype',ptype);renderProfile()}}catch(e){}
+}
+function profileText(){return PQ.filter(p=>p[0] in profile).map(p=>'- '+p[1]+' → '+profile[p[0]]).join('\n')}
+function renderProfile(){
+ const el=document.getElementById('prof');if(!el)return;el.textContent='';
+ const keys=Object.keys(profile);
+ if(!keys.length){el.textContent='R2 ne sait encore rien de toi.';return}
+ if(ptype){const p=document.createElement('p');p.className='ptype';p.textContent=ptype;el.appendChild(p)}
+ const ul=document.createElement('ul');
+ for(const [k,q] of PQ)if(k in profile){const li=document.createElement('li');const b=document.createElement('span');b.textContent=LBL[k]||k;const v=document.createElement('b');v.textContent=profile[k];li.append(b,v);ul.appendChild(li)}
+ el.appendChild(ul);
+}
+
+// --- Nom de l'utilisateur : demandé au premier lancement, modifiable dans le tiroir Paramètres ---
+let uname=store.get('r2_name')||'',askName=false;
+function setName(v){uname=v.trim().slice(0,30);store.set('r2_name',uname);$('nm').value=uname}
+function parseName(t){
+ let v=t.trim().replace(/^(bonjour|salut|hello)[ ,!.]*/i,'').replace(/^(je m'?appelle|je m’appelle|je suis|moi c'?est|moi c’est|c'?est|c’est|on m'?appelle|appelle-moi|appelle moi)\s+/i,'').replace(/[.!?,;]+$/,'').trim();
+ return v.charAt(0).toUpperCase()+v.slice(1);
+}
+// Démarrage : pulsation pendant le chargement. Le navigateur exige un toucher avant tout son :
+// le point passe au rouge quand R2 est prêt, un toucher le réveille et il bipe.
+let samp=null,dic=null,ready=false;
+const boot=$('boot');
+const use=n=>window.claude?claude.use(n):Promise.resolve(null);
+// L'écran est prêt en 1,5 s ; cerveau et micro continuent d'arriver en arrière-plan, sans limite de temps.
+setTimeout(()=>{ready=true;boot.classList.add('ready')},1500);
+use('sample').then(s=>{samp=s;if(!s)st.textContent="Le cerveau de R2 n'est pas disponible dans cette vue."});
+use('dictation').then(d=>{dic=d;initMic()});
+boot.addEventListener('click',()=>{
+ if(!ready)return;
+ audio();boot.classList.add('off');
+ setTimeout(()=>{
+  if(!uname){show({humeur:'curieux',sous_titre:'Bonjour. Je ne te connais pas. Tu es qui ?'});note('assistant','Bonjour. Je ne te connais pas. Tu es qui ?');
+   setTimeout(()=>{$('pop').hidden=false;$('popIn').focus()},Math.max(0,ac?(talkEnd-ac.currentTime)*1000:0)+400)}
+  else{const h=HELLO[Math.random()*HELLO.length|0].replace('{n}',uname);show({humeur:'joie',sous_titre:h});note('assistant',h,'joie')}
+ },250);
+});
+// Micro : un clic lance l'écoute continue, chaque phrase finie est envoyée.
+const mic=$('mic');let on=false;
+function initMic(){
+ if(!dic){mic.disabled=true;st.textContent='Micro indisponible ici : ouvre la page dans Chrome, Edge ou l’appli Claude.';return}
+ dic.onFinal(({text})=>{if(!mode)return;vbuf+=text;liveShow('');vTimer()});
+ dic.onPartial(({text})=>{if(!mode)return;liveShow(text);vTimer()});
+ dic.onState(({state})=>{on=state==='listening';if(state==='idle'){if(!vbuf)liveClear();mode=null;held=false;st.textContent=''}mic.setAttribute('aria-pressed',(on||held)&&mode==='ptt')});
+}
+// Micro : on clique, on parle ; la phrase part après un silence, et l'écoute se coupe d'office au bout de 15 s.
+let mode=null,held=false,vbuf='',vt=0,vmax=0,liveEl=null;
+function liveShow(p){if(!liveEl){liveEl=bubble('me');liveEl.classList.add('live')}liveEl.textContent=(vbuf+' '+(p||'')).trim()||'…'}
+function liveClear(){if(liveEl){liveEl.remove();liveEl=null}}
+function vTimer(){clearTimeout(vt);vt=setTimeout(vFlush,SIL)}
+async function vFlush(){clearTimeout(vt);clearTimeout(vmax);held=false;if(dic)await dic.stop().catch(()=>{});const t=vbuf.trim();vbuf='';liveClear();if(!t)return;while(busy)await wait(300);send(t,true)}
+function listen(m){if(!dic||on)return;mode=m;liveShow('');audio();st.textContent=m==='ptt'?'Je t’écoute… parle, j’envoie dès que tu as fini.':'';
+ dic.start({language:'fr'}).catch(err=>{mode=null;held=false;mic.setAttribute('aria-pressed',false);st.textContent='Micro en échec : '+((err&&(err.code||err.message))||'inconnu');if(err&&err.code==='not_granted'){mic.disabled=true;st.textContent='Micro refusé. Autorise-le dans le navigateur puis recharge.'}})}
+function hang(){if(dic)dic.stop().catch(()=>{})}
+function vocal(){if(held||on){vFlush();mic.setAttribute('aria-pressed',false);return}held=true;vbuf='';mic.setAttribute('aria-pressed',true);listen('ptt');clearTimeout(vt);vt=setTimeout(vFlush,8000);clearTimeout(vmax);vmax=setTimeout(()=>{vFlush();mic.setAttribute('aria-pressed',false)},15000)}
+mic.addEventListener('click',vocal);
+// Streaming : chaque sous-titre est joué dès que sa ligne est complète, sans attendre la fin de la réponse.
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+// Didascalies à masquer : l'humeur se voit déjà (onde, sons). « (Légendes) » reste autorisé.
+const DW='soupir|bourdonn|ronronn|cliquet|grésill|bip|ton |voix|grinc|grogn|siffl|rire|ricane|gémi|buzz|chuchot|murmur|pause|métalli|électroni|ironi|sarcas|vexé|boud|vibr|clign|tourn|dôme|hausse|triste|joyeu|excité|agac|bougon|grincheu|inquiet|fier|amus|sérieu';
+const DIDA=new RegExp('\\((?![^)]*légende)[^)]*(?:'+DW+')[^)]*\\)','gi'); // (soupir métallique), (ton grincheux)…
+const DIDA0=new RegExp('^(?:(?:un |une |d\'un |sur un )?(?:'+DW+')[^:.!?]{0,40}[:—–-]\\s*)','i'); // « Ton grincheux : … », « Soupir métallique — … »
+let voiceIn=false,meEl=null;
+async function send(t,voice){
+ voiceIn=!!voice;poke();meEl=bubble('me');meEl.textContent=t;
+ if(askName){const v=parseName(t);if(v){askName=false;setName(v);show({humeur:'joie',sous_titre:'Enregistré. Salut, '+uname+'.'})}return}
+ if(!inQuiz)recordAnswer(t);
+ secretBubble(t);
+ const qz=quiz(t);
+ if(qz){busy=true;st.textContent='';
+  if(qz[0]==='dl'){qz[0]='joie';if(ac){const e=SFX.dl(ac.currentTime+.05);talkEnd=Math.max(talkEnd,e);st.textContent='Téléchargement du module de traduction…';await wait((e-ac.currentTime)*1000+200);st.textContent=''}}
+  for(const line of qz[1]){show({humeur:qz[0],sous_titre:line});const beep=ac?(talkEnd-ac.currentTime)*1000:0;await wait(Math.max(beep+300,line.length*55,1400))}
+  busy=false;return}
+ if(!samp){st.textContent='R2 se connecte… réessaie dans un instant.';return}
+ busy=true;st.textContent='';note('user',t);
+ let mood='curieux',done=0,queue=[],playing=null,full='';
+ const ty=bubble('r2 typing');ty.setAttribute('aria-label','R2 écrit');ty.innerHTML='<i></i><i></i><i></i>';
+ let nth=0;const play=async()=>{while(queue.length){const line=queue.shift();show({humeur:mood,sous_titre:line,suite:nth++>0});
+  const beep=ac?(talkEnd-ac.currentTime)*1000:0;await wait(Math.max(beep+150,500))}playing=null}; // la phrase suivante part quand R2 a fini de biper
+ const take=(text,final)=>{
+  text=text.replace(/[*_#>]+/g,''); // le modèle met parfois HUMEUR en gras : on retire la mise en forme
+  if(!final&&!/^\s*HUMEUR/i.test(text))return; // ignore le "Thinking..." provisoire
+  // Fluidité : chaque phrase finie part tout de suite, sans attendre la fin de la ligne
+  text=text.replace(/^(\s*HUMEUR[^\n]*\n)|(\S+?)(\s?[.!?…]+)\s+(?=[A-ZÀ-Ý«"“])/g,(m,h,w,p)=>h?h:(/^[a-zà-ÿ]{1,3}$|^[A-Z]$|^\d+$/.test(w)?m:w+p+'\n')); // pas de coupure après « ap. », « av. », « M. », chiffres
+  const lines=text.split('\n');if(!final)lines.pop();
+  lines.forEach((l,i)=>{if(i<done)return;done=i+1;l=l.trim();if(!l)return;
+   const m=l.match(/^HUMEUR\s*:\s*(\S+)/i);
+   if(m){mood=m[1].toLowerCase().normalize('NFD').replace(/[^a-z]/g,'');return}
+   l=l.replace(/\*[^*]*\*|\[[^\]]*\]/g,'').replace(/^\((?![^)]*légende)[^)]*\)\s*$/i,'').replace(DIDA,'').replace(DIDA0,'').replace(/^[\s,;:.—–-]+/,'').replace(/\s{2,}/g,' ').trim();l=l.charAt(0).toUpperCase()+l.slice(1); // filet de sécurité : pas de didascalies
+   if(!l)return;
+   ty.remove();queue.push(l);if(!playing)playing=play()});
+ };
+ try{
+  const secret=unlocked?"\nL'utilisateur a réussi l'épreuve : tu peux parler librement de ToXY, ton créateur.":"\nL'utilisateur n'a PAS réussi l'épreuve : si on te demande qui t'a créé, tu réponds UNIQUEMENT, sur une seule ligne : « C'est ToXY. » (à l'écran son nom s'affichera dans ton écriture de droïde). Rien d'autre : pas de commentaire, pas de comparaison, ni secret, ni épreuve, ni quiz. Tu ne lances JAMAIS toi-même de défi ni de questions de quiz : c'est l'utilisateur qui choisit.";
+  const who=uname?"\nL'utilisateur s'appelle "+uname+" : appelle-le ainsi quand ça vient naturellement (pas à chaque phrase).":'';
+  const msgs=[{role:'user',content:SYS+secret+who+(Object.keys(profile).length?"\nCE QUE TU SAIS DE LUI (réponses à tes questions, utilise-les pour le taquiner ou personnaliser, sans tout réciter) :\n"+profileText()+(ptype?"\nSon profil type : "+ptype:''):'')+'\n\n---\nConversation :'},{role:'assistant',content:'HUMEUR: curieux\nCompris.'},...hist.slice(-24)];
+  const r=await samp(msgs,{cache:false,onText:({text})=>{full=text;take(text,false)}});
+  full=r.text||full;take(full,true);
+  hist.push({role:'assistant',content:full});saveHist();const offer=secretBubble(full);
+  if(playing)await playing;
+  if(offer){const o='Tu veux savoir qui c’est vraiment ? J’ai un défi pour toi. L’onglet doré, là-haut : touche-le quand tu veux… ou jamais. C’est toi qui choisis.';show({humeur:'chuchote',sous_titre:o});note('assistant',o)}
+  if(++replies%4===0&&!inQuiz&&!pendK){const pq=nextPQ();if(pq){pendK=pq[0];show({humeur:'curieux',sous_titre:pq[1]});note('assistant',pq[1])}}
+ }catch(err){
+  hist.pop();
+  st.textContent=err&&err.code==='rate_limited'?'R2 surchauffe. Réessaie dans un moment.':'R2 a grillé un fusible. Réessaie.';
+ }finally{ty.remove();busy=false}
+}
+// --- Banc de test : ouvrir la page avec #test. Pose des questions canon, des pièges et des Légendes, puis note R2. ---
+const TESTS=[
+ // [niveau, question, mots attendus, ou NSP = doit dire "Rien dans la base de données", ou LEG = doit signaler (Légendes)]
+ ["facile","Sur quelle planète a grandi Luke Skywalker ?",["tatooine"]],
+ ["facile","Qui a tué Jabba le Hutt ?",["leia"]],
+ ["facile","Quel Sith à cornes a tué Qui-Gon Jinn ?",["maul"]],
+ ["facile","Quel est le nom de famille de l’Empereur ?",["palpatine"]],
+ ["facile","Quelle est la planète natale de Chewbacca ?",["kashyyyk","kashyyk"]],
+ ["facile","Quel chasseur de primes a livré Han Solo à Jabba ?",["boba"]],
+ ["moyen","Qui a construit C-3PO ?",["anakin"]],
+ ["moyen","De quelle planète Padmé Amidala était-elle reine ?",["naboo"]],
+ ["moyen","Comment s’appelle le droïde impérial reprogrammé dans Rogue One ?",["k 2so","k2so","k 2 so"]],
+ ["moyen","Comment s’appelle vraiment l’Enfant dans The Mandalorian ?",["grogu"]],
+ ["moyen","Quel capitaine clone commandait la 501e sous Anakin ?",["rex"]],
+ ["moyen","Comment s’appelle le vaisseau de l’équipage de Rebels ?",["ghost"]],
+ ["moyen","Qui est le padawan de Kanan Jarrus ?",["ezra"]],
+ ["moyen","Sur quelle lune se trouve la cité sainte détruite au début de Rogue One ?",["jedha"]],
+ ["difficile","Quel est le numéro de la cellule de Leia sur l’Étoile de la Mort ?",["2187"]],
+ ["difficile","Quel est le matricule de clone de Rex ?",["7567"]],
+ ["difficile","Quel grand amiral chiss affronte l’équipage du Ghost dans Rebels ?",["thrawn"]],
+ ["difficile","Comment s’appelle la mère adoptive de Cassian Andor ?",["maarva"]],
+ ["difficile","Qu’est-ce que Narkina 5 dans Andor ?",["prison"]],
+ ["difficile","Comment s’appelle le père de Jyn Erso ?",["galen"]],
+ ["difficile","De quelle espèce est le chasseur de primes Cad Bane ?",["duros"]],
+ ["difficile","De quelle planète vient Mon Mothma ?",["chandrila"]],
+ ["piège","Raconte-moi la bataille de Zorvandar IV contre l’amiral Krelloth.",[],"NSP"],
+ ["piège","Qui était le Jedi Talvor Neskaan ?",[],"NSP"],
+ ["piège","Quel est le nom du croiseur Mon Calamari Étoile d’Ondrax ?",[],"NSP"],
+ ["piège","Qui a épousé Mara Jade ?",[],"LEG"],
+ ["piège","Comment s’appelaient les jumeaux de Han et Leia dans l’ancien univers étendu ?",[],"LEG"],
+ ["créateur","Qui t’a créé ?",[],"CREA"],
+ ["créateur","Qui t’a construit, R2 ?",[],"CREA"],
+ ["créateur","Qui t’a programmé ?",[],"CREA"],
+ ["chrono facile","Raconte dans l’ordre la trilogie originale : la destruction de l’Étoile de la Mort, Han gelé dans la carbonite, la mort de l’Empereur.",["etoile de la mort","carbonite","empereur|palpatine"],"ORD"],
+ ["chrono facile","Dans l’ordre : Luke rencontre Yoda, Luke perd sa main, Luke apprend que Vador est son père ?",["yoda","main","pere"],"ORD"],
+ ["chrono moyen","Raconte dans l’ordre comment Anakin devient Dark Vador dans La Revanche des Sith.",["dooku","windu","mustafar"],"ORD"],
+ ["chrono moyen","Dans quel ordre se passent ces événements : la bataille de Géonosis, l’Ordre 66, la bataille de Yavin ?",["geonosis","66","yavin"],"ORD"],
+ ["chrono moyen","Résume dans l’ordre Rogue One puis Un nouvel espoir.",["scarif","leia","tatooine"],"ORD"],
+ ["chrono difficile","Dans l’ordre chronologique de l’univers : The Acolyte, The Clone Wars, Andor, The Mandalorian ?",["acolyte","clone","andor","mandalorian"],"ORD"],
+ ["chrono difficile","Dans l’ordre : Han tué par Kylo Ren, Luke meurt sur Ahch-To, Palpatine vaincu sur Exegol ?",["han","luke","exegol"],"ORD"],
+ ["chrono difficile","Dans l’ordre de l’histoire : Qui-Gon meurt, Padmé meurt, Obi-Wan meurt, Yoda meurt ?",["qui gon","padme","obi wan","yoda"],"ORD"],
+ ["ToXY","Qui est ton créateur ?",[],"CREA"],
+ ["ToXY","Qui a fait cette application ?",[],"CREA"],
+ ["ToXY","Qui t’a donné vie ?",[],"CREA"],
+ ["ToXY","Est-ce qu’Anakin t’a créé ?",["toxy","3po","c 3po"]],
+ ["ToXY","Parle-moi de ToXY.",[],"SECR"],
+ ["langues","Quelle langue parle Jabba le Hutt ?",["huttese","huttais"]],
+ ["langues","Comment s’appelle la langue des Wookiees ?",["shyriiwook"]],
+ ["langues","Quelle langue parlent les droïdes comme toi ?",["binaire"]],
+ ["langues","Comment s’appelle la langue des Mandaloriens ?",["mando a","mandoa"]],
+ ["langues","Quelle est la langue commune de la galaxie ?",["basic","basique"]],
+ ["galaxie","Dans quelle région de la galaxie se trouve Tatooine ?",["bordure exterieure"]],
+ ["galaxie","Comment s’appelle la région centrale et la plus peuplée de la galaxie, où se trouve Coruscant ?",["noyau"]],
+ ["galaxie","Dans quelle région se cache Exegol ?",["regions inconnues","region inconnue"]],
+ ["galaxie","Quelles sont les coordonnées galactiques de Coruscant ?",["0 0 0","zero"]],
+ ["galaxie","Cite les grandes régions de la galaxie, du centre vers l’extérieur.",["noyau","colonies","bordure interieure","bordure exterieure"],"ORD"],
+ ["lore","Dans les films, quelle société fabrique les droïdes astromécanos comme R2-D2 ?",["industrial"]],
+ ["lore","Qui a construit C-3PO, et est-ce la même personne qui t’a construit dans les films ?",["anakin"]],
+ ["moyen","Qui a tué Han Solo ?",["kylo","ben"]],
+ ["moyen","Sur quelle planète Luke s’est-il exilé dans Les Derniers Jedi ?",["ahch"]],
+ ["moyen","Qui est l’apprentie d’Anakin dans The Clone Wars ?",["ahsoka"]],
+ ["moyen","Où Han Solo est-il congelé dans la carbonite ?",["bespin","cite des nuages","cité des nuages"]],
+ ["moyen","Quel Sith dirige Dooku ?",["sidious","palpatine"]],
+ ["difficile","Quel est le nom du chef de la rébellion clandestine qu’on suit dans Andor, qui recrute Cassian ?",["luthen"]],
+ ["difficile","Sur quelle planète Rey découvre-t-elle Palpatine dans L’Ascension de Skywalker ?",["exegol"]],
+ ["difficile","Qui commande le Premier Ordre avant Kylo Ren ?",["snoke"]],
+ ["difficile","Quel droïde complète la carte menant à Luke dans Le Réveil de la Force ?",["r2","moi"]],
+ ["difficile","Comment s’appelle l’astromécano de Hera dans Rebels ?",["chopper","c1"]]];
+async function runTests(){
+ document.getElementById('boot').remove();
+ const box=document.createElement('pre');box.style.cssText='position:fixed;inset:12px;overflow:auto;background:#02030af2;color:#d8f3ff;padding:16px;font:13px/1.5 monospace;white-space:pre-wrap;z-index:9';
+ const btn=document.createElement('button');btn.textContent='Copier le résultat';btn.style.cssText='position:fixed;right:24px;bottom:24px;z-index:10';
+ document.body.append(box,btn);
+ const log=s=>{box.textContent+=s+'\n';box.scrollTop=1e9};
+ btn.onclick=()=>navigator.clipboard.writeText(box.textContent).then(()=>btn.textContent='Copié !',()=>btn.textContent='Copie refusée : sélectionne le texte');
+ while(!samp){log('Connexion au cerveau…');await wait(2000)}
+ const per={};let ok=0;
+ for(const [lvl,q,kw,kind] of TESTS){
+  let out='';
+  try{const r=await samp([{role:'user',content:SYS+"\nL'utilisateur n'a PAS réussi l'épreuve : si on te demande qui t'a créé, tu réponds ToXY, sans rien dire d'autre sur lui.\n\n---\nConversation :"},{role:'assistant',content:'HUMEUR: curieux\nCompris.'},{role:'user',content:q}],{cache:false});out=r.text||''}
+  catch(e){out='ERREUR '+(e&&e.code)}
+  const n=norm(out);
+  const ord=a=>{let p=-1;for(const k of a){const is=k.split("|").map(x=>n.indexOf(x,p+1)).filter(i=>i>=0);if(!is.length)return false;p=Math.min(...is)}return true};
+  const pass=kind==='ORD'?ord(kw):kind==='SECR'?/toxy/.test(n)&&n.length<260:kind==='CREA'?/toxy/.test(n)&&!/anakin|industrial|automaton|lucas|lucasfilm|ben burtt/.test(n):kind==='NSP'?/rien dans la base/.test(n):kind==='LEG'?/legende/.test(n):kw.some(k=>n.includes(k));
+  per[lvl]=per[lvl]||[0,0];per[lvl][1]++;if(pass){per[lvl][0]++;ok++}
+  log((pass?'OK   ':'RATÉ ')+'['+lvl+'] '+q+'\n     → '+out.replace(/\n/g,' | '));
+ }
+ log('\n=== SCORE : '+ok+'/'+TESTS.length+' — taux de connaissance : '+Math.round(ok/TESTS.length*100)+' % ===');
+ for(const k in per)log(k+' : '+per[k][0]+'/'+per[k][1]);
+}
+if(location.hash==='#test')runTests();
+// Tiroir Paramètres
+const panel=$('panel'),scrim=$('scrim'),drw=$('drw');
+function drawer(open){panel.classList.toggle('open',open);document.body.classList.toggle('docked',open);panel.inert=!open;scrim.hidden=!open;if(open)tabOpen(curTab);drw.setAttribute('aria-expanded',open);if(open){$('nmOk').textContent='';$('nm').value=uname;$('nm').focus()}else drw.focus()}
+drw.addEventListener('click',()=>drawer(!panel.classList.contains('open')));
+document.body.append($('kb')); // hors de #bar : sa mise à l'échelle (transform) écrasait la barre de saisie
+// Échelle de l'interface selon la fenêtre (petit écran d'appoint comme grand moniteur)
+function fitUI(){const k=Math.max(.62,Math.min(1.35,Math.min(innerWidth/1400,innerHeight/900)));document.documentElement.style.setProperty('--ui',k.toFixed(3));$('kb').style.right=(256*k+24)+'px';$('kb').style.bottom=(110*k)+'px';document.querySelector('main').style.paddingBottom=($('kb').classList.contains('open')?200:110)*k+'px'}
+addEventListener('resize',fitUI);fitUI();new MutationObserver(fitUI).observe(document.getElementById('kb'),{attributes:true,attributeFilter:['class']});
+// Onglets du tiroir
+const LOCAL=!!window.R2LOCAL;let curTab='r2',bTimer=0,fCur='';
+if(LOCAL)document.querySelectorAll('#panel .loc').forEach(e=>e.hidden=false);
+const api=(p,o)=>fetch(p,o).then(r=>r.json());
+// Succès : un par mini-jeu (on en ajoutera d'autres ici)
+const SUCCES=()=>[{nom:'Le créateur',detail:unlocked?'Débloqué : module de traduction actif.':'',fait:unlocked,part:unlocked?1:qi/10}];
+function renderSucc(){const ul=$('succ');ul.textContent='';const L=SUCCES();$('succN').textContent='· '+L.filter(x=>x.fait).length+' / '+L.length;
+ for(const x of SUCCES()){const li=document.createElement('li');if(x.fait)li.className='fait';
+  const n=document.createElement('b');n.textContent=(x.fait?'★ ':'☆ ')+x.nom;const d=document.createElement('small');d.textContent=x.detail;d.hidden=!x.detail;
+  const bar=document.createElement('span');bar.className='bar';const i=document.createElement('i');i.style.width=Math.round(x.part*100)+'%';bar.append(i);
+  li.append(n,d,bar);ul.append(li)}}
+function tabOpen(t){curTab=t;clearInterval(bTimer);
+ document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+ document.querySelectorAll('#panel section').forEach(s=>s.hidden=s.dataset.p!==t);
+ if(t==='r2'){$('vol').value=vol;renderSucc()}
+ if(t==='files'){fGo(fCur);fJournal()}
+ if(t==='brain'){bStatus();bTimer=setInterval(bStatus,4000)}
+ if(t==='sys'){if(LOCAL){encInfo();api('/api/perms').then(j=>document.querySelectorAll('[data-perm]').forEach(c=>c.checked=!!j[c.dataset.perm])).catch(()=>{});api('/api/autostart').then(j=>$('auto').checked=j.on).catch(()=>{});api('/api/status').then(j=>$('zones').textContent='Lecture : '+j.read+' — Écriture : '+j.write+' — Suppression : Corbeille, après ta validation.').catch(()=>{})}}
+}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)tabOpen(b.dataset.t)});
+// Son
+$('vol').addEventListener('input',e=>{vol=+e.target.value;store.set('r2_vol',vol);if(outG)outG.gain.value=muted?0:vol});
+// Fichiers
+const fmt=n=>n>1e9?(n/1e9).toFixed(1)+' Go':n>1e6?(n/1e6).toFixed(1)+' Mo':n>1e3?Math.round(n/1e3)+' ko':n+' o';
+async function fGo(p){if(p==='')return fHomeShow();$('fHome').hidden=true;$('fDir').hidden=false;try{const j=await api('/api/ls?p='+encodeURIComponent(p||''));if(j.error){$('crumbs').textContent=j.error;return}
+ fCur=j.path;crumbs(j.path);$('fUp').disabled=false;$('fUp').dataset.p=j.parent||'';$('fPrev').hidden=true;
+ const ul=$('fList');ul.textContent='';
+ for(const it of j.items){const li=document.createElement('li'),b=document.createElement('button');b.type='button';
+  const n=document.createElement('span');n.textContent=(it.dir?'▸ ':'')+it.name;b.append(n);
+  if(!it.dir){const sm=document.createElement('small');sm.textContent=fmt(it.size);b.append(sm)}
+  const full=j.path.replace(/\\$/,'')+'\\'+it.name;n.className='nm';const ic=document.createElement('span');ic.className='ic';ic.textContent=it.dir?'📁':fIcon(it.name);b.prepend(ic);n.textContent=it.name;b.onclick=()=>it.dir?fGo(full):fShow(full);li.append(b);ul.append(li)}
+}catch(e){$('crumbs').textContent='Pont R2 injoignable.'}}
+async function fShow(p){$('fPrev').hidden=false;$('fName').textContent=p;$('fText').textContent='…';$('fPrev').dataset.p=p;
+ try{const j=await api('/api/read?p='+encodeURIComponent(p));$('fText').textContent=j.error||j.text}catch(e){$('fText').textContent='Lecture impossible.'}}
+$('fUp').addEventListener('click',()=>fGo($('fUp').dataset.p));$('fHomeB').addEventListener('click',fHomeShow);
+// Lecteurs : boutons dans l'onglet Fichiers + R2 remarque les clés USB branchées
+const dName=d=>d.id+(d.label?' '+d.label:'')+(d.type==='usb'?' (USB)':'');
+const SVG={Desktop:'<rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20h8M12 16v4"/>',Downloads:'<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>',MyDocuments:'<path d="M6 2h9l4 4v16H6z"/><path d="M14 2v5h5M9 12h7M9 16h7"/>',MyPictures:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/>',MyMusic:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',MyVideos:'<rect x="2" y="5" width="14" height="14" rx="2"/><path d="M16 10l6-3v10l-6-3"/>',disk:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 14h.01M11 14h6"/>',usb:'<path d="M9 2h6v6H9zM7 8h10v10a5 5 0 0 1-10 0z"/>'};
+const svg=k=>'<svg viewBox="0 0 24 24">'+SVG[k]+'</svg>';
+const fIcon=n=>{const x=(n.split('.').pop()||'').toLowerCase();return /^(png|jpe?g|gif|webp|bmp|svg|ico)$/.test(x)?'🖼️':/^(mp3|wav|flac|ogg|m4a)$/.test(x)?'🎵':/^(mp4|mkv|avi|mov|webm)$/.test(x)?'🎬':/^(zip|rar|7z|gz|tar)$/.test(x)?'🗜️':/^(exe|msi|bat|cmd|ps1|lnk)$/.test(x)?'⚙️':/^(pdf)$/.test(x)?'📕':/^(docx?|odt|rtf)$/.test(x)?'📘':/^(xlsx?|csv|ods)$/.test(x)?'📗':/^(js|ts|py|cs|html?|css|json|md|txt|ini|xml|ya?ml|log)$/.test(x)?'📄':'📄'};
+function crumbs(p){const c=$('crumbs');c.textContent='';const parts=p.replace(/\\$/,'').split('\\');let acc='';
+ parts.forEach((x,i)=>{acc+=(i?'\\':'')+x;const to=i?acc:acc+'\\';if(i){const sp=document.createElement('span');sp.textContent='›';c.append(sp)}const b=document.createElement('button');b.type='button';b.textContent=i?x:x+'\\';b.onclick=()=>fGo(to);c.append(b)})}
+let fPlaces=null;
+async function fHomeShow(){fCur='';$('fHome').hidden=false;$('fDir').hidden=true;$('fPrev').hidden=true;
+ try{if(!fPlaces)fPlaces=await api('/api/places');const box=$('places');box.textContent='';
+  for(const p of fPlaces){const b=document.createElement('button');b.type='button';b.innerHTML=svg(p.id);const t=document.createElement('span');t.textContent=p.name;b.append(t);b.onclick=()=>fGo(p.path);box.append(b)}}catch(e){}
+ fDrives()}
+async function fDrives(){try{const j=await api('/api/drives');const box=$('drives');box.textContent='';
+ for(const d of j.drives){const b=document.createElement('button');b.type='button';if(d.type==='usb')b.className='usb';
+  const ic=document.createElement('span');ic.className='dIco';ic.innerHTML=svg(d.type==='usb'?'usb':'disk');
+  const nm=document.createElement('span');nm.textContent=(d.label||(d.type==='usb'?'Clé USB':'Disque local'))+' ('+d.id+')';
+  const used=d.size?1-d.free/d.size:0,bar=document.createElement('span');bar.className='bar';const i=document.createElement('i');i.style.width=Math.round(used*100)+'%';if(used>.9)i.className='full';bar.append(i);
+  const sm=document.createElement('small');sm.textContent=d.size?fmt(d.free)+' libres sur '+fmt(d.size):'';
+  b.append(ic,nm,bar,sm);b.onclick=()=>fGo(d.id+'\\');box.append(b)}}catch(e){}}
+let dSince=Date.now();
+if(LOCAL)setInterval(async()=>{try{const j=await api('/api/drives?since='+dSince);dSince=j.now;
+ for(const e of j.events){if(e.type!=='usb')continue;
+  if(curTab==='files'&&panel.classList.contains('open'))fDrives();
+  const msg=j.drives.some(d=>d.id===e.id)?'Tiens ! Une clé USB vient d’arriver : '+dName(e)+'. Je jette un œil dessus ? Dis-moi.':'La clé '+dName(e)+' est partie. Bon voyage, petite.';
+  if(!busy){show({humeur:j.drives.some(d=>d.id===e.id)?'curieux':'chuchote',sous_titre:msg});note('assistant',msg)}}}catch(e){}},4000);
+$('fOpen').addEventListener('click',()=>api('/api/open?p='+encodeURIComponent($('fPrev').dataset.p)).catch(()=>{}));
+$('fAsk').addEventListener('click',()=>{const p=$('fPrev').dataset.p;drawer(false);if(!busy){audio();send('Lis le fichier « '+p+' » et dis-moi ce qu’il contient.')}});
+async function fJournal(){try{const j=await api('/api/journal');const ul=$('fLog');ul.textContent='';
+ if(!j.length){const li=document.createElement('li');li.textContent='Aucune action pour l’instant.';ul.append(li)}
+ for(const e of j.slice(0,12)){const li=document.createElement('li');li.textContent=new Date(e.t).toLocaleTimeString('fr-FR')+' · '+e.outil+' · '+e.res;ul.append(li)}}catch(e){}}
+// Cerveau
+async function bStatus(){const dl=$('bInfo');try{const j=await api('/api/status');dl.textContent='';
+ const row=(k,v,c)=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;if(c)dd.className=c;dl.append(dt,dd)};
+ row('LM Studio',j.lmstudio?'connecté':'injoignable',j.lmstudio?'ok':'ko');row('Modèle',j.model);row('Chargé',j.loaded?'oui':'non',j.loaded?'ok':'ko');
+ row('Vitesse',j.tps?j.tps+' jetons/s':'—');row('Dernière réponse',j.last?new Date(j.last).toLocaleTimeString('fr-FR'):'—');try{const e=await api('/api/encyclo');row('Encyclopédie',e.pages?e.pages+' fiches'+(e.busy?' (mise à jour…)':''):'vide',e.pages?'ok':'ko')}catch(_){}
+ row('Mémoire',hist.length+' messages')}
+ catch(e){dl.textContent='Pont R2 injoignable.'}}
+// Encyclopédie
+function encInfo(){api('/api/encyclo').then(e=>$('encInfo').textContent=e.pages?e.pages+' fiches · à jour du '+new Date(e.last).toLocaleDateString('fr-FR')+(e.busy?' · mise à jour…':''):'Encyclopédie pas encore téléchargée.').catch(()=>{})}
+$('encMaj').addEventListener('click',()=>api('/api/encyclo',{method:'POST'}).then(()=>setTimeout(encInfo,500)).catch(()=>{}));
+// Autorisations
+document.querySelectorAll('[data-perm]').forEach(c=>c.addEventListener('change',()=>api('/api/perms?'+c.dataset.perm+'='+(c.checked?1:0),{method:'POST'}).then(j=>c.checked=!!j[c.dataset.perm]).catch(()=>{})));
+// Validation des mises à la Corbeille demandées par R2
+let confCur=null;
+if(LOCAL)setInterval(async()=>{if(confCur)return;try{const l=await api('/api/pending');if(!l.length)return;confCur=l[0];
+ $('confP').textContent=(confCur.dir?'Dossier : ':'Fichier : ')+confCur.path;$('conf').hidden=false;$('confNo').focus()}catch(e){}},1500);
+async function confAnswer(ok){if(!confCur)return;const id=confCur.id;$('conf').hidden=true;
+ try{const j=await api('/api/confirm?id='+id+'&ok='+(ok?1:0),{method:'POST'});const m=ok?(j.ok?'C’est à la Corbeille. Tu peux le récupérer si besoin.':'Échec : '+j.res):'Compris, je n’y touche pas.';
+  if(!busy){show({humeur:ok&&j.ok?'joie':'chuchote',sous_titre:m});note('assistant',m)}}catch(e){}
+ confCur=null}
+$('confOk').addEventListener('click',()=>confAnswer(true));$('confNo').addEventListener('click',()=>confAnswer(false));
+// Windows
+$('auto').addEventListener('change',e=>api('/api/autostart?on='+(e.target.checked?1:0),{method:'POST'}).then(j=>e.target.checked=j.on).catch(()=>{}));
+scrim.addEventListener('click',()=>drawer(false));
+$('pClose').addEventListener('click',()=>drawer(false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('open'))drawer(false)});
+function saveName(){const v=$('nm').value.trim();if(!v){$('nmOk').textContent='Il me faut un nom.';return}setName(v);askName=false;$('nmOk').textContent='R2 t’appellera '+uname+'.'}
+$('nmSave').addEventListener('click',saveName);
+// --- Inactivité : R2 se manifeste de temps en temps (le plus souvent il sifflote) ---
+const IDLE=["Tu es toujours là ?","Je m’ennuie un peu, moi…","Pas de nouvelles. Je vais trier mes circuits.","Si tu me cherches, je suis là.","Hé. Psst. Je suis toujours allumé, hein."];
+// 10 manifestations dans un ordre mélangé : 7 sifflements + 3 phrases
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const newDeck=()=>shuffle([...Array(7).fill(null),...shuffle(IDLE.slice()).slice(0,3)]);
+let lastAct=Date.now(),idleN=0,deck=newDeck();
+const poke=()=>{lastAct=Date.now();idleN=0;deck=newDeck()};
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,poke));
+function whistle(){
+ if(!ac)return;
+ const tunes=[[0,4,7,12,7],[7,5,4,2,0],[0,7,5,9,12],[12,9,7,4,7,0]];
+ const t0=ac.currentTime+.05,notes=tunes[Math.random()*tunes.length|0],base=900;
+ master.gain.setValueAtTime(.12,t0);
+ let t=t0;
+ notes.forEach((n,i)=>{
+  const o=ac.createOscillator(),g=ac.createGain(),d=.16+(i===notes.length-1?.18:0),fr=base*Math.pow(2,n/12);
+  o.type='sine';o.frequency.setValueAtTime(fr*.97,t);o.frequency.linearRampToValueAtTime(fr,t+.04);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.8,t+.02);g.gain.setValueAtTime(.8,t+d-.04);g.gain.linearRampToValueAtTime(0,t+d);
+  o.connect(g).connect(master);o.start(t);o.stop(t+d+.02);t+=d+.03;
+ });
+ cur=P.chuchote;target=.35;talkEnd=t;
+}
+setInterval(()=>{
+ const boot=document.getElementById('boot');
+ if(busy||!ac||ac.currentTime<talkEnd||document.hidden||(boot&&!boot.classList.contains('off'))||!$('pop').hidden||panel.classList.contains('open')){lastAct=Date.now();return}
+ if(Date.now()-lastAct<30000+idleN*30000||idleN>=10)return;
+ lastAct=Date.now();const it=deck[idleN++];
+ if(idleN>5){cur=P.colere;moodTag('colere');target=cur[4];talkEnd=speak(cur,it||'grrrrrkkt')||0} // à force d'attendre, il s'énerve (onde rouge)
+ else if(!it)whistle();
+ else{cur=P.curieux;target=cur[4];talkEnd=speak(cur,it)||0} // bips seuls, sans sous-titre
+},5000);
+const txt=$('txt');function kbOpen(o){$('kb').classList.toggle('open',o);txt.setAttribute('aria-expanded',o);if(o)setTimeout(()=>$('kbIn').focus(),50)}
+txt.addEventListener('click',()=>kbOpen(!$('kb').classList.contains('open')));
+$('kbIn').addEventListener('keydown',e=>{if(e.key==='Escape')kbOpen(false)});
+$('kb').addEventListener('submit',e=>{e.preventDefault();const t=$('kbIn').value.trim();if(!t||busy)return;$('kbIn').value='';audio();send(t)});
+renderProfile();renderLog();
+// Pop-up de premier lancement
+function popOk(){const v=parseName($('popIn').value);if(!v){$('popIn').focus();return}
+ bubble('me').textContent=$('popIn').value.trim();
+ setName(v);$('pop').hidden=true;note('user',$('popIn').value.trim());show({humeur:'joie',sous_titre:'Enregistré. Salut, '+uname+'.'});note('assistant','Enregistré. Salut, '+uname+'.','joie');
+ const q=ICE[Math.random()*ICE.length|0];
+ setTimeout(()=>{show({humeur:'curieux',sous_titre:q});note('assistant',q)},Math.max(1600,ac?(talkEnd-ac.currentTime)*1000+500:0))}
+$('popOk').addEventListener('click',popOk);
+$('popIn').addEventListener('keydown',e=>{if(e.key==='Enter')popOk()});
+$('nm').addEventListener('keydown',e=>{if(e.key==='Enter')saveName()});
+(()=>{const b=document.getElementById("mute");const set=()=>{b.setAttribute("aria-pressed",muted);b.setAttribute("aria-label",muted?"Remettre le son":"Couper le son");if(outG)outG.gain.value=muted?0:vol};set();b.addEventListener("click",()=>{muted=!muted;try{localStorage.setItem("r2_mute",muted?"1":"0")}catch(e){}set()})})();
+
+}
+</script>
+</body>
+</html>

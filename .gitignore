@@ -1,0 +1,21 @@
+# Données personnelles / générées — jamais dans le dépôt
+local/exe/profil/
+local/exe/profil-fenetre/
+local/exe/R2.exe
+local/exe/R2.ico
+local/exe/R2-apercu.png
+local/autorisations.json
+local/encyclo/
+local/index.html
+.claude/SESSION_MEMORY.md
+.claude/settings.local.json
+
+# Anciens scripts (modèle Qwen abandonné)
+local/telecharger-modele.ps1
+local/suivi.ps1
+
+node_modules/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

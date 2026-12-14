@@ -1,0 +1,78 @@
+# AGENTS.md — instructions for AI agents (ChatGPT, Copilot, Claude, Cursor…)
+
+You were given this repository and asked to install or work on **R2-D2**, a local Windows assistant.
+Read this file fully before acting. French UI, English docs.
+
+## 1. Install from A to Z
+
+Target: Windows 10/11 x64, PowerShell. Run from the repo root:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+What it does, in order (idempotent — rerun after any error):
+
+1. Hardware check (GPU, RAM, ≥ 15 GB free on C:).
+2. Node.js LTS via `winget install OpenJS.NodeJS.LTS` if missing.
+3. LM Studio via `winget install ElementLabs.LMStudio` if missing; first launch creates `%USERPROFILE%\.lmstudio\bin\lms.exe`.
+4. Model `Ministral-3-14B-Instruct-2512-Q5_K_M.gguf` (9.6 GB) from Hugging Face `mistralai/Ministral-3-14B-Instruct-2512-GGUF` into `%USERPROFILE%\.lmstudio\models\mistralai\…`; restarts LM Studio so it is indexed.
+5. Sets user env var `R2_WRITE` (write zone, default `C:\Dev\Projects`).
+6. `node local/build.js` → `local/index.html`.
+7. `node local/encyclo.js --tout` → `local/encyclo/` (~20 min, 1 req/s).
+8. Compiles `local/exe/R2.exe` (Windows built-in `csc.exe`) and creates **R2-D2** shortcuts.
+
+**Checks after install**
+```powershell
+& "$env:USERPROFILE\.lmstudio\bin\lms.exe" ls          # lists ministral-3-14b-instruct-2512
+.\local\lancer-r2.ps1                                    # starts LM Studio server + model + bridge
+curl http://localhost:8787/api/status                    # "lmstudio":true,"loaded":true
+```
+
+**Known pitfalls**
+- `lms.exe` missing → the user must open LM Studio once. Ask them; do not try to log in anywhere.
+- Model downloaded but not in `lms ls` → restart LM Studio (it indexes manual files only at startup).
+- `lms import` can hang: do not use it.
+- Edge is the app window (`--app=`): do not script keystrokes into it.
+
+## 2. Hard rules (do not break)
+
+- **No secrets**: never type, store or commit passwords, tokens or API keys.
+- **Permissions** (`local/server.js`, `PERMS`, `TOOL_PERM`): never give the model a power the user hasn't ticked. Writes stay inside `WRITE_ROOT` (`safeW`). Deletion = Recycle Bin only, after on-screen confirmation (`PENDING` → `/api/confirm`).
+- **Never commit** what `.gitignore` lists (Edge profile, `autorisations.json`, encyclopedia data, `R2.exe`).
+- **Copyright**: no Star Wars logos, music, film audio, opening crawl or artwork. Sounds stay synthesized. No C-3PO voice, no real-voice imitation.
+- **Encyclopedia**: wiki `api.php` only, ≤ 1 request/s, never bypass Cloudflare.
+- Keep changes minimal; edit `index.html`, then rerun `node local/build.js`.
+
+## 3. Map
+
+| File | Role |
+|---|---|
+| `index.html` | The whole UI: beeps (Web Audio), subtitles, mood, quiz, drawer. Also runs as a claude.ai artifact (uses `window.claude` when present). |
+| `local/build.js` | Injects the local shims (`R2LOCAL`, streaming `/chat`, Edge speech recognition) → `local/index.html`. |
+| `local/server.js` | Bridge on `:8787`: LM Studio (`localhost:1234`, OpenAI API, streaming + tool calls), file tools, permissions, Recycle Bin, drive scan, encyclopedia injection, weekly update. |
+| `local/encyclo.js` | Wiki download, `--maj` update, BM25 search. |
+| `local/exe/` | `R2.cs` launcher, `icone.ps1`, `build-exe.ps1`, `raccourcis.ps1`. |
+| `local/lancer-r2.ps1` | Manual start without the exe. |
+
+Env vars: `R2_MODEL` (default `ministral-3-14b`), `R2_WRITE`, `R2_ROOT`, `R2_REASONING`.
+
+## 4. Skills
+
+Reusable procedures live in `.claude/skills/*/SKILL.md` (plain Markdown — any agent can follow them):
+
+| Skill | When |
+|---|---|
+| `r2-install` | install / repair / relaunch |
+| `r2-new-skill` | teach R2 a new tool (automation) |
+| `r2-encyclopedia` | download, update, tune the archives |
+| `plan-et-execution` | plan 3–5 points, validate, then execute |
+| `revue-et-git` | review the diff, test, Conventional Commit |
+| `memoire-projet` | keep `.claude/SESSION_MEMORY.md` current |
+| `economie` | keep sessions cheap and targeted |
+
+## 5. Workflow
+
+Branches: `main` (stable) ← `dev/integration` ← `feat/*` (e.g. `feat/design`).
+Work on a `feat/` branch, merge into `dev/integration`, test, then `main`.
+Commits: Conventional Commits (`feat:`, `fix:`, `docs:`…). Next steps: [ROADMAP.md](ROADMAP.md).

@@ -1,0 +1,289 @@
+// R2 local : sert l'appli et relie R2 à LM Studio (http://localhost:1234), avec des outils fichiers soumis aux autorisations.
+// Lancer : node server.js   puis ouvrir http://localhost:8787
+const http = require('http'), fs = require('fs'), path = require('path');
+const ENC = require('./encyclo');
+
+const PORT = 8787;
+const LMS = 'http://localhost:1234/v1/chat/completions';
+const MODEL = process.env.R2_MODEL || 'ministral-3-14b';
+const ROOT = path.resolve(process.env.R2_ROOT || 'C:\\');            // lecture : tout le disque C
+const WRITE_ROOT = path.resolve(process.env.R2_WRITE || 'C:\\Dev\\Projects'); // écriture : zone limitée
+const MAX_READ = 20000;
+
+// ---------- Outils fichiers (lecture sur les lecteurs présents, écriture et Corbeille dans WRITE_ROOT) ----------
+function inside(abs, root) { const r = root.endsWith(path.sep) ? root : root + path.sep; return abs === root || abs.startsWith(r); }
+function safe(p) {
+  const abs = path.resolve(ROOT, p || '.');
+  const drive = abs.slice(0, 3).toUpperCase();
+  if (!/^[A-Z]:\\$/.test(drive) || !DRIVES.some(d => d.id + '\\' === drive)) throw new Error('Lecteur absent ou non autorisé : ' + drive);
+  return abs;
+}
+// ---------- Lecteurs (disques, clés USB) ----------
+let DRIVES = [{ id: 'C:', type: 'local', label: '' }];
+const DRIVE_EVENTS = [];
+function scanDrives() {
+  const ps = "Get-CimInstance Win32_LogicalDisk | ForEach-Object { $_.DeviceID + '|' + $_.DriveType + '|' + $_.VolumeName + '|' + $_.Size + '|' + $_.FreeSpace }";
+  require('child_process').execFile('powershell', ['-NoProfile', '-Command', ps], { windowsHide: true }, (err, out) => {
+    if (err) return;
+    const now = out.split(/\r?\n/).filter(Boolean).map(l => { const [id, t, label, size, free] = l.split('|'); return { id, type: t === '2' ? 'usb' : t === '3' ? 'local' : t === '5' ? 'cd' : 'autre', label, size: +size || 0, free: +free || 0 }; });
+    for (const d of now) if (!DRIVES.some(o => o.id === d.id)) DRIVE_EVENTS.push({ t: Date.now(), type: 'branche', ...d });
+    for (const o of DRIVES) if (!now.some(d => d.id === o.id)) DRIVE_EVENTS.push({ t: Date.now(), type: 'retire', ...o });
+    if (DRIVE_EVENTS.length > 30) DRIVE_EVENTS.splice(0, DRIVE_EVENTS.length - 30);
+    DRIVES = now;
+  });
+}
+scanDrives(); setInterval(scanDrives, 3000);
+// Dossiers Windows (Bureau, Documents… y compris redirigés vers OneDrive)
+let PLACES = [];
+require('child_process').execFile('powershell', ['-NoProfile', '-Command',
+  "'Desktop','MyDocuments','MyPictures','MyMusic','MyVideos' | ForEach-Object { $_ + '|' + [Environment]::GetFolderPath($_) }; 'Downloads|' + (New-Object -ComObject Shell.Application).Namespace('shell:Downloads').Self.Path"],
+  { windowsHide: true }, (err, out) => {
+    if (err) return;
+    const names = { Desktop: 'Bureau', MyDocuments: 'Documents', Downloads: 'Téléchargements', MyPictures: 'Images', MyMusic: 'Musique', MyVideos: 'Vidéos' };
+    const m = Object.fromEntries(out.split(/\r?\n/).filter(l => l.includes('|')).map(l => l.trim().split('|')));
+    PLACES = ['Desktop', 'Downloads', 'MyDocuments', 'MyPictures', 'MyMusic', 'MyVideos'].filter(k => m[k]).map(k => ({ id: k, name: names[k], path: m[k] }));
+  });
+function safeW(p) {
+  const abs = path.resolve(WRITE_ROOT, p || '.');
+  if (!inside(abs, WRITE_ROOT)) throw new Error('Écriture interdite hors de ' + WRITE_ROOT);
+  return abs;
+}
+// ---------- Autorisations (accordées une fois dans l'onglet Système) ----------
+const PERMS_FILE = path.join(__dirname, 'autorisations.json');
+let PERMS = { lire: true, ecrire: true, supprimer: false, encyclo: true };
+try { PERMS = { ...PERMS, ...JSON.parse(fs.readFileSync(PERMS_FILE, 'utf8')) }; } catch {}
+const TOOL_PERM = { lister_lecteurs: 'lire', lister_dossier: 'lire', lire_fichier: 'lire', chercher: 'lire', creer_dossier: 'ecrire', ecrire_fichier: 'ecrire', deplacer: 'ecrire', supprimer: 'supprimer' };
+// Suppressions en attente de ta validation à l'écran
+const PENDING = []; let pendingId = 0;
+function toRecycleBin(p) {
+  const ps = "Add-Type -AssemblyName Microsoft.VisualBasic; if (Test-Path -LiteralPath $env:R2P -PathType Container) { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory($env:R2P,'OnlyErrorDialogs','SendToRecycleBin') } else { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($env:R2P,'OnlyErrorDialogs','SendToRecycleBin') }";
+  require('child_process').execFileSync('powershell', ['-NoProfile', '-Command', ps], { windowsHide: true, env: { ...process.env, R2P: p } });
+}
+const TOOLS = {
+  lister_lecteurs: {
+    desc: 'Liste les lecteurs présents (disque C:, clés USB, autres disques) avec leur nom et leur espace libre.',
+    params: {},
+    run: () => DRIVES.map(d => d.id + ' ' + d.type + (d.label ? ' « ' + d.label + ' »' : '') + (d.size ? ' — ' + (d.free / 1e9).toFixed(1) + ' Go libres sur ' + (d.size / 1e9).toFixed(1) : '')).join('\n')
+  },
+  lister_dossier: {
+    desc: 'Liste le contenu d’un dossier (chemin relatif à la zone autorisée ou absolu dedans).',
+    params: { chemin: 'string' },
+    run: ({ chemin }) => fs.readdirSync(safe(chemin), { withFileTypes: true })
+      .map(d => (d.isDirectory() ? '[dossier] ' : '') + d.name).join('\n') || '(vide)'
+  },
+  lire_fichier: {
+    desc: 'Lit un fichier texte.',
+    params: { chemin: 'string' },
+    run: ({ chemin }) => { const t = fs.readFileSync(safe(chemin), 'utf8'); return t.length > MAX_READ ? t.slice(0, MAX_READ) + '\n…(tronqué)' : t; }
+  },
+  chercher: {
+    desc: 'Cherche des fichiers dont le nom contient un texte, dans un dossier et ses sous-dossiers.',
+    params: { dossier: 'string', texte: 'string' },
+    run: ({ dossier, texte }) => {
+      const out = [], q = String(texte || '').toLowerCase(), t0 = Date.now();
+      (function walk(d, depth) {
+        if (out.length >= 50 || depth > 6) return;
+        let list; try { list = fs.readdirSync(d, { withFileTypes: true }); } catch { return; }
+        if (Date.now() - t0 > 8000) return;
+        for (const e of list) {
+          if (/^(node_modules|\.git|\$Recycle\.Bin|System Volume Information|Windows|WinSxS)$/i.test(e.name)) continue;
+          const f = path.join(d, e.name);
+          if (e.name.toLowerCase().includes(q)) out.push(path.relative(ROOT, f));
+          if (e.isDirectory()) walk(f, depth + 1);
+        }
+      })(safe(dossier), 0);
+      return out.join('\n') || 'Aucun résultat.';
+    }
+  },
+  creer_dossier: {
+    desc: 'Crée un dossier (et ses parents).',
+    params: { chemin: 'string' },
+    run: ({ chemin }) => { fs.mkdirSync(safeW(chemin), { recursive: true }); return 'Dossier créé.'; }
+  },
+  ecrire_fichier: {
+    desc: 'Écrit un fichier texte. Refuse d’écraser un fichier existant sauf si ecraser=true (à n’utiliser qu’après accord explicite de l’utilisateur).',
+    params: { chemin: 'string', contenu: 'string', ecraser: 'boolean' },
+    run: ({ chemin, contenu, ecraser }) => {
+      const f = safeW(chemin);
+      if (fs.existsSync(f) && !ecraser) return 'REFUS : le fichier existe déjà. Demande à l’utilisateur s’il veut l’écraser.';
+      fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, contenu ?? '', 'utf8'); return 'Fichier écrit.';
+    }
+  },
+  supprimer: {
+    desc: 'Envoie un fichier ou un dossier à la Corbeille Windows (récupérable). L’utilisateur doit valider à l’écran avant que ce soit fait.',
+    params: { chemin: 'string' },
+    run: ({ chemin }) => {
+      const p = safeW(chemin);
+      if (p === WRITE_ROOT) return 'REFUS : impossible de supprimer la racine de la zone autorisée.';
+      if (!fs.existsSync(p)) return 'REFUS : ce chemin n’existe pas.';
+      PENDING.push({ id: ++pendingId, path: p, dir: fs.statSync(p).isDirectory(), t: Date.now() });
+      return 'EN ATTENTE : une demande de validation s’affiche à l’écran. Rien n’est supprimé tant que l’utilisateur n’a pas accepté. Dis-le-lui.';
+    }
+  },
+  deplacer: {
+    desc: 'Déplace ou renomme un fichier/dossier. Refuse si la destination existe.',
+    params: { source: 'string', destination: 'string' },
+    run: ({ source, destination }) => {
+      const a = safeW(source), b = safeW(destination);
+      if (fs.existsSync(b)) return 'REFUS : la destination existe déjà.';
+      fs.mkdirSync(path.dirname(b), { recursive: true }); fs.renameSync(a, b); return 'Déplacé.';
+    }
+  }
+};
+const toolDefs = () => Object.entries(TOOLS).filter(([name]) => PERMS[TOOL_PERM[name]]).map(([name, t]) => ({
+  type: 'function',
+  function: {
+    name, description: t.desc,
+    parameters: { type: 'object', properties: Object.fromEntries(Object.entries(t.params).map(([k, v]) => [k, { type: v }])), required: Object.keys(t.params).filter(k => k !== 'ecraser') }
+  }
+}));
+
+const FILES_RULE = `\nTES OUTILS FICHIERS : tu peux LIRE, lister et chercher sur tous les lecteurs présents (C:, clés USB, autres disques : outil lister_lecteurs), mais tu ne peux ÉCRIRE, créer ou déplacer que dans ${WRITE_ROOT}. Les chemins relatifs d'écriture partent de ${WRITE_ROOT}. Utilise tes outils quand on te demande de lister, lire, chercher, créer, ranger ou renommer des fichiers. Pour supprimer, utilise l'outil supprimer (Corbeille) : l'utilisateur valide à l'écran. Si un outil manque, c'est que l'autorisation n'est pas accordée : dis-le. Avant d'écraser un fichier, demande l'accord. Après une action, dis en une phrase ce que tu as fait, toujours dans ton format (HUMEUR puis sous-titres).`;
+
+const JOURNAL = [];           // dernières actions de R2 sur les fichiers
+const STATS = { tps: 0, last: null }; // vitesse de la dernière réponse
+
+// ---------- Boucle LM Studio (streaming + appels d'outils) ----------
+async function chat(messages, write) {
+  const msgs = messages.map(m => ({ ...m }));
+  if (msgs[0] && msgs[0].role === 'user' && msgs.length > 1) msgs[0].content += FILES_RULE;
+  else msgs.unshift({ role: 'system', content: FILES_RULE });
+  // Encyclopédie locale : on joint les fiches qui correspondent à la dernière question
+  const lastUser = [...msgs].reverse().find(m => m.role === 'user');
+  if (lastUser && ENC.ready() && typeof lastUser.content === 'string') {
+    let hits = []; try { hits = ENC.search(lastUser.content.slice(-400), 4); const top = hits.length ? hits[0].score : 0; hits = hits.filter(h => h.score >= Math.max(8, top * 0.45)); } catch (e) { console.error('[encyclo]', e.message); }
+    if (hits.length) {
+      lastUser.content += '\n\n[TA BASE DE DONNÉES — fiches trouvées pour cette question. Pour tout fait Star Wars (nom, date, lieu, qui a fait quoi), appuie-toi d\'abord sur ces fiches. Si la réponse n\'y est pas et que tu n\'es pas certain, dis « Rien dans la base de données ». N\'invente jamais. Ne cite pas ce bloc, réponds simplement.]\n' + hits.map(h => '### ' + h.title + '\n' + h.text.slice(0, 1100)).join('\n\n');
+      console.log('[encyclo]', hits.map(h => h.title + ' (' + h.score + ')').join(' | '));
+    }
+  }
+  for (let round = 0; round < 6; round++) {
+    const r = await fetch(LMS, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: MODEL, messages: msgs, tools: toolDefs(), stream: true, temperature: 0.15, reasoning_effort: process.env.R2_REASONING || "none" })
+    });
+    if (!r.ok) throw new Error('LM Studio ' + r.status + ' ' + (await r.text()).slice(0, 300));
+    let text = '', calls = [], buf = '', n = 0, tFirst = 0; const t0 = Date.now();
+    const dec = new TextDecoder();
+    for await (const chunk of r.body) {
+      buf += dec.decode(chunk, { stream: true });
+      let i;
+      while ((i = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+        if (!line.startsWith('data:')) continue;
+        const data = line.slice(5).trim(); if (data === '[DONE]') continue;
+        let j; try { j = JSON.parse(data); } catch { continue; }
+        const d = j.choices && j.choices[0] && j.choices[0].delta; if (!d) continue;
+        if (d.content) { if (!tFirst) tFirst = Date.now(); text += d.content; n++; write(d.content); }
+        for (const tc of d.tool_calls || []) {
+          const c = calls[tc.index] || (calls[tc.index] = { id: '', name: '', args: '' });
+          if (tc.id) c.id = tc.id;
+          if (tc.function && tc.function.name) c.name += tc.function.name;
+          if (tc.function && tc.function.arguments) c.args += tc.function.arguments;
+        }
+      }
+    }
+    if (n) { STATS.tps = Math.round(n / ((Date.now() - (tFirst || t0)) / 1000) * 10) / 10; STATS.last = Date.now(); STATS.ttft = tFirst - t0; console.log('[tempo] 1er mot', tFirst - t0, 'ms | total', Date.now() - t0, 'ms |', n, 'morceaux |', STATS.tps, '/s'); }
+    calls = calls.filter(Boolean);
+    if (!calls.length) return;
+    msgs.push({ role: 'assistant', content: text || null, tool_calls: calls.map(c => ({ id: c.id, type: 'function', function: { name: c.name, arguments: c.args } })) });
+    for (const c of calls) {
+      let out;
+      try { const t = TOOLS[c.name]; if (!t) throw new Error('outil inconnu'); if (!PERMS[TOOL_PERM[c.name]]) throw new Error('autorisation non accordée dans l’onglet Système'); out = String(t.run(JSON.parse(c.args || '{}'))); }
+      catch (e) { out = 'ERREUR : ' + e.message; }
+      console.log('[outil]', c.name, c.args, '→', out.slice(0, 120).replace(/\n/g, ' | '));
+      JOURNAL.unshift({ t: Date.now(), outil: c.name, args: c.args, res: out.slice(0, 160) }); JOURNAL.length = Math.min(JOURNAL.length, 50);
+      msgs.push({ role: 'tool', tool_call_id: c.id, content: out });
+    }
+    if (text) write('\n');
+  }
+}
+
+// ---------- Mise à jour de l'encyclopédie (chaque semaine, si autorisée) ----------
+let ENC_BUSY = false;
+async function encMaj(force) {
+  if (ENC_BUSY || !PERMS.encyclo) return;
+  const m = ENC.meta(); if (!m.last) return; // le premier téléchargement complet se lance à la main
+  if (!force && Date.now() - Date.parse(m.last) < 7 * 864e5) return;
+  ENC_BUSY = true;
+  try { const n = await ENC.update(t => console.log('[encyclo]', t)); JOURNAL.unshift({ t: Date.now(), outil: 'encyclopédie', args: '', res: 'Mise à jour : ' + n + ' fiches' }); }
+  catch (e) { console.error('[encyclo] mise à jour impossible :', e.message); }
+  ENC_BUSY = false;
+}
+setTimeout(() => encMaj(false), 60e3); setInterval(() => encMaj(false), 6 * 3600e3);
+if (ENC.ready()) setTimeout(() => { const t = Date.now(); ENC.build(); console.log('[encyclo] index prêt en', Date.now() - t, 'ms'); }, 1000);
+
+// ---------- API du tiroir ----------
+const json = (res, o, code = 200) => { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(o)); };
+const STARTUP = path.join(process.env.APPDATA || '', 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup', 'R2-D2.lnk');
+async function api(req, res, u) {
+  const q = u.searchParams;
+  if (u.pathname === '/api/status') {
+    let models = [], ok = false;
+    try { const r = await fetch('http://localhost:1234/v1/models'); ok = r.ok; models = ok ? (await r.json()).data.map(m => m.id) : []; } catch {}
+    return json(res, { lmstudio: ok, model: MODEL, loaded: models.includes(MODEL), models, tps: STATS.tps, last: STATS.last, read: DRIVES.map(d => d.id).join(' '), write: WRITE_ROOT });
+  }
+  if (u.pathname === '/api/ls') {
+    const p = safe(q.get('p') || WRITE_ROOT); let items;
+    try {
+      items = fs.readdirSync(p, { withFileTypes: true }).map(d => {
+        let size = 0; try { if (!d.isDirectory()) size = fs.statSync(path.join(p, d.name)).size; } catch {}
+        return { name: d.name, dir: d.isDirectory(), size };
+      });
+    } catch (e) { return json(res, { error: e.message }, 400); }
+    items.sort((a, b) => (b.dir - a.dir) || a.name.localeCompare(b.name));
+    return json(res, { path: p, parent: path.dirname(p) === p ? null : path.dirname(p), items });
+  }
+  if (u.pathname === '/api/read') {
+    const f = safe(q.get('p'));
+    if (fs.statSync(f).size > 2e6) return json(res, { error: 'Fichier trop gros pour l’aperçu.' }, 400);
+    return json(res, { path: f, text: fs.readFileSync(f, 'utf8').slice(0, MAX_READ) });
+  }
+  if (u.pathname === '/api/open') { require('child_process').spawn('explorer.exe', [safe(q.get('p'))], { detached: true }); return json(res, { ok: true }); }
+  if (u.pathname === '/api/journal') return json(res, JOURNAL);
+  if (u.pathname === '/api/perms') {
+    if (req.method === 'POST') { for (const k of Object.keys(PERMS)) if (q.has(k)) PERMS[k] = q.get(k) === '1'; fs.writeFileSync(PERMS_FILE, JSON.stringify(PERMS, null, 2)); }
+    return json(res, PERMS);
+  }
+  if (u.pathname === '/api/pending') return json(res, PENDING);
+  if (u.pathname === '/api/encyclo') { if (req.method === 'POST') encMaj(true); const m = ENC.meta(); return json(res, { pages: m.pages || 0, last: m.last || null, busy: ENC_BUSY }); }
+  if (u.pathname === '/api/confirm' && req.method === 'POST') {
+    const i = PENDING.findIndex(x => x.id === +q.get('id')); if (i < 0) return json(res, { error: 'demande inconnue' }, 404);
+    const [x] = PENDING.splice(i, 1); let res2 = 'Refusé par l’utilisateur.';
+    if (q.get('ok') === '1') { try { toRecycleBin(x.path); res2 = 'Mis à la Corbeille.'; } catch (e) { res2 = 'ERREUR : ' + e.message; } }
+    JOURNAL.unshift({ t: Date.now(), outil: 'supprimer', args: x.path, res: res2 }); JOURNAL.length = Math.min(JOURNAL.length, 50);
+    return json(res, { ok: res2 === 'Mis à la Corbeille.', res: res2 });
+  }
+  if (u.pathname === '/api/places') return json(res, PLACES);
+  if (u.pathname === '/api/drives') { const since = +q.get('since') || 0; return json(res, { drives: DRIVES, events: DRIVE_EVENTS.filter(e => e.t > since), now: Date.now() }); }
+  if (u.pathname === '/api/autostart') {
+    if (req.method === 'POST') {
+      const exe = path.join(__dirname, 'exe', 'R2.exe');
+      if (q.get('on') === '1') {
+        const ps = "$s=(New-Object -ComObject WScript.Shell).CreateShortcut($env:R2LNK);$s.TargetPath=$env:R2EXE;$s.WorkingDirectory=$env:R2DIR;$s.Save()";
+        require('child_process').execFileSync('powershell', ['-NoProfile', '-Command', ps], { env: { ...process.env, R2LNK: STARTUP, R2EXE: exe, R2DIR: path.dirname(exe) } });
+      } else if (fs.existsSync(STARTUP)) fs.unlinkSync(STARTUP);
+    }
+    return json(res, { on: fs.existsSync(STARTUP) });
+  }
+  json(res, { error: 'inconnu' }, 404);
+}
+
+// ---------- Serveur HTTP ----------
+http.createServer(async (req, res) => {
+  const u = new URL(req.url, 'http://localhost');
+  if (u.pathname.startsWith('/api/')) { try { return await api(req, res, u); } catch (e) { return json(res, { error: e.message }, 400); } }
+  if (req.method === 'POST' && req.url === '/chat') {
+    let body = ''; for await (const c of req) body += c;
+    res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-cache' });
+    try {
+      const { messages } = JSON.parse(body);
+      await chat(typeof messages === 'string' ? [{ role: 'user', content: messages }] : messages, t => res.write(t));
+    } catch (e) { console.error(e); res.write('\n\u0000ERREUR:' + e.message); }
+    return res.end();
+  }
+  const f = path.join(__dirname, u.pathname === '/' ? 'index.html' : decodeURIComponent(u.pathname));
+  if (!f.startsWith(__dirname) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
+  const type = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css' }[path.extname(f)] || 'application/octet-stream';
+  res.writeHead(200, { 'Content-Type': type }); fs.createReadStream(f).pipe(res);
+}).listen(PORT, '127.0.0.1', () => console.log(`R2 local prêt : http://localhost:${PORT}  (modèle ${MODEL}, lecture ${ROOT}, écriture ${WRITE_ROOT})`));
