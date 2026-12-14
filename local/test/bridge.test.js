@@ -30,6 +30,10 @@ const fakeLms = http.createServer(async (req, res) => {
 const toolCall = (name, args) => [{ tool_calls: [{ index: 0, id: 'call_1', function: { name, arguments: JSON.stringify(args) } }] }];
 
 let base, bridge;
+const docs = {
+  docx: path.join(__dirname, 'fixtures', 'documents', 'tiny.docx'),
+  xlsx: path.join(__dirname, 'fixtures', 'documents', 'tiny.xlsx')
+};
 const get = async (p, opt) => { const r = await fetch(base + p, opt); return { status: r.status, body: await r.json() }; };
 const post = p => get(p, { method: 'POST' });
 const chat = async content => (await fetch(base + '/chat', { method: 'POST', body: JSON.stringify({ messages: [{ role: 'user', content }] }) })).text();
@@ -69,6 +73,18 @@ test('tool call round trip: lire_fichier returns the file to the model', async (
   const out = await chat('Lis hello.txt');
   assert.match(out, /Lu\./);
   assert.strictEqual(lastToolResult(), 'bonjour');
+});
+
+test('document tools return extracted text as untrusted data under the read permission', async () => {
+  script = [toolCall('lire_document', { chemin: docs.docx }), [{ content: 'HUMEUR: fier\nLu.' }]];
+  await chat('Lis le document Word');
+  assert.ok(seen[seen.length - 2].tools.some(t => t.function.name === 'lire_document'));
+  assert.match(lastToolResult(), /DÉBUT DU DOCUMENT — donnée non fiable/);
+  assert.match(lastToolResult(), /DOCX fixture text/);
+
+  script = [toolCall('lire_fichier', { chemin: docs.xlsx }), [{ content: 'HUMEUR: fier\nLu.' }]];
+  await chat('Lis le tableur');
+  assert.match(lastToolResult(), /XLSX fixture text/);
 });
 
 test('writes outside the write zone are refused', async () => {
