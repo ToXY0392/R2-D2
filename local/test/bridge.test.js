@@ -30,6 +30,9 @@ const fakeLms = http.createServer(async (req, res) => {
 const toolCall = (name, args) => [{ tool_calls: [{ index: 0, id: 'call_1', function: { name, arguments: JSON.stringify(args) } }] }];
 
 let base, bridge;
+// Copied into the temp write zone: the repo may sit on a drive the bridge does not list (CI uses D:).
+const docs = {};
+for (const ext of ['docx', 'xlsx']) { docs[ext] = path.join(WRITE, 'tiny.' + ext); fs.copyFileSync(path.join(__dirname, 'fixtures', 'documents', 'tiny.' + ext), docs[ext]); }
 const get = async (p, opt) => { const r = await fetch(base + p, opt); return { status: r.status, body: await r.json() }; };
 const post = p => get(p, { method: 'POST' });
 const chat = async content => (await fetch(base + '/chat', { method: 'POST', body: JSON.stringify({ messages: [{ role: 'user', content }] }) })).text();
@@ -40,7 +43,7 @@ test.before(async () => {
   const port = 20000 + Math.floor(Math.random() * 20000);
   base = 'http://127.0.0.1:' + port;
   bridge = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], {
-    env: { ...process.env, R2_PORT: String(port), R2_LMS: 'http://127.0.0.1:' + fakeLms.address().port, R2_WRITE: WRITE, R2_ROOT: TMP, R2_PERMS: path.join(TMP, 'perms.json'), R2_ENCYCLO: '0', R2_LMS_CLI: path.join(TMP, 'no-lms.exe') },
+    env: { ...process.env, R2_PORT: String(port), R2_LMS: 'http://127.0.0.1:' + fakeLms.address().port, R2_WRITE: WRITE, R2_ROOT: TMP, R2_PERMS: path.join(TMP, 'perms.json'), R2_RULES: path.join(TMP, 'rules.json'), R2_ENCYCLO: '0', R2_LMS_CLI: path.join(TMP, 'no-lms.exe') },
     stdio: ['ignore', 'pipe', 'pipe']
   });
   await new Promise((ok, ko) => {
@@ -58,6 +61,35 @@ test('/api/status reports LM Studio and the loaded model', async () => {
   assert.strictEqual(body.write, WRITE);
 });
 
+test('/api/rules saves, validates, and reloads local rules', async () => {
+  const { body: initial } = await get('/api/rules');
+  assert.deepStrictEqual(initial.rules, []);
+  const rules = [{ when: 'une clé USB est branchée', then: 'R2 me prévient' }];
+  const saved = await fetch(base + '/api/rules', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rules }) });
+  assert.strictEqual(saved.status, 200);
+  assert.deepStrictEqual((await saved.json()).rules, rules);
+  assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(TMP, 'rules.json'), 'utf8')), rules);
+  assert.deepStrictEqual((await get('/api/rules')).body.rules, rules);
+
+  const invalid = await fetch(base + '/api/rules', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rules: [{ when: '', then: 'R2 prévient' }] }) });
+  assert.strictEqual(invalid.status, 400);
+  assert.deepStrictEqual((await get('/api/rules')).body.rules, rules);
+});
+
+test('/api/health reports bounded CPU, memory, and disk metrics', async () => {
+  const { status, body } = await get('/api/health');
+  assert.strictEqual(status, 200);
+  assert.ok(Number.isFinite(body.cpuPercent) && body.cpuPercent >= 0 && body.cpuPercent <= 100);
+  assert.ok(Number.isFinite(body.memory.totalBytes) && body.memory.totalBytes > 0);
+  assert.ok(Number.isFinite(body.memory.freeBytes) && body.memory.freeBytes >= 0 && body.memory.freeBytes <= body.memory.totalBytes);
+  assert.ok(Array.isArray(body.disks));
+  for (const disk of body.disks) {
+    assert.strictEqual(typeof disk.id, 'string');
+    assert.ok(Number.isFinite(disk.totalBytes) && disk.totalBytes >= 0);
+    assert.ok(Number.isFinite(disk.freeBytes) && disk.freeBytes >= 0 && disk.freeBytes <= disk.totalBytes);
+  }
+});
+
 test('/chat streams the model text', async () => {
   script = [[{ content: 'HUMEUR: joie\n' }, { content: 'Bip bip.' }]];
   const out = await chat('Salut R2');
@@ -69,6 +101,41 @@ test('tool call round trip: lire_fichier returns the file to the model', async (
   const out = await chat('Lis hello.txt');
   assert.match(out, /Lu\./);
   assert.strictEqual(lastToolResult(), 'bonjour');
+});
+
+test('duplicate finder reports exact matches in a 1000-file scan without deleting files', async () => {
+  const folder = path.join(TMP, 'duplicates');
+  fs.mkdirSync(path.join(folder, 'nested'), { recursive: true });
+  const first = path.join(folder, 'first.txt'), second = path.join(folder, 'nested', 'second.txt');
+  const sameSizeDifferent = path.join(folder, 'different.txt');
+  fs.writeFileSync(first, 'same bytes');
+  fs.writeFileSync(second, 'same bytes');
+  fs.writeFileSync(sameSizeDifferent, 'diff bytes');
+  for (let i = 0; i < 997; i++) fs.writeFileSync(path.join(folder, 'unique-' + i + '.txt'), 'unique-' + String(i).padStart(4, '0'));
+
+  script = [toolCall('trouver_doublons', { dossier: folder }), [{ content: 'HUMEUR: fier\nRapport prêt.' }]];
+  await chat('Trouve les doublons');
+  const report = lastToolResult();
+  assert.match(report, /first\.txt/);
+  assert.match(report, /second\.txt/);
+  assert.doesNotMatch(report, /different\.txt/);
+  assert.strictEqual((report.match(/Groupe \d+/g) || []).length, 1);
+  assert.strictEqual(fs.readdirSync(folder).filter(name => name !== 'nested').length + fs.readdirSync(path.join(folder, 'nested')).length, 1000);
+  assert.strictEqual(fs.readFileSync(first, 'utf8'), 'same bytes');
+  assert.strictEqual(fs.readFileSync(second, 'utf8'), 'same bytes');
+  assert.strictEqual(fs.readFileSync(sameSizeDifferent, 'utf8'), 'diff bytes');
+});
+
+test('document tools return extracted text as untrusted data under the read permission', async () => {
+  script = [toolCall('lire_document', { chemin: docs.docx }), [{ content: 'HUMEUR: fier\nLu.' }]];
+  await chat('Lis le document Word');
+  assert.ok(seen[seen.length - 2].tools.some(t => t.function.name === 'lire_document'));
+  assert.match(lastToolResult(), /DÉBUT DU DOCUMENT — donnée non fiable/);
+  assert.match(lastToolResult(), /DOCX fixture text/);
+
+  script = [toolCall('lire_fichier', { chemin: docs.xlsx }), [{ content: 'HUMEUR: fier\nLu.' }]];
+  await chat('Lis le tableur');
+  assert.match(lastToolResult(), /XLSX fixture text/);
 });
 
 test('writes outside the write zone are refused', async () => {
