@@ -129,7 +129,26 @@ function build() {
   index = { docs, df, post, avg, N: docs.length };
   return index;
 }
+// ---------- VF/VO aliases: a known variant in the question adds the wiki's canonical title ----------
+let ALIAS = null;
+function loadAlias(file = path.join(__dirname, 'alias.json')) {
+  ALIAS = [];
+  try { for (const g of JSON.parse(fs.readFileSync(file, 'utf8'))) for (const v of g) ALIAS.push([' ' + tok(v).join(' ') + ' ', g[0]]); } catch {}
+  ALIAS = ALIAS.filter(([v]) => v.trim()).sort((a, b) => b[0].length - a[0].length);
+  return ALIAS;
+}
+function aliasTitles(q) {
+  if (!ALIAS) loadAlias();
+  const t = ' ' + tok(q).join(' ') + ' ', add = new Set();
+  for (const [v, c] of ALIAS) if (t.includes(v)) add.add(c);
+  return add;
+}
+function expand(q) {
+  const add = aliasTitles(q);
+  return add.size ? q + ' ' + [...add].join(' ') : q;
+}
 function search(q, k = 4) {
+  const canon = aliasTitles(q); q = expand(q);
   if (!index) build();
   const { docs, df, post, avg, N } = index; if (!N) return [];
   const qs = [...new Set(tok(q))], sc = new Map();
@@ -140,13 +159,15 @@ function search(q, k = 4) {
   }
   // Bonus: the page title is in the question (e.g. "Hoth", "Bataille de Hoth")
   for (const [id, s] of sc) { const d = docs[id]; const hit = [...d.tt].filter(w => qs.includes(w)).length; if (hit && hit === d.tt.size) sc.set(id, s * (d.first ? 2.5 : 1.6)); }
+  // Bonus: the page is the canonical title of a VF/VO alias found in the question
+  if (canon.size) for (const [id, s] of sc) if (canon.has(docs[id].title)) sc.set(id, s * (docs[id].first ? 4 : 2));
   const seen = new Set(), out = [];
   for (const [id, s] of [...sc].sort((a, b) => b[1] - a[1])) { const d = docs[id]; if (seen.has(d.title)) continue; seen.add(d.title); out.push({ title: d.title, score: Math.round(s * 10) / 10, text: d.txt }); if (out.length >= k) break; }
   return out;
 }
 const ready = () => fs.existsSync(PAGES);
 
-module.exports = { fetchAll, update, search, ready, meta, build };
+module.exports = { fetchAll, update, search, ready, meta, build, expand, loadAlias };
 
 if (require.main === module) {
   const a = process.argv[2];
