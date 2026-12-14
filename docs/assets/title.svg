@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 230" width="1000" height="230" role="img" aria-label="R2-D2 — A local astromech droid for your Windows PC">
+<style>
+.t{fill:#c99a00}.s{fill:#1d4fa3}.b{stop-color:#c99a00}
+@media (prefers-color-scheme: dark){.t{fill:#ffe066}.s{fill:#d8f3ff}.b{stop-color:#ffe066}}
+</style>
+<defs><linearGradient id="beam" x1="0" x2="1"><stop offset="0" class="b" stop-opacity="0"/><stop offset=".5" class="b"/><stop offset="1" class="b" stop-opacity="0"/></linearGradient></defs>
+<g font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" text-anchor="middle">
+<text class="t" x="500" y="130" font-size="132" font-weight="800" letter-spacing="14">R2-D2</text>
+<rect x="220" y="156" width="560" height="3" fill="url(#beam)"/>
+<text class="s" x="500" y="206" font-size="30" letter-spacing="3">A local astromech droid for your Windows PC</text>
+</g></svg>

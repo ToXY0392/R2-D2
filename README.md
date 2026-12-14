@@ -1,8 +1,6 @@
 <div align="center">
 
-# R2-D2
-
-### *A local astromech droid for your Windows PC.*
+<img src="docs/assets/title.svg" alt="R2-D2 — a local astromech droid for your Windows PC" width="640">
 
 [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0a0d18?style=for-the-badge&logo=windows&logoColor=6fd8ff)](#-episode-iv--the-hardware)
 [![Node.js](https://img.shields.io/badge/Node.js-LTS-0a0d18?style=for-the-badge&logo=nodedotjs&logoColor=ffe066)](https://nodejs.org)
