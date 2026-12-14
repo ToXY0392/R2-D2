@@ -77,4 +77,6 @@ Reusable procedures live in `.claude/skills/*/SKILL.md` (plain Markdown — any 
 
 Branches: `main` (stable) ← `dev/integration` ← `feat/*` (e.g. `feat/design`).
 Work on a `feat/` branch, merge into `dev/integration`, test, then `main`.
+`main` and `dev/integration` are protected: changes only through a pull request with green tests.
+**Merging:** agents (Claude Code, GitHub Copilot) merge a PR **only when the owner explicitly says so in the chat** for that PR. They then merge it as the owner's account `ToXY0392`, with `gh pr merge <n> --merge`, after the checks are green. Never `--admin`, never a direct push to a protected branch.
 Commits: Conventional Commits (`feat:`, `fix:`, `docs:`…). Next steps: [ROADMAP.md](ROADMAP.md).
