@@ -127,6 +127,7 @@ main{transition:margin .25s}@media(min-width:761px){body.docked #scrim{display:n
 #panel h2{margin:0 0 10px;font:600 20px 'Chakra Petch',sans-serif;color:#d8f3ff}
 #panel label{font-size:14px;color:#9fb6cc}
 #panel input{font:16px 'Chakra Petch',sans-serif;padding:12px;border-radius:8px;border:1px solid #6fd8ff44;background:#02030a;color:#d8f3ff}
+#panel select{font:16px 'Chakra Petch',sans-serif;padding:10px;border-radius:8px;border:1px solid #6fd8ff44;background:#02030a;color:#d8f3ff}
 #nmSave{min-height:44px;border:0;border-radius:8px;background:#6fd8ff;color:#02030a;font:600 15px 'Chakra Petch',sans-serif;cursor:pointer}
 #prof{font-size:14px;color:#d8f3ff}
 #prof .ptype{margin:0 0 8px;color:#ffe066}
@@ -255,7 +256,7 @@ body:has(#kb.open) main{padding-bottom:200px}
 <body>
 <canvas id="cv" aria-hidden="true"></canvas>
 <main>
-<div id="log" aria-live="polite"></div>
+<div id="log" lang="fr" aria-live="polite"></div>
 <div id="bar">
 <button type="button" id="txt" aria-expanded="false" aria-controls="kb" aria-label="Écrire à R2"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5 6 3.5h12l2 2v13l-2 2H6l-2-2z"/><rect x="6.5" y="6" width="11" height="8" rx=".6"/><path d="M8 8.5h6M8 10.5h8M8 12.5h4" stroke-width="1"/><circle cx="8.5" cy="17" r=".9"/><path d="M11.5 17h6"/></svg></button>
 <form id="kb" autocomplete="off"><input id="kbIn" aria-label="Message à R2" maxlength="500"><button id="kbGo" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6"/></svg></button></form>
@@ -306,6 +307,8 @@ body:has(#kb.open) main{padding-bottom:200px}
 <dl id="bInfo"></dl>
 </section>
 <section data-p="sys" hidden>
+<label for="uiLang">Langue de l’interface</label>
+<select id="uiLang"><option value="fr">Français</option><option value="en">English</option></select>
 <div class="loc" hidden>
 <h3>Windows</h3>
 <label class="chk"><input type="checkbox" id="auto"> Lancer R2 au démarrage de Windows</label>
@@ -396,6 +399,92 @@ const $=id=>document.getElementById(id);
 const st=$('st'),cv=$('cv'),cx=cv.getContext('2d'),log=$('log');let sub=null;
 // One continuous conversation with R2, kept in the browser.
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const UI_EN={
+ 'Écrire à R2':'Write to R2','Message à R2':'Message to R2','Envoyer':'Send',
+ 'Parler à R2 (écoute 15 s max)':'Talk to R2 (listens for up to 15 sec)',
+ 'Couper le son':'Mute','Remettre le son':'Unmute','Paramètres':'Settings',
+ 'Centre de contrôle':'Control center','Fermer le tiroir':'Close panel','Sections':'Sections',
+ 'Fichiers':'Files','Puce':'Chip','Système':'System',
+ 'Langue de l’interface':'Interface language','Comment R2 t’appelle':'What should R2 call you?',
+ 'Ton prénom ou surnom':'Your first name or nickname','Enregistrer':'Save','Son':'Sound',
+ 'Volume':'Volume','Succès':'Achievements','Accès rapide':'Quick access','Ce PC':'This PC',
+ 'Accueil':'Home','Dossier parent':'Parent folder','Emplacement':'Location',
+ 'Ouvrir dans l’Explorateur':'Open in File Explorer','Demander à R2':'Ask R2',
+ 'Journal de R2':'R2 activity','Windows':'Windows','Autorisations':'Permissions',
+ 'Lancer R2 au démarrage de Windows':'Launch R2 when Windows starts',
+ 'Accordées une fois : R2 agit ensuite sans redemander. Décoché = outil retiré.':'Granted once: R2 acts without asking again. Unchecked = tool disabled.',
+ 'Lire les fichiers (tous les lecteurs)':'Read files (all drives)',
+ 'Créer, écrire, déplacer (zone d’écriture)':'Create, write, move (write area)',
+ 'Mettre à la Corbeille (validation à chaque fois)':'Move to Recycle Bin (confirm each time)',
+ 'Relancer automatiquement l’IA (LM Studio) si elle s’arrête':'Restart the AI (LM Studio) automatically if it stops',
+ 'Mettre à jour l’encyclopédie chaque semaine (Internet, lecture seule)':'Update the encyclopedia weekly (internet, read-only)',
+ 'Mettre à jour':'Update','Accès aux fichiers':'File access',
+ 'R2 veut mettre à la Corbeille':'R2 wants to move this to the Recycle Bin',
+ 'Récupérable depuis la Corbeille Windows.':'Recoverable from the Windows Recycle Bin.',
+ 'Refuser':'Decline','Mettre à la Corbeille':'Move to Recycle Bin',
+ 'Identification':'Identification','Ton nom':'Your name','Réveiller R2':'Wake R2',
+ 'Il me faut un nom.':'I need a name.','R2 ne sait encore rien de toi.':'R2 does not know anything about you yet.',
+ 'Camp':'Side','Boisson':'Drink','Rythme':'Routine','Paysage':'Landscape','Sabre':'Lightsaber',
+ 'Perso préféré':'Favorite character','Sport ou canapé':'Active or relaxed','Musique':'Music',
+ 'Destination rêvée':'Dream destination','Animal':'Animal','Métier':'Job',
+ 'Rébellion ou Empire':'Rebellion or Empire','Plat préféré':'Favorite food',
+ 'Dernier film':'Last movie','Talent caché':'Hidden talent',
+ 'Le créateur':'The creator','Débloqué : module de traduction actif.':'Unlocked: translation module active.',
+ 'connecté':'connected','injoignable':'unreachable','Modèle':'Model','Chargé':'Loaded',
+ 'oui':'yes','non':'no','désactivée':'disabled','relance en cours…':'restarting…',
+ 'échec :':'failure:','veille':'idle','relance':'restart','Dernière réponse':'Last response',
+ 'Encyclopédie':'Encyclopedia','vide':'empty','Mémoire':'Memory','messages':'messages',
+ 'Pont R2 injoignable.':'R2 bridge is unreachable.','Lecture impossible.':'Could not read the file.',
+ 'Aucune action pour l’instant.':'No activity yet.','Fichier : ':'File: ','Dossier : ':'Folder: ',
+ 'Lecture : ':'Read: ','Écriture : ':'Write: ','Suppression : Corbeille, après ta validation.':'Deletion: Recycle Bin, after your confirmation.',
+ 'R2 t’appellera ':'R2 will call you ','libres sur ':' free of ','Clé USB':'USB drive',
+ 'Disque local':'Local disk','Clé USB':'USB drive','fiches':'entries','à jour du':'updated on',
+ 'Encyclopédie pas encore téléchargée.':'Encyclopedia has not been downloaded yet.',
+ 'Téléchargement du module de traduction…':'Downloading translation module…',
+ 'R2 écrit':'R2 is typing','☆ Le créateur':'☆ The creator','★ Le créateur':'★ The creator'
+};
+const UI_FR=Object.fromEntries(Object.entries(UI_EN).map(([fr,en])=>[en,fr]));
+let uiLang=ls.get('r2_ui_lang')==='en'?'en':'fr';
+function localize(root){
+ const dict=uiLang==='en'?UI_EN:UI_FR;
+ const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+ while(walk.nextNode()){
+  const node=walk.currentNode;
+  if(node.parentElement&&node.parentElement.closest('#log'))continue;
+  const text=node.nodeValue,trimmed=text.trim();
+  if(dict[trimmed]){node.nodeValue=text.replace(trimmed,dict[trimmed]);continue}
+  for(const [from,to] of Object.entries(dict)){
+   if(from.endsWith(' ')&&text.startsWith(from)){node.nodeValue=to+text.slice(from.length);break}
+   if(from.startsWith(' ')&&text.endsWith(from)){node.nodeValue=text.slice(0,-from.length)+to;break}
+  }
+ }
+ const elements=root.nodeType===Node.ELEMENT_NODE?[root,...root.querySelectorAll('*')]:[];
+ for(const el of elements)for(const attr of ['aria-label','placeholder','title']){
+  const value=el.getAttribute(attr),translated=dict[value];
+  if(translated&&translated!==value)el.setAttribute(attr,translated);
+ }
+}
+function setUiLanguage(lang){
+ uiLang=lang==='en'?'en':'fr';
+ ls.set('r2_ui_lang',uiLang);
+ document.documentElement.lang=uiLang;
+ $('uiLang').value=uiLang;
+ localize(document.body);
+}
+const uiObserver=new MutationObserver(records=>{
+ for(const record of records){
+  if(record.type==='attributes'){localize(record.target);continue}
+  for(const node of record.addedNodes){
+   if(node.nodeType===Node.ELEMENT_NODE)localize(node);
+   else if(node.nodeType===Node.TEXT_NODE&&node.parentElement)localize(node.parentElement);
+  }
+ }
+});
+uiObserver.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-label','placeholder','title']});
+document.documentElement.lang=uiLang;
+$('uiLang').value=uiLang;
+localize(document.body);
+$('uiLang').addEventListener('change',e=>setUiLanguage(e.target.value));
 const hist=(()=>{try{const h=JSON.parse(ls.get('r2_hist')||'[]');return Array.isArray(h)?h.filter(m=>m&&(m.role==='user'||m.role==='assistant')&&typeof m.content==='string').slice(-60):[]}catch(e){return[]}})();
 function saveHist(){if(hist.length)ls.set('r2_hist',JSON.stringify(hist.slice(-60)))}
 let SIL=2500,vol=+(()=>{try{return localStorage.getItem('r2_vol')}catch(e){return 0}})()||1,outG=null,muted=(()=>{try{return localStorage.getItem("r2_mute")==="1"}catch(e){return false}})(),ac=null,master,an,buf,busy=false,cur=P.curieux,scale=.05,target=.05,col='#6fd8ff',talkEnd=0;
