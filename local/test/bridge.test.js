@@ -30,10 +30,9 @@ const fakeLms = http.createServer(async (req, res) => {
 const toolCall = (name, args) => [{ tool_calls: [{ index: 0, id: 'call_1', function: { name, arguments: JSON.stringify(args) } }] }];
 
 let base, bridge;
-const docs = {
-  docx: path.join(__dirname, 'fixtures', 'documents', 'tiny.docx'),
-  xlsx: path.join(__dirname, 'fixtures', 'documents', 'tiny.xlsx')
-};
+// Copied into the temp write zone: the repo may sit on a drive the bridge does not list (CI uses D:).
+const docs = {};
+for (const ext of ['docx', 'xlsx']) { docs[ext] = path.join(WRITE, 'tiny.' + ext); fs.copyFileSync(path.join(__dirname, 'fixtures', 'documents', 'tiny.' + ext), docs[ext]); }
 const get = async (p, opt) => { const r = await fetch(base + p, opt); return { status: r.status, body: await r.json() }; };
 const post = p => get(p, { method: 'POST' });
 const chat = async content => (await fetch(base + '/chat', { method: 'POST', body: JSON.stringify({ messages: [{ role: 'user', content }] }) })).text();
