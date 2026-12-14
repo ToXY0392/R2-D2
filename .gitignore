@@ -16,6 +16,8 @@ local/telecharger-modele.ps1
 local/suivi.ps1
 
 node_modules/
+/native/target/
+/native/gen/schemas/
 *.log
 *.tmp
 .DS_Store
