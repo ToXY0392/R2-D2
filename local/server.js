@@ -1,16 +1,16 @@
-// R2 local : sert l'appli et relie R2 à LM Studio (http://localhost:1234), avec des outils fichiers soumis aux autorisations.
-// Lancer : node server.js   puis ouvrir http://localhost:8787
+// Local R2: serves the app and connects R2 to LM Studio (http://localhost:1234), with permission-gated file tools.
+// Run: node server.js   then open http://localhost:8787
 const http = require('http'), fs = require('fs'), path = require('path');
 const ENC = require('./encyclo');
 
 const PORT = 8787;
 const LMS = 'http://localhost:1234/v1/chat/completions';
 const MODEL = process.env.R2_MODEL || 'ministral-3-14b';
-const ROOT = path.resolve(process.env.R2_ROOT || 'C:\\');            // lecture : tout le disque C
-const WRITE_ROOT = path.resolve(process.env.R2_WRITE || 'C:\\Dev\\Projects'); // écriture : zone limitée
+const ROOT = path.resolve(process.env.R2_ROOT || 'C:\\');            // read root
+const WRITE_ROOT = path.resolve(process.env.R2_WRITE || 'C:\\Dev\\Projects'); // write zone (limited)
 const MAX_READ = 20000;
 
-// ---------- Outils fichiers (lecture sur les lecteurs présents, écriture et Corbeille dans WRITE_ROOT) ----------
+// ---------- File tools (read on present drives, write and Recycle Bin inside WRITE_ROOT) ----------
 function inside(abs, root) { const r = root.endsWith(path.sep) ? root : root + path.sep; return abs === root || abs.startsWith(r); }
 function safe(p) {
   const abs = path.resolve(ROOT, p || '.');
@@ -18,7 +18,7 @@ function safe(p) {
   if (!/^[A-Z]:\\$/.test(drive) || !DRIVES.some(d => d.id + '\\' === drive)) throw new Error('Lecteur absent ou non autorisé : ' + drive);
   return abs;
 }
-// ---------- Lecteurs (disques, clés USB) ----------
+// ---------- Drives (disks, USB sticks) ----------
 let DRIVES = [{ id: 'C:', type: 'local', label: '' }];
 const DRIVE_EVENTS = [];
 function scanDrives() {
@@ -33,7 +33,7 @@ function scanDrives() {
   });
 }
 scanDrives(); setInterval(scanDrives, 3000);
-// Dossiers Windows (Bureau, Documents… y compris redirigés vers OneDrive)
+// Windows known folders (Desktop, Documents… including OneDrive redirection)
 let PLACES = [];
 require('child_process').execFile('powershell', ['-NoProfile', '-Command',
   "'Desktop','MyDocuments','MyPictures','MyMusic','MyVideos' | ForEach-Object { $_ + '|' + [Environment]::GetFolderPath($_) }; 'Downloads|' + (New-Object -ComObject Shell.Application).Namespace('shell:Downloads').Self.Path"],
@@ -48,12 +48,12 @@ function safeW(p) {
   if (!inside(abs, WRITE_ROOT)) throw new Error('Écriture interdite hors de ' + WRITE_ROOT);
   return abs;
 }
-// ---------- Autorisations (accordées une fois dans l'onglet Système) ----------
+// ---------- Permissions (granted once in the System tab) ----------
 const PERMS_FILE = path.join(__dirname, 'autorisations.json');
 let PERMS = { lire: true, ecrire: true, supprimer: false, encyclo: true };
 try { PERMS = { ...PERMS, ...JSON.parse(fs.readFileSync(PERMS_FILE, 'utf8')) }; } catch {}
 const TOOL_PERM = { lister_lecteurs: 'lire', lister_dossier: 'lire', lire_fichier: 'lire', chercher: 'lire', creer_dossier: 'ecrire', ecrire_fichier: 'ecrire', deplacer: 'ecrire', supprimer: 'supprimer' };
-// Suppressions en attente de ta validation à l'écran
+// Deletions waiting for on-screen confirmation
 const PENDING = []; let pendingId = 0;
 function toRecycleBin(p) {
   const ps = "Add-Type -AssemblyName Microsoft.VisualBasic; if (Test-Path -LiteralPath $env:R2P -PathType Container) { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory($env:R2P,'OnlyErrorDialogs','SendToRecycleBin') } else { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($env:R2P,'OnlyErrorDialogs','SendToRecycleBin') }";
@@ -140,15 +140,15 @@ const toolDefs = () => Object.entries(TOOLS).filter(([name]) => PERMS[TOOL_PERM[
 
 const FILES_RULE = `\nTES OUTILS FICHIERS : tu peux LIRE, lister et chercher sur tous les lecteurs présents (C:, clés USB, autres disques : outil lister_lecteurs), mais tu ne peux ÉCRIRE, créer ou déplacer que dans ${WRITE_ROOT}. Les chemins relatifs d'écriture partent de ${WRITE_ROOT}. Utilise tes outils quand on te demande de lister, lire, chercher, créer, ranger ou renommer des fichiers. Pour supprimer, utilise l'outil supprimer (Corbeille) : l'utilisateur valide à l'écran. Si un outil manque, c'est que l'autorisation n'est pas accordée : dis-le. Avant d'écraser un fichier, demande l'accord. Après une action, dis en une phrase ce que tu as fait, toujours dans ton format (HUMEUR puis sous-titres).`;
 
-const JOURNAL = [];           // dernières actions de R2 sur les fichiers
-const STATS = { tps: 0, last: null }; // vitesse de la dernière réponse
+const JOURNAL = [];           // latest file actions by R2
+const STATS = { tps: 0, last: null }; // speed of the last answer
 
-// ---------- Boucle LM Studio (streaming + appels d'outils) ----------
+// ---------- LM Studio loop (streaming + tool calls) ----------
 async function chat(messages, write) {
   const msgs = messages.map(m => ({ ...m }));
   if (msgs[0] && msgs[0].role === 'user' && msgs.length > 1) msgs[0].content += FILES_RULE;
   else msgs.unshift({ role: 'system', content: FILES_RULE });
-  // Encyclopédie locale : on joint les fiches qui correspondent à la dernière question
+  // Local encyclopedia: attach the pages matching the last question
   const lastUser = [...msgs].reverse().find(m => m.role === 'user');
   if (lastUser && ENC.ready() && typeof lastUser.content === 'string') {
     let hits = []; try { hits = ENC.search(lastUser.content.slice(-400), 4); const top = hits.length ? hits[0].score : 0; hits = hits.filter(h => h.score >= Math.max(8, top * 0.45)); } catch (e) { console.error('[encyclo]', e.message); }
@@ -199,11 +199,11 @@ async function chat(messages, write) {
   }
 }
 
-// ---------- Mise à jour de l'encyclopédie (chaque semaine, si autorisée) ----------
+// ---------- Encyclopedia update (weekly, if allowed) ----------
 let ENC_BUSY = false;
 async function encMaj(force) {
   if (ENC_BUSY || !PERMS.encyclo) return;
-  const m = ENC.meta(); if (!m.last) return; // le premier téléchargement complet se lance à la main
+  const m = ENC.meta(); if (!m.last) return; // the first full download is started manually
   if (!force && Date.now() - Date.parse(m.last) < 7 * 864e5) return;
   ENC_BUSY = true;
   try { const n = await ENC.update(t => console.log('[encyclo]', t)); JOURNAL.unshift({ t: Date.now(), outil: 'encyclopédie', args: '', res: 'Mise à jour : ' + n + ' fiches' }); }
@@ -213,7 +213,7 @@ async function encMaj(force) {
 setTimeout(() => encMaj(false), 60e3); setInterval(() => encMaj(false), 6 * 3600e3);
 if (ENC.ready()) setTimeout(() => { const t = Date.now(); ENC.build(); console.log('[encyclo] index prêt en', Date.now() - t, 'ms'); }, 1000);
 
-// ---------- API du tiroir ----------
+// ---------- Drawer API ----------
 const json = (res, o, code = 200) => { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(o)); };
 const STARTUP = path.join(process.env.APPDATA || '', 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup', 'R2-D2.lnk');
 async function api(req, res, u) {
@@ -269,7 +269,7 @@ async function api(req, res, u) {
   json(res, { error: 'inconnu' }, 404);
 }
 
-// ---------- Serveur HTTP ----------
+// ---------- HTTP server ----------
 http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://localhost');
   if (u.pathname.startsWith('/api/')) { try { return await api(req, res, u); } catch (e) { return json(res, { error: e.message }, 400); } }
@@ -286,4 +286,4 @@ http.createServer(async (req, res) => {
   if (!f.startsWith(__dirname) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
   const type = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css' }[path.extname(f)] || 'application/octet-stream';
   res.writeHead(200, { 'Content-Type': type }); fs.createReadStream(f).pipe(res);
-}).listen(PORT, '127.0.0.1', () => console.log(`R2 local prêt : http://localhost:${PORT}  (modèle ${MODEL}, lecture ${ROOT}, écriture ${WRITE_ROOT})`));
+}).listen(PORT, '127.0.0.1', () => console.log(`R2 local ready: http://localhost:${PORT}  (model ${MODEL}, read ${ROOT}, write ${WRITE_ROOT})`));

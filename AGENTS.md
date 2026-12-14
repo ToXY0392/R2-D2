@@ -1,7 +1,7 @@
 # AGENTS.md — instructions for AI agents (ChatGPT, Copilot, Claude, Cursor…)
 
 You were given this repository and asked to install or work on **R2-D2**, a local Windows assistant.
-Read this file fully before acting. French UI, English docs.
+Read this file fully before acting. Everything in this repo is in English (code, docs, commits, issues); only the product UI and R2’s subtitles are in French, plus the `.fr.md` translations.
 
 ## 1. Install from A to Z
 
@@ -19,13 +19,13 @@ What it does, in order (idempotent — rerun after any error):
 4. Model `Ministral-3-14B-Instruct-2512-Q5_K_M.gguf` (9.6 GB) from Hugging Face `mistralai/Ministral-3-14B-Instruct-2512-GGUF` into `%USERPROFILE%\.lmstudio\models\mistralai\…`; restarts LM Studio so it is indexed.
 5. Sets user env var `R2_WRITE` (write zone, default `C:\Dev\Projects`).
 6. `node local/build.js` → `local/index.html`.
-7. `node local/encyclo.js --tout` → `local/encyclo/` (~20 min, 1 req/s).
+7. `node local/encyclo.js --full` → `local/encyclo/` (~20 min, 1 req/s).
 8. Compiles `local/exe/R2.exe` (Windows built-in `csc.exe`) and creates **R2-D2** shortcuts.
 
 **Checks after install**
 ```powershell
 & "$env:USERPROFILE\.lmstudio\bin\lms.exe" ls          # lists ministral-3-14b-instruct-2512
-.\local\lancer-r2.ps1                                    # starts LM Studio server + model + bridge
+.\local\start-r2.ps1                                    # starts LM Studio server + model + bridge
 curl http://localhost:8787/api/status                    # "lmstudio":true,"loaded":true
 ```
 
@@ -51,9 +51,9 @@ curl http://localhost:8787/api/status                    # "lmstudio":true,"load
 | `index.html` | The whole UI: beeps (Web Audio), subtitles, mood, quiz, drawer. Also runs as a claude.ai artifact (uses `window.claude` when present). |
 | `local/build.js` | Injects the local shims (`R2LOCAL`, streaming `/chat`, Edge speech recognition) → `local/index.html`. |
 | `local/server.js` | Bridge on `:8787`: LM Studio (`localhost:1234`, OpenAI API, streaming + tool calls), file tools, permissions, Recycle Bin, drive scan, encyclopedia injection, weekly update. |
-| `local/encyclo.js` | Wiki download, `--maj` update, BM25 search. |
-| `local/exe/` | `R2.cs` launcher, `icone.ps1`, `build-exe.ps1`, `raccourcis.ps1`. |
-| `local/lancer-r2.ps1` | Manual start without the exe. |
+| `local/encyclo.js` | Wiki download, `--update` update, BM25 search. |
+| `local/exe/` | `R2.cs` launcher, `icon.ps1`, `build-exe.ps1`, `shortcuts.ps1`. |
+| `local/start-r2.ps1` | Manual start without the exe. |
 
 Env vars: `R2_MODEL` (default `ministral-3-14b`), `R2_WRITE`, `R2_ROOT`, `R2_REASONING`.
 
@@ -66,10 +66,10 @@ Reusable procedures live in `.claude/skills/*/SKILL.md` (plain Markdown — any 
 | `r2-install` | install / repair / relaunch |
 | `r2-new-skill` | teach R2 a new tool (automation) |
 | `r2-encyclopedia` | download, update, tune the archives |
-| `plan-et-execution` | plan 3–5 points, validate, then execute |
-| `revue-et-git` | review the diff, test, Conventional Commit |
-| `memoire-projet` | keep `.claude/SESSION_MEMORY.md` current |
-| `economie` | keep sessions cheap and targeted |
+| `plan-and-execute` | plan 3–5 points, validate, then execute |
+| `review-and-git` | review the diff, test, Conventional Commit |
+| `project-memory` | keep `.claude/SESSION_MEMORY.md` current |
+| `economy` | keep sessions cheap and targeted |
 
 ## 5. Workflow
 

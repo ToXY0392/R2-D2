@@ -1,8 +1,8 @@
-// Encyclopédie locale de R2 : copie texte du Star Wars Wiki en français (Fandom, licence CC BY-SA),
-// recherche plein texte (BM25) et mises à jour par les modifications récentes.
-// Ligne de commande :  node encyclo.js --tout       (téléchargement complet, ~15 min)
-//                      node encyclo.js --maj        (mise à jour depuis la dernière fois)
-//                      node encyclo.js "question"   (essai de recherche)
+// R2 local encyclopedia: text copy of the French Star Wars Wiki (Fandom, CC BY-SA),
+// full-text search (BM25) and updates from recent changes.
+// Command line:  node encyclo.js --full       (full download, ~20 min)
+//                node encyclo.js --update     (changes since last time)
+//                node encyclo.js "question"   (test a search)
 const fs = require('fs'), path = require('path');
 
 const API = 'https://starwars.fandom.com/fr/api.php';
@@ -10,7 +10,7 @@ const UA = 'R2-local-encyclo/1.0 (copie personnelle hors ligne)';
 const DIR = path.join(__dirname, 'encyclo');
 const PAGES = path.join(DIR, 'pages.jsonl');
 const META = path.join(DIR, 'meta.json');
-const PAUSE = 1000; // une requête par seconde, pour ne pas charger le site
+const PAUSE = 1000; // one request per second, to stay polite
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function get(params) {
@@ -25,10 +25,10 @@ async function get(params) {
   throw new Error('API injoignable');
 }
 
-// ---------- Wikitexte -> texte lisible ----------
+// ---------- Wikitext -> readable text ----------
 const STOP_SECTIONS = /^==\s*(Apparitions?|Sources|Notes et références|Notes|Références|Liens externes|Voir aussi|Galerie|Coulisses|Non canon|Apparitions non canon)\s*==/im;
 function stripTemplates(t) {
-  // Infobox : on garde "Clé : valeur" ; les autres modèles sont retirés (du plus profond au plus externe)
+  // Infobox: keep "Key : value"; other templates are removed (innermost first)
   let prev;
   do {
     prev = t;
@@ -47,7 +47,7 @@ function clean(wt) {
   let t = wt.split(STOP_SECTIONS)[0];
   t = t.replace(/<!--[\s\S]*?-->/g, '').replace(/<ref[^>]*\/>/gi, '').replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, '');
   t = stripTemplates(t);
-  t = t.replace(/\{\|[\s\S]*?\|\}/g, '');                                       // tableaux
+  t = t.replace(/\{\|[\s\S]*?\|\}/g, '');                                       // tables
   t = t.replace(/\[\[(?:Fichier|File|Image|Catégorie|Category)[^\]]*(?:\[\[[^\]]*\]\][^\]]*)*\]\]/gi, '');
   t = t.replace(/\[\[([^\]|]*)\|([^\]]*)\]\]/g, '$2').replace(/\[\[([^\]]*)\]\]/g, '$1');
   t = t.replace(/\[https?:[^\s\]]+ ?([^\]]*)\]/g, '$1');
@@ -57,7 +57,7 @@ function clean(wt) {
   return t.trim();
 }
 
-// ---------- Stockage ----------
+// ---------- Storage ----------
 function load() {
   const map = new Map();
   if (!fs.existsSync(PAGES)) return map;
@@ -75,7 +75,7 @@ const setMeta = m => { fs.mkdirSync(DIR, { recursive: true }); fs.writeFileSync(
 const keep = p => p && p.revisions && p.revisions[0] && !p.missing;
 const toPage = p => ({ title: p.title, ts: p.revisions[0].timestamp, text: clean(p.revisions[0].slots.main.content || '') });
 
-// ---------- Téléchargement complet ----------
+// ---------- Full download ----------
 async function fetchAll(log = console.log) {
   const map = load(); let cont = {}, n = 0; const t0 = new Date().toISOString();
   do {
@@ -89,7 +89,7 @@ async function fetchAll(log = console.log) {
   log(`Terminé : ${map.size} fiches.`); return map.size;
 }
 
-// ---------- Mise à jour (pages modifiées depuis la dernière fois) ----------
+// ---------- Update (pages changed since last time) ----------
 async function update(log = console.log) {
   const m = meta(); if (!m.last) return fetchAll(log);
   const since = m.last, now = new Date().toISOString(), titles = new Set(); let cont = {};
@@ -108,7 +108,7 @@ async function update(log = console.log) {
   log(`Mise à jour : ${changed} fiches modifiées ou ajoutées (${map.size} au total).`); index = null; return changed;
 }
 
-// ---------- Recherche (BM25 sur des extraits) ----------
+// ---------- Search (BM25 over chunks) ----------
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const STOP = new Set('le la les un une des du de d l et ou en a au aux est sont qui que quoi dont ce cet cette ces il elle ils elles on je tu nous vous me te se sa son ses leur leurs dans sur par pour avec sans pas plus ne y c qu s n t m quel quelle quels quelles comment pourquoi quand ou combien raconte dis moi r2 explique parle peux veux sais connais salut bonjour coucou hello bonsoir merci ca va bien oui non ok super cool toi suis es etait fait faire tout tous rien encore deja alors bon'.split(' '));
 const tok = s => norm(s).split(/[^a-z0-9]+/).filter(w => w.length > 1 && !STOP.has(w));
@@ -138,7 +138,7 @@ function search(q, k = 4) {
     const idf = Math.log(1 + (N - df.get(w) + .5) / (df.get(w) + .5));
     for (const [id, c] of pl) { const d = docs[id]; sc.set(id, (sc.get(id) || 0) + idf * c * 2.2 / (c + 1.2 * (.25 + .75 * d.len / avg))); }
   }
-  // Bonus : le titre de la fiche est dans la question (ex. « Hoth », « Bataille de Hoth »)
+  // Bonus: the page title is in the question (e.g. "Hoth", "Bataille de Hoth")
   for (const [id, s] of sc) { const d = docs[id]; const hit = [...d.tt].filter(w => qs.includes(w)).length; if (hit && hit === d.tt.size) sc.set(id, s * (d.first ? 2.5 : 1.6)); }
   const seen = new Set(), out = [];
   for (const [id, s] of [...sc].sort((a, b) => b[1] - a[1])) { const d = docs[id]; if (seen.has(d.title)) continue; seen.add(d.title); out.push({ title: d.title, score: Math.round(s * 10) / 10, text: d.txt }); if (out.length >= k) break; }
@@ -150,7 +150,7 @@ module.exports = { fetchAll, update, search, ready, meta, build };
 
 if (require.main === module) {
   const a = process.argv[2];
-  if (a === '--tout') fetchAll().catch(e => { console.error(e); process.exit(1); });
-  else if (a === '--maj') update().catch(e => { console.error(e); process.exit(1); });
+  if (a === '--full' || a === '--tout') fetchAll().catch(e => { console.error(e); process.exit(1); });
+  else if (a === '--update' || a === '--maj') update().catch(e => { console.error(e); process.exit(1); });
   else if (a) { const t = Date.now(); const r = search(a); console.log(`(${Date.now() - t} ms)`); for (const x of r) console.log(`\n[${x.title}] ${x.score}\n${x.text.slice(0, 400)}`); }
 }

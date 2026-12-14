@@ -1,4 +1,4 @@
-# Données personnelles / générées — jamais dans le dépôt
+# Personal / generated data — never in the repo
 local/exe/profil/
 local/exe/profil-fenetre/
 local/exe/R2.exe
@@ -10,7 +10,7 @@ local/index.html
 .claude/SESSION_MEMORY.md
 .claude/settings.local.json
 
-# Anciens scripts (modèle Qwen abandonné)
+# Old scripts (abandoned Qwen model)
 local/telecharger-modele.ps1
 local/suivi.ps1
 

@@ -1,5 +1,5 @@
-// R2 local : vrai programme Windows. Démarre LM Studio + modèle + pont R2 en arrière-plan (sans console),
-// puis ouvre R2 dans sa propre fenêtre (Edge en mode application). Fermer la fenêtre arrête le pont.
+// Local R2: a real Windows program. Starts LM Studio + model + R2 bridge in the background (no console),
+// then opens R2 in its own window (Edge in app mode). Closing the window stops the bridge.
 using System;
 using System.Diagnostics;
 using System.IO;

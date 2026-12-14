@@ -1,4 +1,4 @@
-# Lance R2 en local : serveur LM Studio + modèle + pont R2, puis ouvre l'appli dans le navigateur.
+# Starts R2 locally: LM Studio server + model + R2 bridge, then opens the app in the browser.
 $lms = Join-Path $env:USERPROFILE '.lmstudio\bin\lms.exe'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 & $lms server start

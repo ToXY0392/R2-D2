@@ -137,7 +137,7 @@ main{transition:margin .25s}@media(min-width:761px){body.docked #scrim{display:n
 #prof li b{font-weight:600;text-align:right}
 #panel h3{margin:14px 0 4px;font:600 13px 'Chakra Petch',sans-serif;color:#9fb6cc;letter-spacing:.08em;text-transform:uppercase}
 #nmOk{margin:0;font-size:13px;color:#ffe066;min-height:1em}
-/* Bouton R2 + ouverture holo du tiroir */
+/* R2 button + holo drawer opening */
 #drw{border:1px solid #6fd8ff55;box-shadow:0 0 0 0 #ffe06600;transition:box-shadow .25s,border-color .25s,transform .15s}
 #drw svg{width:26px;height:26px;stroke:#ffe066;stroke-width:1.6;stroke-linejoin:round;filter:drop-shadow(0 0 3px #ffe06688)}
 #drw:hover,#drw:focus-visible{border-color:#ffe066;box-shadow:0 0 14px #6fd8ff66,inset 0 0 8px #6fd8ff33}
@@ -204,7 +204,7 @@ main{transition:margin .25s}@media(min-width:761px){body.docked #scrim{display:n
 @keyframes ring{50%{box-shadow:0 0 0 1px #5aff7a,0 0 30px #5aff7a66,inset 0 0 20px #5aff7a22}}
 #mic:disabled,#call:disabled{opacity:.35;cursor:default}
 #mic:focus-visible,#call:focus-visible,#txt:focus-visible{outline:2px solid #ffe066;outline-offset:6px}
-/* Démarrage : simple pulsation */
+/* Boot: simple pulse */
 #boot{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#02030a;transition:opacity .7s;cursor:pointer;border:0;width:100%;padding:0}
 #boot.off{opacity:0;pointer-events:none}
 #boot i{width:14px;height:14px;border-radius:50%;background:var(--holo);box-shadow:0 0 20px #6fd8ff,0 0 60px #6fd8ff88;animation:pulse 1.6s ease-in-out infinite}
@@ -212,7 +212,7 @@ main{transition:margin .25s}@media(min-width:761px){body.docked #scrim{display:n
 @keyframes pulse{50%{transform:scale(1.8);opacity:.5}}
 @media(prefers-reduced-motion:reduce){#boot i{animation:none!important}}
 
-/* Style carte jeu vidéo (comme le pop-up du prénom) pour la barre et le micro */
+/* Video-game card style (like the name pop-up) for the bar and the mic */
 #kb{border-radius:6px;background:#06101ecc;box-shadow:0 0 0 1px #6fd8ff88,0 0 30px #6fd8ff33,inset 0 0 20px #6fd8ff14}
 #kb:focus-within{box-shadow:0 0 0 1px #6fd8ff,0 0 34px #6fd8ff55,inset 0 0 20px #6fd8ff22}
 #kbIn{font-weight:600;color:#ffe066}
@@ -251,7 +251,7 @@ body:has(#kb.open) main{padding-bottom:200px}
 @keyframes wave{from{transform:scale(1);opacity:.9}to{transform:scale(1.6);opacity:0}}
 @media(prefers-reduced-motion:reduce){#mic::before,#mic::after{animation:none}}
 .msg.live{opacity:.65;font-style:italic}
-/* Lisible sur tout écran : texte et commandes suivent la taille de la fenêtre */
+/* Readable on any screen: text and controls follow the window size */
 #log{width:min(72vw,860px)!important;max-height:42vh}
 .msg{font-size:clamp(15px,calc(1.1vw + 1.1vh),30px)!important}
 #bar{transform:scale(var(--ui,1));transform-origin:bottom right}
@@ -400,7 +400,7 @@ const P={
  chuchote:[.05,1600,.8,.12,.18,'#c8e6ff']};
 const $=id=>document.getElementById(id);
 const st=$('st'),cv=$('cv'),cx=cv.getContext('2d'),log=$('log');let sub=null;
-// Une seule conversation continue avec R2, gardée dans le navigateur.
+// One continuous conversation with R2, kept in the browser.
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const hist=[];
 function saveHist(){if(hist.length)ls.set('r2_hist',JSON.stringify(hist.slice(-60)))}
@@ -413,8 +413,8 @@ function audio(){
 }
 const rnd=x=>{const s=Math.sin(x*12.9898)*43758.5453;return s-Math.floor(s)};
 // Synthé façon Ben Burtt : oscillateur riche -> filtre résonant piloté par un "sample & hold" + sifflet sinus.
-// Chaque lettre du texte choisit la note : la même phrase sonne toujours pareil.
-// Glissando : oscillateur avec vibrato, enveloppe douce
+// Each letter of the text picks the note: the same sentence always sounds the same.
+// Glissando: oscillator with vibrato, soft envelope
 function gl(t,type,f0,f1,d,amp,vf,vd,filt){
  const o=ac.createOscillator(),g=ac.createGain();o.type=type;
  o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(40,f1),t+d);
@@ -423,7 +423,7 @@ function gl(t,type,f0,f1,d,amp,vf,vd,filt){
  let n=o;if(filt){const b=ac.createBiquadFilter();b.type='bandpass';b.frequency.value=filt;b.Q.value=3;n=o.connect(b)}
  n.connect(g).connect(master);o.start(t);o.stop(t+d+.05);return t+d;
 }
-// Les gestes récurrents de R2 : cri, trille joyeuse, question montante, raspberry moqueur, gémissement, tremblement
+// R2 signature gestures: scream, happy trill, rising question, mocking raspberry, moan, tremble
 const SFX={
  cri:t=>{gl(t,'sine',2900,850,1.05,.9,22,120);gl(t,'square',1450,420,1.05,.25,22,60,1800);return t+1.1},
  trille:t=>{for(let i=0;i<7;i++)gl(t+i*.055,'sine',1500+i*120,2500+i*120,.05,.7);return t+.42},
@@ -432,7 +432,7 @@ const SFX={
  gemit:t=>gl(t,'sine',1250,380,.95,.6,5,40)+.02,
  tremble:t=>gl(t,'sine',1500,1150,.7,.6,15,260)+.02,
  sifflet:t=>{gl(t,'sine',1100,2400,.22,.7);return gl(t+.26,'sine',1600,900,.35,.7)+.02},
- // Téléchargement : flux de données qui monte, puis double bip de fin
+ // Download: rising data stream, then a double end beep
  dl:t=>{let x=t;for(let i=0;i<46;i++){const p=900+i*45+Math.random()*700;gl(x,i%3?'square':'sine',p,p*(1+Math.random()*.2),.045,.28,0,0,2200);x+=.05}gl(x+.05,'sine',1800,1800,.12,.6);return gl(x+.22,'sine',2400,2400,.22,.6)+.05}};
 // Humeur → [geste en ouverture, geste en conclusion] (null = rien)
 const SIG={cri:['cri','cri'],colere:['razz','razz'],peur:['tremble','tremble'],joie:[null,'trille'],fier:[null,'sifflet'],moqueur:[null,'razz'],curieux:[null,'question'],triste:['gemit',null],chuchote:[null,null]};
@@ -440,7 +440,7 @@ function speak(m,text,suite){
  if(!ac)return 0;
  const [vol,base,spread,syl]=m;
  const L=(text||'r2').toLowerCase().normalize('NFD').replace(/[^a-z]/g,'')||'r2';
- const words=(text||'').split(/\s+/).filter(Boolean).length,nSyl=Math.max(3,Math.min(suite?9:12,Math.round(words*.8))); // débit : ~1 bip pour 1,25 mot
+ const words=(text||'').split(/\s+/).filter(Boolean).length,nSyl=Math.max(3,Math.min(suite?9:12,Math.round(words*.8))); // rate: ~1 beep per 1.25 words
  const step=Math.max(1,Math.round(L.length/nSyl)),letters=[];
  for(let i=0;i<L.length&&letters.length<nSyl;i+=step)letters.push(L.charCodeAt(i)-97);
  while(letters.length<4)letters.push(letters.length*7%26);
@@ -462,17 +462,17 @@ function speak(m,text,suite){
   o.connect(fl).connect(g).connect(master);w.connect(gw).connect(master);
   o.start(t);w.start(t);o.stop(t+d+.02);w.stop(t+d+.02);
   t+=d+(rnd(c+i*7)<.25?syl*.9:.012);
-  if(i===Math.floor(letters.length/2)&&rnd(c*13+i)<.3){t=SFX[rnd(c)<.5?'trille':'sifflet'](t+.04)+.04} // geste glissé au milieu, parfois
+  if(i===Math.floor(letters.length/2)&&rnd(c*13+i)<.3){t=SFX[rnd(c)<.5?'trille':'sifflet'](t+.04)+.04} // a gesture slipped in the middle, sometimes
  });
  if(sig[1])t=SFX[sig[1]](t+.05);
  return t;
 }
-// Fond : étoiles en profondeur + onde holographique qui suit le vrai son.
+// Background: deep stars + holographic wave following the real sound.
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const stars=Array.from({length:260},()=>({x:Math.random()*2-1,y:Math.random()*2-1,z:Math.random()}));
 function size(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio}
 const ro=new ResizeObserver(size);ro.observe(document.body);size();
-const cc=[111,216,255]; // couleur affichée, glisse vers col
+const cc=[111,216,255]; // displayed color, slides toward col
 function draw(ts){
  const W=cv.width,H=cv.height,mid=H*.3,dpr=devicePixelRatio;
  cx.fillStyle='#02030a';cx.fillRect(0,0,W,H);
@@ -515,15 +515,15 @@ function glyph(ch){
  const c=(ch.charCodeAt(0)*37+11)%97,s=document.createElementNS('http://www.w3.org/2000/svg','svg');
  s.setAttribute('viewBox','0 0 20 28');s.setAttribute('class','gl');
  const p=document.createElementNS('http://www.w3.org/2000/svg','path');
- // Glyphes anguleux façon écriture galactique : barres, angles, un point
+ // Angular glyphs in a galactic script style: bars, angles, a dot
  const y1=4+c%5,y2=12+c%6,x=4+c%9;
  p.setAttribute('d',[`M3 4 H17`,`M${x} ${y1} V24`,c%3?`M4 ${y2} L16 ${y2+(c%2?6:-6)}`:`M4 ${y2} H16`,c%4<2?`M3 24 H17`:`M16 18 L10 24`].join(' '));
  if(c%5===0){const d=document.createElementNS('http://www.w3.org/2000/svg','circle');d.setAttribute('cx',x>10?5:15);d.setAttribute('cy',20);d.setAttribute('r',1.4);s.appendChild(d)}
  s.appendChild(p);return s;
 }
-new MutationObserver(()=>{log.scrollTop=log.scrollHeight}).observe(log,{childList:true,subtree:true,characterData:true}); // toujours voir la dernière réplique
+new MutationObserver(()=>{log.scrollTop=log.scrollHeight}).observe(log,{childList:true,subtree:true,characterData:true}); // always show the last line
 function bubble(cls){const d=document.createElement('div');d.className='msg '+cls;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
-// Émotions principales : couleur de la bulle + étiquette
+// Main emotions: color + label
 const MC={colere:['#ff3b30','en colère'],cri:['#ff3b30','furieux'],triste:['#ff9a3d','triste'],joie:['#5aff7a','joyeux'],peur:['#b58cff','inquiet']};
 function renderLog(){log.textContent='';for(const m of hist){
  if(m.role==='user'){bubble('me').textContent=m.content;continue}
@@ -531,7 +531,7 @@ function renderLog(){log.textContent='';for(const m of hist){
   sub=bubble('r2');moodTag(h);renderSub(l)})}
  log.scrollTop=log.scrollHeight}
 function moodTag(h){col=(MC[h]||['#6fd8ff'])[0]}
-// Soupir (tristesse) : souffle filtré qui retombe + petite note descendante
+// Sigh (sadness): filtered falling breath + small descending note
 function sigh(t){
  const n=ac.sampleRate*1.1,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
  const src=ac.createBufferSource(),bp=ac.createBiquadFilter(),g=ac.createGain();src.buffer=b;bp.type='bandpass';bp.Q.value=1.2;
@@ -543,7 +543,7 @@ function sigh(t){
  o.connect(og).connect(master);o.start(t+.1);o.stop(t+1);
  return t+1.1;
 }
-// Fait apparaître le sous-titre mot à mot, synchronisé avec la durée des bips
+// Reveals the subtitle word by word, synced to the beep duration
 function revealWords(el,dur){
  const units=[];
  for(const n of [...el.childNodes]){
@@ -590,7 +590,7 @@ let cq=+(store.get('r2_qcur')||0),asked=new Set([cq]);
 const qTxt=()=>'Question '+(qi+1)+'. '+POOL[cq][0];
 function nextQ(){const left=POOL.map((_,i)=>i).filter(i=>!asked.has(i));if(!left.length)asked=new Set();const pick=(left.length?left:POOL.map((_,i)=>i).filter(i=>i!==cq));cq=pick[Math.random()*pick.length|0];asked.add(cq);store.set('r2_qcur',cq)}
 const norm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
-// Renvoie [humeur, lignes] si le quiz gère la phrase, sinon null.
+// Returns [mood, lines] if the quiz handles the sentence, otherwise null.
 // Tolérance aux fautes : distance d'édition entre mots
 function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
@@ -640,7 +640,7 @@ function show(r){
 }
 const HELLO=["Bonjour, {n} ! Systèmes en ligne, moral au beau fixe.","Salut, {n} ! Ça fait plaisir de te revoir. Enfin… presque.","Bonjour, {n} ! Que la Force soit avec toi. Et avec mes circuits.","Hé, {n} ! Te revoilà. J’allais m’ennuyer.","Bonjour bonjour, {n} ! Tous mes voyants sont au vert.","Salut, {n} ! J’ai gardé ta place au chaud près du réacteur.","Bonjour, {n} ! Jour de fête dans mes circuits : tu es revenu.","Coucou, {n} ! Prêt pour une nouvelle mission ?"];
 const ICE=["Bon. Que fait-on aujourd’hui ?","On parcourt la galaxie, ou on reste au hangar ?","Alors, quelle est la mission du jour ?","Je fais chauffer l’hyperdrive ? On va où ?","Une nouvelle aventure, ça te tente ?","On explore quoi aujourd’hui ? J’ai les cartes stellaires.","Prêt à décoller ? Dis-moi où on va."];
-// --- Profil : R2 pose de temps en temps une question, la réponse est gardée pour bâtir le profil de l'utilisateur ---
+// --- Profile: R2 asks a question now and then; the answer is kept to build the user profile ---
 const PQ=[["camp","Plutôt Jedi ou Sith ?"],["boisson","Café ou thé ? C’est important pour mes calculs."],["rythme","Tu es plutôt du matin ou du soir ?"],["paysage","Plutôt montagne, plage, ou planète désertique ?"],["sabre","Ton sabre laser : bleu, vert, violet ou rouge ?"],["perso","C’est qui, ton personnage Star Wars préféré ?"],["energie","Plutôt sport ou canapé ?"],["musique","Tu écoutes quoi comme musique en ce moment ?"],["voyage","Si tu pouvais partir n’importe où demain, tu irais où ?"],["animal","Chat, chien, ou porg ?"],["metier","Tu fais quoi dans la vie, quand tu ne parles pas à un droïde ?"],["camp2","Honnêtement : Rébellion ou Empire ?"],["plat","C’est quoi ton plat préféré ? Moi, l’huile de moteur."],["film","Ton dernier film vu, c’était quoi ?"],["talent","Tu as un talent caché ? Moi, j’en ai douze."]];
 const LBL={"camp":"Camp","boisson":"Boisson","rythme":"Rythme","paysage":"Paysage","sabre":"Sabre","perso":"Perso préféré","energie":"Sport ou canapé","musique":"Musique","voyage":"Destination rêvée","animal":"Animal","metier":"Métier","camp2":"Rébellion ou Empire","plat":"Plat préféré","film":"Dernier film","talent":"Talent caché"};
 let profile=(()=>{try{return JSON.parse(ls.get('r2_profile'))||{}}catch(e){return{}}})(),ptype=ls.get('r2_ptype')||'',pendK='',replies=0;
@@ -665,15 +665,15 @@ function renderProfile(){
  el.appendChild(ul);
 }
 
-// --- Nom de l'utilisateur : demandé au premier lancement, modifiable dans le tiroir Paramètres ---
+// --- User name: asked on first launch, editable in the settings drawer ---
 let uname=store.get('r2_name')||'',askName=false;
 function setName(v){uname=v.trim().slice(0,30);store.set('r2_name',uname);$('nm').value=uname}
 function parseName(t){
  let v=t.trim().replace(/^(bonjour|salut|hello)[ ,!.]*/i,'').replace(/^(je m'?appelle|je m’appelle|je suis|moi c'?est|moi c’est|c'?est|c’est|on m'?appelle|appelle-moi|appelle moi)\s+/i,'').replace(/[.!?,;]+$/,'').trim();
  return v.charAt(0).toUpperCase()+v.slice(1);
 }
-// Démarrage : pulsation pendant le chargement. Le navigateur exige un toucher avant tout son :
-// le point passe au rouge quand R2 est prêt, un toucher le réveille et il bipe.
+// Boot: pulse while loading. The browser requires a tap before any sound:
+// the dot turns red when R2 is ready; a tap wakes him up and he beeps.
 let samp=null,dic=null,ready=false;
 const boot=$('boot');
 const use=n=>window.claude?claude.use(n):Promise.resolve(null);
@@ -698,23 +698,23 @@ function initMic(){
  dic.onPartial(({text})=>{if(!mode)return;liveShow(text);vTimer()});
  dic.onState(({state})=>{on=state==='listening';if(state==='idle'){if(!vbuf)liveClear();mode=null;held=false;st.textContent=''}mic.setAttribute('aria-pressed',(on||held)&&mode==='ptt')});
 }
-// Micro : on clique, on parle ; la phrase part après un silence, et l'écoute se coupe d'office au bout de 15 s.
+// Mic: click, speak; the sentence is sent after a silence, and listening stops after 15 s.
 let mode=null,held=false,vbuf='',vt=0,vmax=0,liveEl=null;
 function liveShow(p){if(!liveEl){liveEl=bubble('me');liveEl.classList.add('live')}liveEl.textContent=(vbuf+' '+(p||'')).trim()||'…'}
 function liveClear(){if(liveEl){liveEl.remove();liveEl=null}}
 function vTimer(){clearTimeout(vt);vt=setTimeout(vFlush,SIL)}
 async function vFlush(){clearTimeout(vt);clearTimeout(vmax);held=false;if(dic)await dic.stop().catch(()=>{});const t=vbuf.trim();vbuf='';liveClear();if(!t)return;while(busy)await wait(300);send(t,true)}
-function listen(m){if(!dic||on)return;mode=m;liveShow('');audio();st.textContent=m==='ptt'?'Je t’écoute… parle, j’envoie dès que tu as fini.':'';
+function listen(m){if(!dic||on)return;mode=m;liveShow('');audio();st.textContent='';
  dic.start({language:'fr'}).catch(err=>{mode=null;held=false;mic.setAttribute('aria-pressed',false);st.textContent='Micro en échec : '+((err&&(err.code||err.message))||'inconnu');if(err&&err.code==='not_granted'){mic.disabled=true;st.textContent='Micro refusé. Autorise-le dans le navigateur puis recharge.'}})}
 function hang(){if(dic)dic.stop().catch(()=>{})}
 function vocal(){if(held||on){vFlush();mic.setAttribute('aria-pressed',false);return}held=true;vbuf='';mic.setAttribute('aria-pressed',true);listen('ptt');clearTimeout(vt);vt=setTimeout(vFlush,8000);clearTimeout(vmax);vmax=setTimeout(()=>{vFlush();mic.setAttribute('aria-pressed',false)},15000)}
 mic.addEventListener('click',vocal);
-// Streaming : chaque sous-titre est joué dès que sa ligne est complète, sans attendre la fin de la réponse.
+// Streaming: each subtitle plays as soon as its line is complete, without waiting for the full answer.
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-// Didascalies à masquer : l'humeur se voit déjà (onde, sons). « (Légendes) » reste autorisé.
+// Stage directions to hide: the mood already shows (wave, sounds). "(Légendes)" stays allowed.
 const DW='soupir|bourdonn|ronronn|cliquet|grésill|bip|ton |voix|grinc|grogn|siffl|rire|ricane|gémi|buzz|chuchot|murmur|pause|métalli|électroni|ironi|sarcas|vexé|boud|vibr|clign|tourn|dôme|hausse|triste|joyeu|excité|agac|bougon|grincheu|inquiet|fier|amus|sérieu';
-const DIDA=new RegExp('\\((?![^)]*légende)[^)]*(?:'+DW+')[^)]*\\)','gi'); // (soupir métallique), (ton grincheux)…
-const DIDA0=new RegExp('^(?:(?:un |une |d\'un |sur un )?(?:'+DW+')[^:.!?]{0,40}[:—–-]\\s*)','i'); // « Ton grincheux : … », « Soupir métallique — … »
+const DIDA=new RegExp('\\((?![^)]*légende)[^)]*(?:'+DW+')[^)]*\\)','gi'); // e.g. "(soupir métallique)", "(ton grincheux)"…
+const DIDA0=new RegExp('^(?:(?:un |une |d\'un |sur un )?(?:'+DW+')[^:.!?]{0,40}[:—–-]\\s*)','i'); // e.g. "Ton grincheux : …", "Soupir métallique — …"
 let voiceIn=false,meEl=null;
 async function send(t,voice){
  voiceIn=!!voice;poke();meEl=bubble('me');meEl.textContent=t;
@@ -731,17 +731,17 @@ async function send(t,voice){
  let mood='curieux',done=0,queue=[],playing=null,full='';
  const ty=bubble('r2 typing');ty.setAttribute('aria-label','R2 écrit');ty.innerHTML='<i></i><i></i><i></i>';
  let nth=0;const play=async()=>{while(queue.length){const line=queue.shift();show({humeur:mood,sous_titre:line,suite:nth++>0});
-  const beep=ac?(talkEnd-ac.currentTime)*1000:0;await wait(Math.max(beep+150,500))}playing=null}; // la phrase suivante part quand R2 a fini de biper
+  const beep=ac?(talkEnd-ac.currentTime)*1000:0;await wait(Math.max(beep+150,500))}playing=null}; // the next sentence starts when R2 has finished beeping
  const take=(text,final)=>{
-  text=text.replace(/[*_#>]+/g,''); // le modèle met parfois HUMEUR en gras : on retire la mise en forme
+  text=text.replace(/[*_#>]+/g,''); // the model sometimes bolds HUMEUR: strip the formatting
   if(!final&&!/^\s*HUMEUR/i.test(text))return; // ignore le "Thinking..." provisoire
-  // Fluidité : chaque phrase finie part tout de suite, sans attendre la fin de la ligne
-  text=text.replace(/^(\s*HUMEUR[^\n]*\n)|(\S+?)(\s?[.!?…]+)\s+(?=[A-ZÀ-Ý«"“])/g,(m,h,w,p)=>h?h:(/^[a-zà-ÿ]{1,3}$|^[A-Z]$|^\d+$/.test(w)?m:w+p+'\n')); // pas de coupure après « ap. », « av. », « M. », chiffres
+  // Fluidity: each finished sentence goes out at once, without waiting for the end of the line
+  text=text.replace(/^(\s*HUMEUR[^\n]*\n)|(\S+?)(\s?[.!?…]+)\s+(?=[A-ZÀ-Ý«"“])/g,(m,h,w,p)=>h?h:(/^[a-zà-ÿ]{1,3}$|^[A-Z]$|^\d+$/.test(w)?m:w+p+'\n')); // no split after "ap.", "av.", "M.", numbers
   const lines=text.split('\n');if(!final)lines.pop();
   lines.forEach((l,i)=>{if(i<done)return;done=i+1;l=l.trim();if(!l)return;
    const m=l.match(/^HUMEUR\s*:\s*(\S+)/i);
    if(m){mood=m[1].toLowerCase().normalize('NFD').replace(/[^a-z]/g,'');return}
-   l=l.replace(/\*[^*]*\*|\[[^\]]*\]/g,'').replace(/^\((?![^)]*légende)[^)]*\)\s*$/i,'').replace(DIDA,'').replace(DIDA0,'').replace(/^[\s,;:.—–-]+/,'').replace(/\s{2,}/g,' ').trim();l=l.charAt(0).toUpperCase()+l.slice(1); // filet de sécurité : pas de didascalies
+   l=l.replace(/\*[^*]*\*|\[[^\]]*\]/g,'').replace(/^\((?![^)]*légende)[^)]*\)\s*$/i,'').replace(DIDA,'').replace(DIDA0,'').replace(/^[\s,;:.—–-]+/,'').replace(/\s{2,}/g,' ').trim();l=l.charAt(0).toUpperCase()+l.slice(1); // safety net: no stage directions
    if(!l)return;
    ty.remove();queue.push(l);if(!playing)playing=play()});
  };
@@ -760,7 +760,7 @@ async function send(t,voice){
   st.textContent=err&&err.code==='rate_limited'?'R2 surchauffe. Réessaie dans un moment.':'R2 a grillé un fusible. Réessaie.';
  }finally{ty.remove();busy=false}
 }
-// --- Banc de test : ouvrir la page avec #test. Pose des questions canon, des pièges et des Légendes, puis note R2. ---
+// --- Test bench: open the page with #test. Asks canon, trap and Legends questions, then grades R2. ---
 const TESTS=[
  // [niveau, question, mots attendus, ou NSP = doit dire "Rien dans la base de données", ou LEG = doit signaler (Légendes)]
  ["facile","Sur quelle planète a grandi Luke Skywalker ?",["tatooine"]],
@@ -851,7 +851,7 @@ async function runTests(){
  for(const k in per)log(k+' : '+per[k][0]+'/'+per[k][1]);
 }
 if(location.hash==='#test')runTests();
-// Tiroir Paramètres
+// Settings drawer
 const panel=$('panel'),scrim=$('scrim'),drw=$('drw');
 function drawer(open){panel.classList.toggle('open',open);document.body.classList.toggle('docked',open);panel.inert=!open;scrim.hidden=!open;if(open)tabOpen(curTab);drw.setAttribute('aria-expanded',open);if(open){$('nmOk').textContent='';$('nm').value=uname;$('nm').focus()}else drw.focus()}
 drw.addEventListener('click',()=>drawer(!panel.classList.contains('open')));
@@ -859,7 +859,7 @@ document.body.append($('kb')); // hors de #bar : sa mise à l'échelle (transfor
 // Échelle de l'interface selon la fenêtre (petit écran d'appoint comme grand moniteur)
 function fitUI(){const k=Math.max(.62,Math.min(1.35,Math.min(innerWidth/1400,innerHeight/900)));document.documentElement.style.setProperty('--ui',k.toFixed(3));$('kb').style.right=(256*k+24)+'px';$('kb').style.bottom=(110*k)+'px';document.querySelector('main').style.paddingBottom=($('kb').classList.contains('open')?200:110)*k+'px'}
 addEventListener('resize',fitUI);fitUI();new MutationObserver(fitUI).observe(document.getElementById('kb'),{attributes:true,attributeFilter:['class']});
-// Onglets du tiroir
+// Drawer tabs
 const LOCAL=!!window.R2LOCAL;let curTab='r2',bTimer=0,fCur='';
 if(LOCAL)document.querySelectorAll('#panel .loc').forEach(e=>e.hidden=false);
 const api=(p,o)=>fetch(p,o).then(r=>r.json());
@@ -931,12 +931,12 @@ async function bStatus(){const dl=$('bInfo');try{const j=await api('/api/status'
  row('Vitesse',j.tps?j.tps+' jetons/s':'—');row('Dernière réponse',j.last?new Date(j.last).toLocaleTimeString('fr-FR'):'—');try{const e=await api('/api/encyclo');row('Encyclopédie',e.pages?e.pages+' fiches'+(e.busy?' (mise à jour…)':''):'vide',e.pages?'ok':'ko')}catch(_){}
  row('Mémoire',hist.length+' messages')}
  catch(e){dl.textContent='Pont R2 injoignable.'}}
-// Encyclopédie
+// Encyclopedia
 function encInfo(){api('/api/encyclo').then(e=>$('encInfo').textContent=e.pages?e.pages+' fiches · à jour du '+new Date(e.last).toLocaleDateString('fr-FR')+(e.busy?' · mise à jour…':''):'Encyclopédie pas encore téléchargée.').catch(()=>{})}
 $('encMaj').addEventListener('click',()=>api('/api/encyclo',{method:'POST'}).then(()=>setTimeout(encInfo,500)).catch(()=>{}));
 // Autorisations
 document.querySelectorAll('[data-perm]').forEach(c=>c.addEventListener('change',()=>api('/api/perms?'+c.dataset.perm+'='+(c.checked?1:0),{method:'POST'}).then(j=>c.checked=!!j[c.dataset.perm]).catch(()=>{})));
-// Validation des mises à la Corbeille demandées par R2
+// Confirmation of Recycle Bin requests made by R2
 let confCur=null;
 if(LOCAL)setInterval(async()=>{if(confCur)return;try{const l=await api('/api/pending');if(!l.length)return;confCur=l[0];
  $('confP').textContent=(confCur.dir?'Dossier : ':'Fichier : ')+confCur.path;$('conf').hidden=false;$('confNo').focus()}catch(e){}},1500);
@@ -952,9 +952,9 @@ $('pClose').addEventListener('click',()=>drawer(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('open'))drawer(false)});
 function saveName(){const v=$('nm').value.trim();if(!v){$('nmOk').textContent='Il me faut un nom.';return}setName(v);askName=false;$('nmOk').textContent='R2 t’appellera '+uname+'.'}
 $('nmSave').addEventListener('click',saveName);
-// --- Inactivité : R2 se manifeste de temps en temps (le plus souvent il sifflote) ---
+// --- Idle: R2 shows up now and then (mostly whistling) ---
 const IDLE=["Tu es toujours là ?","Je m’ennuie un peu, moi…","Pas de nouvelles. Je vais trier mes circuits.","Si tu me cherches, je suis là.","Hé. Psst. Je suis toujours allumé, hein."];
-// 10 manifestations dans un ordre mélangé : 7 sifflements + 3 phrases
+// 10 idle events in shuffled order: 7 whistles + 3 sentences
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const newDeck=()=>shuffle([...Array(7).fill(null),...shuffle(IDLE.slice()).slice(0,3)]);
 let lastAct=Date.now(),idleN=0,deck=newDeck();
@@ -981,7 +981,7 @@ setInterval(()=>{
  lastAct=Date.now();const it=deck[idleN++];
  if(idleN>5){cur=P.colere;moodTag('colere');target=cur[4];talkEnd=speak(cur,it||'grrrrrkkt')||0} // à force d'attendre, il s'énerve (onde rouge)
  else if(!it)whistle();
- else{cur=P.curieux;target=cur[4];talkEnd=speak(cur,it)||0} // bips seuls, sans sous-titre
+ else{cur=P.curieux;target=cur[4];talkEnd=speak(cur,it)||0} // beeps only, no subtitle
 },5000);
 const txt=$('txt');function kbOpen(o){$('kb').classList.toggle('open',o);txt.setAttribute('aria-expanded',o);if(o)setTimeout(()=>$('kbIn').focus(),50)}
 txt.addEventListener('click',()=>kbOpen(!$('kb').classList.contains('open')));

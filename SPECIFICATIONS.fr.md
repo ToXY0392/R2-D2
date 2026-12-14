@@ -1,5 +1,7 @@
 # Cahier des charges — R2-D2
 
+[🇬🇧 English](SPECIFICATIONS.md) · 🇫🇷 Français
+
 > Version 1.0 · 14/12/2026 · Projet de fan non officiel · Langue du produit : français
 
 ## 1. Contexte et objectif

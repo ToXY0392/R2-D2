@@ -1,5 +1,5 @@
-// Génère local/index.html depuis l'appli publiée (../index.html) en remplaçant le cerveau et la dictée
-// de claude.ai par LM Studio (via server.js) et la reconnaissance vocale de Chrome.
+// Builds local/index.html from ../index.html, replacing the claude.ai brain and dictation
+// with LM Studio (through server.js) and the browser's speech recognition.
 const fs = require('fs'), path = require('path');
 const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const anchor = "const use=n=>window.claude?claude.use(n):Promise.resolve(null);";
@@ -7,7 +7,7 @@ if (!src.includes(anchor)) throw new Error('Ancre introuvable dans index.html');
 
 const shim = `window.R2LOCAL=true;
 const use=n=>Promise.resolve(n==='sample'?localSample:n==='dictation'?localDictation():null);
-// Cerveau local : LM Studio via server.js (streaming texte brut).
+// Local brain: LM Studio through server.js (plain-text streaming).
 async function localSample(msgs,opt={}){
  const r=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:msgs})});
  if(!r.ok||!r.body)throw {code:'upstream_error'};
@@ -17,7 +17,7 @@ async function localSample(msgs,opt={}){
   opt.onText&&opt.onText({text})}
  return {text};
 }
-// Dictée locale : reconnaissance vocale de Chrome, même interface que la capacité claude.ai.
+// Local dictation: browser speech recognition, same interface as the claude.ai capability.
 function localDictation(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;
  const h={partial:[],final:[],state:[]};let rec=null,stopRes=null,want=false,lang='fr-FR';
@@ -26,7 +26,7 @@ function localDictation(){
   start(o={}){return new Promise((ok,ko)=>{
    lang=o.language==='fr'?'fr-FR':(o.language||'fr-FR');want=true;
    emit('state',{state:'starting'});
-   // Edge coupe tout seul à la moindre pause : on relance tant que l'appli n'a pas demandé l'arrêt
+   // Edge stops on every pause: restart until the app asks to stop
    const open=first=>{rec=new SR();rec.lang=lang;rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
    rec.onstart=()=>{if(first){emit('state',{state:'listening'});ok()}};
    rec.onresult=e=>{let p='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)emit('final',{text:' '+r[0].transcript.trim()});else p+=r[0].transcript}emit('partial',{text:p})};
@@ -43,6 +43,6 @@ function localDictation(){
 
 let out = src.replace(anchor, shim)
   .replace("Micro indisponible ici : ouvre la page dans Chrome, Edge ou l’appli Claude.", "Micro indisponible : ouvre http://localhost:8787 dans Chrome ou Edge.")
-  .replace("Le cerveau de R2 n'est pas disponible dans cette vue.", "LM Studio injoignable : lance le serveur (lancer-r2.ps1).");
+  .replace("Le cerveau de R2 n'est pas disponible dans cette vue.", "LM Studio injoignable : lance le serveur (start-r2.ps1).");
 fs.writeFileSync(path.join(__dirname, 'index.html'), out);
-console.log('local/index.html généré');
+console.log('local/index.html built');

@@ -1,4 +1,4 @@
-# Génère R2.ico (256/48/32/16 px) : la silhouette de R2 du menu, jaune sur fond sombre arrondi.
+# Generates R2.ico (256/48/32/16 px): the R2 silhouette from the menu, yellow on a dark rounded square.
 Add-Type -AssemblyName System.Drawing
 $ico = Join-Path $PSScriptRoot 'R2.ico'
 
@@ -7,14 +7,14 @@ function New-R2Png([int]$n) {
   $g = [System.Drawing.Graphics]::FromImage($bmp)
   $g.SmoothingMode = 'AntiAlias'
   $g.Clear([System.Drawing.Color]::Transparent)
-  # Fond : carré arrondi sombre, liseré bleu holo
+  # Background: dark rounded square, holo-blue border
   $r = [single]($n * 0.22); $m = [single]($n * 0.02); $w = [single]($n - 2 * $m)
   $bg = New-Object System.Drawing.Drawing2D.GraphicsPath
   $bg.AddArc($m, $m, $r, $r, 180, 90); $bg.AddArc($m + $w - $r, $m, $r, $r, 270, 90)
   $bg.AddArc($m + $w - $r, $m + $w - $r, $r, $r, 0, 90); $bg.AddArc($m, $m + $w - $r, $r, $r, 90, 90); $bg.CloseFigure()
   $g.FillPath((New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(255, 5, 8, 18))), $bg)
   $g.DrawPath((New-Object System.Drawing.Pen ([System.Drawing.Color]::FromArgb(140, 111, 216, 255)), ([single]([math]::Max(1, $n * 0.02)))), $bg)
-  # Dessin 24x24 du menu, mis à l'échelle (marge 2 unités)
+  # 24x24 menu drawing, scaled (2-unit margin)
   $k = [single]($n / 26.0); $o = [single](1.0 * $k)
   $g.TranslateTransform($o, $o); $g.ScaleTransform($k, $k)
   $pen = New-Object System.Drawing.Pen ([System.Drawing.Color]::FromArgb(255, 255, 224, 102)), ([single]$(if ($n -ge 48) { 1.4 } else { 2.0 }))
