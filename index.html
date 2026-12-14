@@ -965,6 +965,8 @@ async function bStatus(){const dl=$('bInfo');try{const j=await api('/api/status'
  const row=(k,v,c)=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;if(c)dd.className=c;dl.append(dt,dd)};
  row('LM Studio',j.lmstudio?'connecté':'injoignable',j.lmstudio?'ok':'ko');row('Modèle',j.model);row('Chargé',j.loaded?'oui':'non',j.loaded?'ok':'ko');
  const w=j.watchdog;if(w)row('Relance auto',!w.on?'désactivée':w.state==='restarting'?'relance en cours…':w.state==='failed'?'échec : '+(w.lastError||'3 essais'):'veille'+(w.attempts?' ('+w.attempts+' relance'+(w.attempts>1?'s':'')+')':''),w.state==='failed'?'ko':'ok');
+ try{const h=await api('/api/health');row('CPU',h.cpuPercent+' %');row('Mémoire vive',fmt(h.memory.totalBytes-h.memory.freeBytes)+' utilisée / '+fmt(h.memory.totalBytes));
+  const disks=h.disks.filter(d=>d.totalBytes>0);row('Disques',disks.length?disks.map(d=>d.id+' '+fmt(d.freeBytes)+' libres sur '+fmt(d.totalBytes)).join(' · '):'Mesure en cours…')}catch(e){row('Santé du système','indisponible','ko')}
  row('Vitesse',j.tps?j.tps+' jetons/s':'—');row('Dernière réponse',j.last?new Date(j.last).toLocaleTimeString('fr-FR'):'—');try{const e=await api('/api/encyclo');row('Encyclopédie',e.pages?e.pages+' fiches'+(e.busy?' (mise à jour…)':''):'vide',e.pages?'ok':'ko')}catch(_){}
  row('Mémoire',hist.length+' messages')}
  catch(e){dl.textContent='Pont R2 injoignable.'}}
