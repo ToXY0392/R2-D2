@@ -69,8 +69,8 @@ Options : `-WriteRoot "D:\MonDossier"` · `-SkipEncyclo` · `-SkipModel`
 
 Double-clique sur **R2-D2**. Touche le point qui pulse pour le réveiller.
 
-- ⌨️ **Écrire** : le bouton écran, ou tape directement.
-- 🎙️ **Parler** : le bouton micro.
+- ⌨️ **Écrire** : le bouton écran.
+- 🎙️ **Parler** : le bouton casque holo.
 - 🤖 **Centre de contrôle** : l'icône R2, en haut à gauche.
   **R2** (nom, volume, succès) · **Fichiers** (mini Explorateur) · **Puce** (état du modèle, vitesse, encyclopédie) · **Système** (autorisations, démarrage avec Windows).
 

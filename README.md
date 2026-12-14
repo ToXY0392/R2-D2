@@ -69,8 +69,8 @@ Options: `-WriteRoot "D:\MyFolder"` · `-SkipEncyclo` · `-SkipModel`
 
 Double-click **R2-D2**. Tap the pulsing dot to wake him up.
 
-- ⌨️ **Write** — the screen button, or just start typing.
-- 🎙️ **Speak** — the mic button.
+- ⌨️ **Write** — the screen button.
+- 🎙️ **Speak** — the holo headset button.
 - 🤖 **Control center** — the R2 icon, top-left:
   **R2** (name, volume, achievements) · **Files** (mini Explorer) · **Chip** (model status, speed, encyclopedia) · **System** (permissions, autostart).
 
