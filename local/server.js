@@ -2,6 +2,7 @@
 // Run: node server.js   then open http://localhost:8787
 const http = require('http'), fs = require('fs'), path = require('path');
 const ENC = require('./encyclo');
+const { notify } = require('./notify');
 
 // Overridable for tests: R2_PORT, R2_LMS (LM Studio base URL), R2_PERMS (permissions file), R2_ENCYCLO=0 (no encyclopedia)
 const PORT = +process.env.R2_PORT || 8787;
@@ -72,9 +73,9 @@ function safeW(p) {
 }
 // ---------- Permissions (granted once in the System tab) ----------
 const PERMS_FILE = process.env.R2_PERMS || path.join(__dirname, 'autorisations.json');
-let PERMS = { lire: true, ecrire: true, supprimer: false, encyclo: true, relance: true };
+let PERMS = { lire: true, ecrire: true, supprimer: false, encyclo: true, relance: true, notifications: true };
 try { PERMS = { ...PERMS, ...JSON.parse(fs.readFileSync(PERMS_FILE, 'utf8')) }; } catch {}
-const TOOL_PERM = { lister_lecteurs: 'lire', lister_dossier: 'lire', lire_fichier: 'lire', chercher: 'lire', creer_dossier: 'ecrire', ecrire_fichier: 'ecrire', deplacer: 'ecrire', supprimer: 'supprimer' };
+const TOOL_PERM = { lister_lecteurs: 'lire', lister_dossier: 'lire', lire_fichier: 'lire', chercher: 'lire', creer_dossier: 'ecrire', ecrire_fichier: 'ecrire', deplacer: 'ecrire', supprimer: 'supprimer', notifier: 'notifications' };
 // Deletions waiting for on-screen confirmation
 const PENDING = []; let pendingId = 0;
 function toRecycleBin(p) {
@@ -97,6 +98,11 @@ const TOOLS = {
     desc: 'Lit un fichier texte.',
     params: { chemin: 'string' },
     run: ({ chemin }) => { const t = fs.readFileSync(safe(chemin), 'utf8'); return t.length > MAX_READ ? t.slice(0, MAX_READ) + '\n…(tronqué)' : t; }
+  },
+  notifier: {
+    desc: 'Affiche une notification Windows en français.',
+    params: { message: 'string' },
+    run: ({ message }) => notify(message)
   },
   chercher: {
     desc: 'Cherche des fichiers dont le nom contient un texte, dans un dossier et ses sous-dossiers.',
