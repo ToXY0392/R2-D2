@@ -1,6 +1,6 @@
 // Local R2: serves the app and connects R2 to LM Studio (http://localhost:1234), with permission-gated file tools.
 // Run: node server.js   then open http://localhost:8787
-const http = require('http'), fs = require('fs'), path = require('path');
+const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const ENC = require('./encyclo');
 
 // Overridable for tests: R2_PORT, R2_LMS (LM Studio base URL), R2_PERMS (permissions file), R2_ENCYCLO=0 (no encyclopedia)
@@ -74,7 +74,7 @@ function safeW(p) {
 const PERMS_FILE = process.env.R2_PERMS || path.join(__dirname, 'autorisations.json');
 let PERMS = { lire: true, ecrire: true, supprimer: false, encyclo: true, relance: true };
 try { PERMS = { ...PERMS, ...JSON.parse(fs.readFileSync(PERMS_FILE, 'utf8')) }; } catch {}
-const TOOL_PERM = { lister_lecteurs: 'lire', lister_dossier: 'lire', lire_fichier: 'lire', chercher: 'lire', creer_dossier: 'ecrire', ecrire_fichier: 'ecrire', deplacer: 'ecrire', supprimer: 'supprimer' };
+const TOOL_PERM = { lister_lecteurs: 'lire', lister_dossier: 'lire', lire_fichier: 'lire', chercher: 'lire', trouver_doublons: 'lire', creer_dossier: 'ecrire', ecrire_fichier: 'ecrire', deplacer: 'ecrire', supprimer: 'supprimer' };
 // Deletions waiting for on-screen confirmation
 const PENDING = []; let pendingId = 0;
 function toRecycleBin(p) {
@@ -115,6 +115,65 @@ const TOOLS = {
         }
       })(safe(dossier), 0);
       return out.join('\n') || 'Aucun résultat.';
+    }
+  },
+  trouver_doublons: {
+    desc: 'Recherche les fichiers en double dans un dossier et fournit un rapport en lecture seule. Ne supprime rien.',
+    params: { dossier: 'string' },
+    run: ({ dossier }) => {
+      const root = safe(dossier), rootReal = fs.realpathSync.native(root);
+      const deadline = Date.now() + 15000, files = [], visited = new Set();
+      function walk(dir, depth) {
+        if (depth > 16) throw new Error('Profondeur maximale atteinte; choisis un dossier plus précis.');
+        if (Date.now() > deadline) throw new Error('Analyse trop longue; choisis un dossier plus précis.');
+        const real = fs.realpathSync.native(dir), key = sameCase(real);
+        if (!inside(key, sameCase(rootReal)) || visited.has(key)) return;
+        visited.add(key);
+        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+          if (Date.now() > deadline) throw new Error('Analyse trop longue; choisis un dossier plus précis.');
+          if (entry.isSymbolicLink()) continue;
+          const file = path.join(dir, entry.name);
+          if (entry.isDirectory()) walk(file, depth + 1);
+          else if (entry.isFile()) {
+            const stat = fs.lstatSync(file);
+            if (!stat.isFile() || stat.isSymbolicLink()) continue;
+            files.push({ file, size: stat.size });
+            if (files.length > 20000) throw new Error('Limite de 20 000 fichiers atteinte; choisis un dossier plus précis.');
+          }
+        }
+      }
+      walk(root, 0);
+
+      const bySize = new Map();
+      for (const file of files) {
+        if (!bySize.has(file.size)) bySize.set(file.size, []);
+        bySize.get(file.size).push(file);
+      }
+      const duplicates = [];
+      for (const [size, candidates] of bySize) {
+        if (candidates.length < 2) continue;
+        const byHash = new Map();
+        for (const candidate of candidates) {
+          const fd = fs.openSync(candidate.file, 'r'), hash = crypto.createHash('sha256'), buffer = Buffer.allocUnsafe(64 * 1024);
+          try {
+            const before = fs.fstatSync(fd);
+            if (!before.isFile() || before.size !== size) throw new Error('Fichier modifié pendant l’analyse : ' + candidate.file);
+            let bytes = 0, count;
+            while ((count = fs.readSync(fd, buffer, 0, buffer.length, null)) > 0) {
+              if (Date.now() > deadline) throw new Error('Analyse trop longue; choisis un dossier plus précis.');
+              hash.update(buffer.subarray(0, count)); bytes += count;
+            }
+            const after = fs.fstatSync(fd);
+            if (bytes !== size || after.size !== size || after.mtimeMs !== before.mtimeMs) throw new Error('Fichier modifié pendant l’analyse : ' + candidate.file);
+          } finally { fs.closeSync(fd); }
+          const digest = hash.digest('hex');
+          if (!byHash.has(digest)) byHash.set(digest, []);
+          byHash.get(digest).push(candidate.file);
+        }
+        for (const paths of byHash.values()) if (paths.length > 1) duplicates.push({ size, paths });
+      }
+      if (!duplicates.length) return 'Aucun doublon trouvé.';
+      return duplicates.map((group, i) => `Groupe ${i + 1} — ${group.size} octets\n` + group.paths.map(file => '- ' + path.relative(root, file)).join('\n')).join('\n\n');
     }
   },
   creer_dossier: {

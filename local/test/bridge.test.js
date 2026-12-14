@@ -71,6 +71,29 @@ test('tool call round trip: lire_fichier returns the file to the model', async (
   assert.strictEqual(lastToolResult(), 'bonjour');
 });
 
+test('duplicate finder reports exact matches in a 1000-file scan without deleting files', async () => {
+  const folder = path.join(TMP, 'duplicates');
+  fs.mkdirSync(path.join(folder, 'nested'), { recursive: true });
+  const first = path.join(folder, 'first.txt'), second = path.join(folder, 'nested', 'second.txt');
+  const sameSizeDifferent = path.join(folder, 'different.txt');
+  fs.writeFileSync(first, 'same bytes');
+  fs.writeFileSync(second, 'same bytes');
+  fs.writeFileSync(sameSizeDifferent, 'diff bytes');
+  for (let i = 0; i < 997; i++) fs.writeFileSync(path.join(folder, 'unique-' + i + '.txt'), 'unique-' + String(i).padStart(4, '0'));
+
+  script = [toolCall('trouver_doublons', { dossier: folder }), [{ content: 'HUMEUR: fier\nRapport prêt.' }]];
+  await chat('Trouve les doublons');
+  const report = lastToolResult();
+  assert.match(report, /first\.txt/);
+  assert.match(report, /second\.txt/);
+  assert.doesNotMatch(report, /different\.txt/);
+  assert.strictEqual((report.match(/Groupe \d+/g) || []).length, 1);
+  assert.strictEqual(fs.readdirSync(folder).filter(name => name !== 'nested').length + fs.readdirSync(path.join(folder, 'nested')).length, 1000);
+  assert.strictEqual(fs.readFileSync(first, 'utf8'), 'same bytes');
+  assert.strictEqual(fs.readFileSync(second, 'utf8'), 'same bytes');
+  assert.strictEqual(fs.readFileSync(sameSizeDifferent, 'utf8'), 'diff bytes');
+});
+
 test('writes outside the write zone are refused', async () => {
   const outside = path.join(TMP, 'dehors.txt');
   script = [toolCall('ecrire_fichier', { chemin: outside, contenu: 'x' }), [{ content: 'HUMEUR: triste\nRefusé.' }]];
