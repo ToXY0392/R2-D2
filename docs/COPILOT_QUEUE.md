@@ -13,7 +13,7 @@ Everything not listed here stays with Claude Code (security, file-moving tools, 
 - A new tool must be gated by a permission in the System tab, off by default if it changes anything on disk.
 - Do not touch: `local/encyclo.js`, `local/alias.json`, the system prompt, `.github/workflows/`.
 - Before committing: `node --check local/server.js`, `node local/build.js`, `node --test "local/test/*.test.js"` all green. Add a test for the new behavior in `local/test/`.
-- Commit message: Conventional Commits, ending with `Closes #<issue>`. Then open a PR to `dev/integration`; do not merge it.
+- Commit message: Conventional Commits, ending with `Closes #<issue>`. Then open a PR to `dev/integration`. Merge it only if the owner explicitly says so in the chat, as `ToXY0392`, with `gh pr merge <n> --merge` once the checks are green (see AGENTS.md § 5).
 
 ## Queue (in this order)
 
