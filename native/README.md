@@ -4,6 +4,8 @@ The Tauri shell embeds WebView2 and starts `node local/server.js` when the R2 AP
 
 The global shortcut is **Ctrl+Shift+R**. Starting with Windows is disabled by default and can be enabled from the tray menu.
 
+The MSI release workflow publishes a draft GitHub release for `v*` tags and uploads the updater manifest to this repository's latest release endpoint. Keep the tag version aligned with `native/tauri.conf.json`. Before releasing, configure the GitHub Actions variable `TAURI_SIGNING_PUBLIC_KEY` and secret `TAURI_SIGNING_PRIVATE_KEY` with a matching Tauri updater key pair. The repository does not contain signing keys. Windows Authenticode signing also requires a code-signing certificate.
+
 From the repository root, install the Node dependencies, build the local page, then run:
 
 ```powershell

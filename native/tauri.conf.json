@@ -10,9 +10,23 @@
     "windows": []
   },
   "bundle": {
-    "active": false,
+    "active": true,
+    "targets": [
+      "msi"
+    ],
+    "createUpdaterArtifacts": true,
     "icon": [
       "../local/exe/R2.ico"
     ]
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": [
+        "https://github.com/ToXY0392/R2-D2/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
   }
 }

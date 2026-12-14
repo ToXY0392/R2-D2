@@ -19,6 +19,7 @@ use tauri::{
 };
 use tauri_plugin_autostart::{MacosLauncher, ManagerExt as AutostartManagerExt};
 use tauri_plugin_global_shortcut::{Builder as GlobalShortcutBuilder, ShortcutState};
+use tauri_plugin_updater::UpdaterExt;
 
 struct BridgeProcess(Mutex<Option<Child>>);
 
@@ -44,6 +45,7 @@ fn run() -> Result<(), Box<dyn Error>> {
             None,
         ))
         .plugin(shortcut_plugin)
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             let child = ensure_bridge(app.handle())?;
             app.manage(BridgeProcess(Mutex::new(child)));
@@ -59,9 +61,20 @@ fn run() -> Result<(), Box<dyn Error>> {
                 None::<&str>,
             )?;
             let startup_item_handler = startup_item.clone();
+            let updates_item =
+                MenuItem::with_id(app, "updates", "Check for updates", true, None::<&str>)?;
             let separator = PredefinedMenuItem::separator(app)?;
             let quit_item = MenuItem::with_id(app, "quit", "Quit R2-D2", true, None::<&str>)?;
-            let menu = Menu::with_items(app, &[&open_item, &startup_item, &separator, &quit_item])?;
+            let menu = Menu::with_items(
+                app,
+                &[
+                    &open_item,
+                    &updates_item,
+                    &startup_item,
+                    &separator,
+                    &quit_item,
+                ],
+            )?;
 
             tauri::tray::TrayIconBuilder::new()
                 .icon(tray_icon())
@@ -69,6 +82,7 @@ fn run() -> Result<(), Box<dyn Error>> {
                 .tooltip("R2-D2")
                 .on_menu_event(move |app, event| match event.id().as_ref() {
                     "open" => show_main_window(app),
+                    "updates" => check_for_updates(app.clone()),
                     "startup" => toggle_autostart(app, &startup_item_handler),
                     "quit" => app.exit(0),
                     _ => {}
@@ -290,6 +304,30 @@ fn toggle_autostart(app: &AppHandle, item: &CheckMenuItem<Wry>) {
     }
 }
 
+fn check_for_updates(app: AppHandle) {
+    tauri::async_runtime::spawn(async move {
+        let updater = match app.updater() {
+            Ok(updater) => updater,
+            Err(error) => {
+                show_error(&format!("Could not configure the R2-D2 updater:\n{error}"));
+                return;
+            }
+        };
+        match updater.check().await {
+            Ok(Some(update)) => {
+                let prompt = format!("R2-D2 {} is available. Install it now?", update.version);
+                if confirm_update(&prompt) {
+                    if let Err(error) = update.download_and_install(|_, _| {}, || {}).await {
+                        show_error(&format!("Could not install the R2-D2 update:\n{error}"));
+                    }
+                }
+            }
+            Ok(None) => show_info("R2-D2 is up to date."),
+            Err(error) => show_error(&format!("Could not check for R2-D2 updates:\n{error}")),
+        }
+    });
+}
+
 fn stop_bridge(app: &AppHandle) {
     let state = app.state::<BridgeProcess>();
     let mut child = match state.0.lock() {
@@ -364,6 +402,64 @@ fn show_error(message: &str) {
             MB_OK | MB_ICONERROR,
         );
     }
+}
+
+#[cfg(target_os = "windows")]
+fn show_info(message: &str) {
+    use std::{iter, os::windows::ffi::OsStrExt};
+    use windows_sys::Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_ICONINFORMATION, MB_OK};
+
+    let text = std::ffi::OsStr::new(message)
+        .encode_wide()
+        .chain(iter::once(0))
+        .collect::<Vec<_>>();
+    let title = std::ffi::OsStr::new("R2-D2")
+        .encode_wide()
+        .chain(iter::once(0))
+        .collect::<Vec<_>>();
+    unsafe {
+        MessageBoxW(
+            std::ptr::null_mut(),
+            text.as_ptr(),
+            title.as_ptr(),
+            MB_OK | MB_ICONINFORMATION,
+        );
+    }
+}
+
+#[cfg(not(target_os = "windows"))]
+fn show_info(message: &str) {
+    eprintln!("{message}");
+}
+
+#[cfg(target_os = "windows")]
+fn confirm_update(message: &str) -> bool {
+    use std::{iter, os::windows::ffi::OsStrExt};
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        MessageBoxW, IDYES, MB_ICONINFORMATION, MB_YESNO,
+    };
+
+    let text = std::ffi::OsStr::new(message)
+        .encode_wide()
+        .chain(iter::once(0))
+        .collect::<Vec<_>>();
+    let title = std::ffi::OsStr::new("R2-D2")
+        .encode_wide()
+        .chain(iter::once(0))
+        .collect::<Vec<_>>();
+    unsafe {
+        MessageBoxW(
+            std::ptr::null_mut(),
+            text.as_ptr(),
+            title.as_ptr(),
+            MB_YESNO | MB_ICONINFORMATION,
+        ) == IDYES
+    }
+}
+
+#[cfg(not(target_os = "windows"))]
+fn confirm_update(_message: &str) -> bool {
+    false
 }
 
 #[cfg(not(target_os = "windows"))]
