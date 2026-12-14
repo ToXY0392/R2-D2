@@ -1,0 +1,25 @@
+name: test
+
+on:
+  push:
+    branches: [main, dev/integration, 'feat/**', 'fix/**']
+  pull_request:
+
+jobs:
+  bridge:
+    # R2 is a Windows app: the bridge checks drive letters and Windows paths.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+      - name: Syntax
+        run: |
+          node --check local/server.js
+          node --check local/encyclo.js
+          node --check local/build.js
+      - name: Build local UI
+        run: node local/build.js
+      - name: Contract tests
+        run: node --test "local/test/*.test.js"

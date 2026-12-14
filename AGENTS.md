@@ -55,7 +55,9 @@ curl http://localhost:8787/api/status                    # "lmstudio":true,"load
 | `local/exe/` | `R2.cs` launcher, `icon.ps1`, `build-exe.ps1`, `shortcuts.ps1`. |
 | `local/start-r2.ps1` | Manual start without the exe. |
 
-Env vars: `R2_MODEL` (default `ministral-3-14b`), `R2_WRITE`, `R2_ROOT`, `R2_REASONING`.
+Tests: `node --test "local/test/*.test.js"` (no LM Studio needed; also run by GitHub Actions on Windows).
+
+Env vars: `R2_PORT`, `R2_LMS`, `R2_PERMS`, `R2_ENCYCLO=0` (tests), `R2_MODEL` (default `ministral-3-14b`), `R2_WRITE`, `R2_ROOT`, `R2_REASONING`.
 
 ## 4. Skills
 

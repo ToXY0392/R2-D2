@@ -3,8 +3,11 @@
 const http = require('http'), fs = require('fs'), path = require('path');
 const ENC = require('./encyclo');
 
-const PORT = 8787;
-const LMS = 'http://localhost:1234/v1/chat/completions';
+// Overridable for tests: R2_PORT, R2_LMS (LM Studio base URL), R2_PERMS (permissions file), R2_ENCYCLO=0 (no encyclopedia)
+const PORT = +process.env.R2_PORT || 8787;
+const LMS_BASE = process.env.R2_LMS || 'http://localhost:1234';
+const LMS = LMS_BASE + '/v1/chat/completions';
+const ENC_ON = process.env.R2_ENCYCLO !== '0';
 const MODEL = process.env.R2_MODEL || 'ministral-3-14b';
 const ROOT = path.resolve(process.env.R2_ROOT || 'C:\\');            // read root
 const WRITE_ROOT = path.resolve(process.env.R2_WRITE || 'C:\\Dev\\Projects'); // write zone (limited)
@@ -49,7 +52,7 @@ function safeW(p) {
   return abs;
 }
 // ---------- Permissions (granted once in the System tab) ----------
-const PERMS_FILE = path.join(__dirname, 'autorisations.json');
+const PERMS_FILE = process.env.R2_PERMS || path.join(__dirname, 'autorisations.json');
 let PERMS = { lire: true, ecrire: true, supprimer: false, encyclo: true };
 try { PERMS = { ...PERMS, ...JSON.parse(fs.readFileSync(PERMS_FILE, 'utf8')) }; } catch {}
 const TOOL_PERM = { lister_lecteurs: 'lire', lister_dossier: 'lire', lire_fichier: 'lire', chercher: 'lire', creer_dossier: 'ecrire', ecrire_fichier: 'ecrire', deplacer: 'ecrire', supprimer: 'supprimer' };
@@ -150,7 +153,7 @@ async function chat(messages, write) {
   else msgs.unshift({ role: 'system', content: FILES_RULE });
   // Local encyclopedia: attach the pages matching the last question
   const lastUser = [...msgs].reverse().find(m => m.role === 'user');
-  if (lastUser && ENC.ready() && typeof lastUser.content === 'string') {
+  if (lastUser && ENC_ON && ENC.ready() && typeof lastUser.content === 'string') {
     let hits = []; try { hits = ENC.search(lastUser.content.slice(-400), 4); const top = hits.length ? hits[0].score : 0; hits = hits.filter(h => h.score >= Math.max(8, top * 0.45)); } catch (e) { console.error('[encyclo]', e.message); }
     if (hits.length) {
       lastUser.content += '\n\n[TA BASE DE DONNÉES — fiches trouvées pour cette question. Pour tout fait Star Wars (nom, date, lieu, qui a fait quoi), appuie-toi d\'abord sur ces fiches. Si la réponse n\'y est pas et que tu n\'es pas certain, dis « Rien dans la base de données ». N\'invente jamais. Ne cite pas ce bloc, réponds simplement.]\n' + hits.map(h => '### ' + h.title + '\n' + h.text.slice(0, 1100)).join('\n\n');
@@ -202,7 +205,7 @@ async function chat(messages, write) {
 // ---------- Encyclopedia update (weekly, if allowed) ----------
 let ENC_BUSY = false;
 async function encMaj(force) {
-  if (ENC_BUSY || !PERMS.encyclo) return;
+  if (ENC_BUSY || !PERMS.encyclo || !ENC_ON) return;
   const m = ENC.meta(); if (!m.last) return; // the first full download is started manually
   if (!force && Date.now() - Date.parse(m.last) < 7 * 864e5) return;
   ENC_BUSY = true;
@@ -211,7 +214,7 @@ async function encMaj(force) {
   ENC_BUSY = false;
 }
 setTimeout(() => encMaj(false), 60e3); setInterval(() => encMaj(false), 6 * 3600e3);
-if (ENC.ready()) setTimeout(() => { const t = Date.now(); ENC.build(); console.log('[encyclo] index prêt en', Date.now() - t, 'ms'); }, 1000);
+if (ENC_ON && ENC.ready()) setTimeout(() => { const t = Date.now(); ENC.build(); console.log('[encyclo] index prêt en', Date.now() - t, 'ms'); }, 1000);
 
 // ---------- Drawer API ----------
 const json = (res, o, code = 200) => { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(o)); };
@@ -220,7 +223,7 @@ async function api(req, res, u) {
   const q = u.searchParams;
   if (u.pathname === '/api/status') {
     let models = [], ok = false;
-    try { const r = await fetch('http://localhost:1234/v1/models'); ok = r.ok; models = ok ? (await r.json()).data.map(m => m.id) : []; } catch {}
+    try { const r = await fetch(LMS_BASE + '/v1/models'); ok = r.ok; models = ok ? (await r.json()).data.map(m => m.id) : []; } catch {}
     return json(res, { lmstudio: ok, model: MODEL, loaded: models.includes(MODEL), models, tps: STATS.tps, last: STATS.last, read: DRIVES.map(d => d.id).join(' '), write: WRITE_ROOT });
   }
   if (u.pathname === '/api/ls') {

@@ -1,0 +1,127 @@
+// Black-box contract tests for the bridge (local/server.js), with a fake LM Studio.
+// Runs without LM Studio, without network, and only touches a temp folder.
+const test = require('node:test');
+const assert = require('node:assert');
+const http = require('http');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { spawn } = require('child_process');
+
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'r2-test-'));
+const WRITE = path.join(TMP, 'zone');
+fs.mkdirSync(WRITE);
+fs.writeFileSync(path.join(WRITE, 'hello.txt'), 'bonjour');
+
+// ---------- Fake LM Studio: each /v1/chat/completions call plays the next scripted reply ----------
+let script = [];
+const seen = [];
+const sse = (res, deltas) => {
+  res.writeHead(200, { 'Content-Type': 'text/event-stream' });
+  for (const d of deltas) res.write('data: ' + JSON.stringify({ choices: [{ delta: d }] }) + '\n\n');
+  res.end('data: [DONE]\n\n');
+};
+const fakeLms = http.createServer(async (req, res) => {
+  if (req.url === '/v1/models') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ data: [{ id: 'ministral-3-14b' }] })); }
+  let body = ''; for await (const c of req) body += c;
+  seen.push(JSON.parse(body));
+  sse(res, script.shift() || [{ content: 'HUMEUR: joie\nOK' }]);
+});
+const toolCall = (name, args) => [{ tool_calls: [{ index: 0, id: 'call_1', function: { name, arguments: JSON.stringify(args) } }] }];
+
+let base, bridge;
+const get = async (p, opt) => { const r = await fetch(base + p, opt); return { status: r.status, body: await r.json() }; };
+const post = p => get(p, { method: 'POST' });
+const chat = async content => (await fetch(base + '/chat', { method: 'POST', body: JSON.stringify({ messages: [{ role: 'user', content }] }) })).text();
+const lastToolResult = () => { const m = seen[seen.length - 1].messages; return m[m.length - 1].content; };
+
+test.before(async () => {
+  await new Promise(r => fakeLms.listen(0, '127.0.0.1', r));
+  const port = 20000 + Math.floor(Math.random() * 20000);
+  base = 'http://127.0.0.1:' + port;
+  bridge = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], {
+    env: { ...process.env, R2_PORT: String(port), R2_LMS: 'http://127.0.0.1:' + fakeLms.address().port, R2_WRITE: WRITE, R2_ROOT: TMP, R2_PERMS: path.join(TMP, 'perms.json'), R2_ENCYCLO: '0' },
+    stdio: ['ignore', 'pipe', 'pipe']
+  });
+  await new Promise((ok, ko) => {
+    bridge.stdout.on('data', d => { if (String(d).includes('R2 local ready')) ok(); });
+    bridge.on('exit', c => ko(new Error('bridge exited ' + c)));
+    setTimeout(() => ko(new Error('bridge did not start')), 10000);
+  });
+});
+test.after(() => { bridge.kill(); fakeLms.close(); fs.rmSync(TMP, { recursive: true, force: true }); });
+
+test('/api/status reports LM Studio and the loaded model', async () => {
+  const { body } = await get('/api/status');
+  assert.strictEqual(body.lmstudio, true);
+  assert.strictEqual(body.loaded, true);
+  assert.strictEqual(body.write, WRITE);
+});
+
+test('/chat streams the model text', async () => {
+  script = [[{ content: 'HUMEUR: joie\n' }, { content: 'Bip bip.' }]];
+  const out = await chat('Salut R2');
+  assert.match(out, /HUMEUR: joie\nBip bip\./);
+});
+
+test('tool call round trip: lire_fichier returns the file to the model', async () => {
+  script = [toolCall('lire_fichier', { chemin: path.join(WRITE, 'hello.txt') }), [{ content: 'HUMEUR: fier\nLu.' }]];
+  const out = await chat('Lis hello.txt');
+  assert.match(out, /Lu\./);
+  assert.strictEqual(lastToolResult(), 'bonjour');
+});
+
+test('writes outside the write zone are refused', async () => {
+  const outside = path.join(TMP, 'dehors.txt');
+  script = [toolCall('ecrire_fichier', { chemin: outside, contenu: 'x' }), [{ content: 'HUMEUR: triste\nRefusé.' }]];
+  await chat('Écris dehors');
+  assert.match(lastToolResult(), /^ERREUR/);
+  assert.strictEqual(fs.existsSync(outside), false);
+});
+
+test('writes inside the write zone work and never overwrite silently', async () => {
+  script = [toolCall('ecrire_fichier', { chemin: 'note.txt', contenu: 'v1' }), [{ content: 'HUMEUR: joie\nÉcrit.' }]];
+  await chat('Écris une note');
+  assert.strictEqual(fs.readFileSync(path.join(WRITE, 'note.txt'), 'utf8'), 'v1');
+  script = [toolCall('ecrire_fichier', { chemin: 'note.txt', contenu: 'v2' }), [{ content: 'HUMEUR: curieux\nDéjà là.' }]];
+  await chat('Réécris la note');
+  assert.match(lastToolResult(), /^REFUS/);
+  assert.strictEqual(fs.readFileSync(path.join(WRITE, 'note.txt'), 'utf8'), 'v1');
+});
+
+test('/api/perms GET and POST, and an ungranted tool is not offered', async () => {
+  const { body: before } = await get('/api/perms');
+  assert.strictEqual(before.supprimer, false);
+  await chat('Salut');
+  const offered = seen[seen.length - 1].tools.map(t => t.function.name);
+  assert.ok(!offered.includes('supprimer'));
+  const { body: after } = await post('/api/perms?supprimer=1');
+  assert.strictEqual(after.supprimer, true);
+  assert.strictEqual(JSON.parse(fs.readFileSync(path.join(TMP, 'perms.json'), 'utf8')).supprimer, true);
+});
+
+test('supprimer only queues a request; refusing keeps the file', async () => {
+  const f = path.join(WRITE, 'hello.txt');
+  script = [toolCall('supprimer', { chemin: f }), [{ content: 'HUMEUR: curieux\nJe demande.' }]];
+  await chat('Supprime hello.txt');
+  assert.match(lastToolResult(), /^EN ATTENTE/);
+  const { body: pending } = await get('/api/pending');
+  const item = pending.find(p => p.path === f);
+  assert.ok(item, 'request is pending');
+  const { body: res } = await post('/api/confirm?id=' + item.id + '&ok=0');
+  assert.strictEqual(res.ok, false);
+  assert.ok(fs.existsSync(f), 'file still exists');
+  const { body: after } = await get('/api/pending');
+  assert.ok(!after.some(p => p.id === item.id));
+});
+
+test('/api/confirm on an unknown id is a 404', async () => {
+  const { status } = await post('/api/confirm?id=999999&ok=0');
+  assert.strictEqual(status, 404);
+});
+
+test('/api/ls lists a folder on an allowed drive', async () => {
+  const { status, body } = await get('/api/ls?p=' + encodeURIComponent(WRITE));
+  assert.strictEqual(status, 200);
+  assert.ok(body.items.some(i => i.name === 'hello.txt'));
+});
