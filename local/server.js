@@ -46,10 +46,29 @@ require('child_process').execFile('powershell', ['-NoProfile', '-Command',
     const m = Object.fromEntries(out.split(/\r?\n/).filter(l => l.includes('|')).map(l => l.trim().split('|')));
     PLACES = ['Desktop', 'Downloads', 'MyDocuments', 'MyPictures', 'MyMusic', 'MyVideos'].filter(k => m[k]).map(k => ({ id: k, name: names[k], path: m[k] }));
   });
+// Real path of p: resolves junctions/symlinks on the nearest existing ancestor, keeps the not-yet-created tail.
+// A link anywhere on the way (including a dangling one) is followed, so it cannot lead out of the write zone.
+function realPath(abs) {
+  let cur = abs; const rest = [];
+  for (;;) {
+    let st = null; try { st = fs.lstatSync(cur); } catch {}
+    if (st) {
+      if (st.isSymbolicLink()) { let t; try { t = fs.realpathSync.native(cur); } catch { t = path.resolve(path.dirname(cur), fs.readlinkSync(cur)); } return realPath(path.join(t, ...rest)); }
+      return path.join(fs.realpathSync.native(cur), ...rest);
+    }
+    const up = path.dirname(cur); if (up === cur) return abs;
+    rest.unshift(path.basename(cur)); cur = up;
+  }
+}
+const sameCase = s => process.platform === 'win32' ? s.toLowerCase() : s;
+let WRITE_REAL = null;
 function safeW(p) {
+  if (/^[\\/]{2}/.test(String(p || ''))) throw new Error('Écriture interdite : chemin réseau ou spécial.');
   const abs = path.resolve(WRITE_ROOT, p || '.');
-  if (!inside(abs, WRITE_ROOT)) throw new Error('Écriture interdite hors de ' + WRITE_ROOT);
-  return abs;
+  if (!WRITE_REAL) WRITE_REAL = realPath(WRITE_ROOT);
+  const real = realPath(abs);
+  if (!inside(sameCase(real), sameCase(WRITE_REAL))) throw new Error('Écriture interdite hors de ' + WRITE_ROOT);
+  return real;
 }
 // ---------- Permissions (granted once in the System tab) ----------
 const PERMS_FILE = process.env.R2_PERMS || path.join(__dirname, 'autorisations.json');
@@ -117,7 +136,7 @@ const TOOLS = {
     params: { chemin: 'string' },
     run: ({ chemin }) => {
       const p = safeW(chemin);
-      if (p === WRITE_ROOT) return 'REFUS : impossible de supprimer la racine de la zone autorisée.';
+      if (sameCase(p) === sameCase(WRITE_REAL)) return 'REFUS : impossible de supprimer la racine de la zone autorisée.';
       if (!fs.existsSync(p)) return 'REFUS : ce chemin n’existe pas.';
       PENDING.push({ id: ++pendingId, path: p, dir: fs.statSync(p).isDirectory(), t: Date.now() });
       return 'EN ATTENTE : une demande de validation s’affiche à l’écran. Rien n’est supprimé tant que l’utilisateur n’a pas accepté. Dis-le-lui.';

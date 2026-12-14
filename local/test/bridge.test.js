@@ -8,7 +8,7 @@ const os = require('os');
 const path = require('path');
 const { spawn } = require('child_process');
 
-const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'r2-test-'));
+const TMP = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'r2-test-')));
 const WRITE = path.join(TMP, 'zone');
 fs.mkdirSync(WRITE);
 fs.writeFileSync(path.join(WRITE, 'hello.txt'), 'bonjour');
