@@ -284,6 +284,9 @@ body:has(#kb.open) main{padding-bottom:200px}
 <p id="nmOk" aria-live="polite"></p>
 <h3>Son</h3>
 <div class="row"><label for="vol">Volume</label><input id="vol" type="range" min="0" max="1" step="0.05"></div>
+<h3>Mini-jeux</h3>
+<p class="muted" id="reactionStatus" aria-live="polite">Teste tes réflexes : attends le signal puis touche le bouton.</p>
+<button type="button" id="reactionStart">Commencer</button>
 <h3>Succès <span id="succN"></span></h3>
 <ul id="succ"></ul>
 </section>
@@ -859,12 +862,50 @@ const LOCAL=!!window.R2LOCAL;let curTab='r2',bTimer=0,fCur='';
 if(LOCAL)document.querySelectorAll('#panel .loc').forEach(e=>e.hidden=false);
 const api=(p,o)=>fetch(p,o).then(r=>r.json());
 // Succès : un par mini-jeu (on en ajoutera d'autres ici)
-const SUCCES=()=>[{nom:'Le créateur',detail:unlocked?'Débloqué : module de traduction actif.':'',fait:unlocked,part:unlocked?1:qi/10}];
+let reactionPlayed=store.get('r2_reaction_played')==='1';
+let reactionFast=store.get('r2_reaction_fast')==='1';
+const storedReactionBest=Number(store.get('r2_reaction_best'));
+let reactionBest=Number.isFinite(storedReactionBest)&&storedReactionBest>0?storedReactionBest:0;
+let reactionPhase='idle',reactionSignalAt=0,reactionTimer=0;
+function reactionOutcome(phase,signalAt,clickedAt){
+ if(phase==='waiting'||clickedAt<signalAt)return {early:true,time:0,fast:false};
+ const time=Math.round(clickedAt-signalAt);
+ return {early:false,time,fast:time<=350};
+}
+const SUCCES=()=>[
+ {nom:'Le créateur',detail:unlocked?'Débloqué : module de traduction actif.':'',fait:unlocked,part:unlocked?1:qi/10},
+ {nom:'Réflexes de droïde',detail:reactionPlayed?'Meilleur temps : '+reactionBest+' ms.':'',fait:reactionPlayed,part:reactionPlayed?1:0},
+ {nom:'Réflexes éclair',detail:reactionFast?'Réaction en 350 ms ou moins.':'',fait:reactionFast,part:reactionFast?1:0}
+];
 function renderSucc(){const ul=$('succ');ul.textContent='';const L=SUCCES();$('succN').textContent='· '+L.filter(x=>x.fait).length+' / '+L.length;
  for(const x of SUCCES()){const li=document.createElement('li');if(x.fait)li.className='fait';
   const n=document.createElement('b');n.textContent=(x.fait?'★ ':'☆ ')+x.nom;const d=document.createElement('small');d.textContent=x.detail;d.hidden=!x.detail;
   const bar=document.createElement('span');bar.className='bar';const i=document.createElement('i');i.style.width=Math.round(x.part*100)+'%';bar.append(i);
   li.append(n,d,bar);ul.append(li)}}
+function startReactionGame(){
+ reactionPhase='waiting';$('reactionStart').textContent='Trop tôt ?';$('reactionStatus').textContent='Attends le signal…';
+ reactionTimer=setTimeout(()=>{
+  if(reactionPhase!=='waiting')return;
+  reactionSignalAt=performance.now();reactionPhase='ready';
+  $('reactionStart').textContent='Maintenant !';$('reactionStatus').textContent='À toi !';
+ },800+Math.random()*1800);
+}
+$('reactionStart').addEventListener('click',()=>{
+ if(reactionPhase==='idle'||reactionPhase==='done'){startReactionGame();return}
+ const result=reactionOutcome(reactionPhase,reactionSignalAt,performance.now());
+ if(result.early){
+  clearTimeout(reactionTimer);reactionPhase='idle';
+  $('reactionStart').textContent='Recommencer';$('reactionStatus').textContent='Trop tôt ! Recommence.';
+  return;
+ }
+ reactionPhase='done';reactionPlayed=true;
+ if(!reactionBest||result.time<reactionBest){reactionBest=result.time;store.set('r2_reaction_best',String(reactionBest))}
+ store.set('r2_reaction_played','1');
+ if(result.fast){reactionFast=true;store.set('r2_reaction_fast','1')}
+ $('reactionStart').textContent='Rejouer';
+ $('reactionStatus').textContent='Ton temps : '+result.time+' ms.';
+ renderSucc();
+});
 function tabOpen(t){curTab=t;clearInterval(bTimer);
  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
  document.querySelectorAll('#panel section').forEach(s=>s.hidden=s.dataset.p!==t);
