@@ -22,23 +22,31 @@
 
 ## Phase 1 — *The Archives* (reliability)
 - [ ] 30-question lore test bench, target ≥ 90 % correct, 0 invented names
-- [ ] Better retrieval: section-level chunks, aliases (VF/VO names), re-ranking
-- [ ] Read PDF / Word / Excel (text extraction, local)
+- [x] VF/VO alias table: 265 wiki titles, 690 variants (#36)
+- [ ] Better retrieval: section-level chunks (#35), re-ranking (#37)
+- [x] Read PDF / Word / Excel (text extraction, local, isolated process) (#9)
 - [ ] Copy USB ↔ PC with progress and confirmation
-- [ ] Restore conversation memory after reload
+- [x] Restore conversation memory after reload (#11)
+- [ ] Complete local memory: summaries, user profile with explicit forget, strict separation from the encyclopedia (#57)
+- [x] Security: write zone resolves real paths (junctions, case, UNC) (#32)
+- [x] LM Studio watchdog: auto-restart, permission `relance` (#33)
+- [x] Bridge contract tests + CI on Windows (#34)
 - [ ] Voice test on real mic, tune silence detection
 
 ## Phase 2 — *The Mechanic* (automation basics)
 - [ ] `lancer_programme`: launch an allowed app list (permission `lancer`)
 - [ ] `tache_planifiee`: create / list / delete Windows scheduled tasks for R2 routines (permission `planifier`)
 - [ ] Folder watch: Downloads auto-sort by type/date, with a dry-run preview first
-- [ ] Duplicate finder → Recycle Bin with one batch confirmation
-- [ ] Rules editor in the drawer (« if a PDF lands in Downloads → move to Documents\PDF »)
+- [x] Duplicate finder, read-only report (#16)
+- [ ] Duplicates → Recycle Bin with one batch confirmation (#42)
+- [x] Rules editor in the drawer: rules saved, not executed yet (#17)
+- [ ] Rules executed by the folder watch (#15)
 
 ## Phase 3 — *The Sentinel* (system awareness)
-- [ ] System health: disk space, RAM, CPU/GPU temps, startup apps — R2 warns before trouble
-- [ ] Windows toast notifications from R2 (with beeps)
-- [ ] Tray icon, global hotkey, starts with Windows (opt-in)
+- [x] System health in the Chip tab: CPU, RAM, disks (#18)
+- [ ] Health: CPU/GPU temps, startup apps, R2 warns before trouble
+- [x] Windows toast notifications from R2, permission `notifications` (#19)
+- [ ] Tray icon, global hotkey, starts with Windows (opt-in): Tauri shell (#43)
 - [ ] Read-only web lookups (weather, news) behind permission `internet`
 - [ ] Backup routine: zip a chosen folder to USB on plug-in
 
@@ -50,10 +58,11 @@
 - [ ] Optional bigger model / multi-model routing when hardware allows
 
 ## Phase 5 — *Return of the Droid* (polish & share)
-- [ ] Signed installer (MSIX/winget), auto-update from GitHub releases
-- [ ] English UI option
-- [ ] Accessibility pass, small-screen layout, themes (still yellow & blue)
-- [ ] More achievements and mini-games
+- [ ] Installer (MSI), auto-update from GitHub releases (#28)
+- [x] English UI option (#29)
+- [x] Accessibility pass, small-screen layout (#30)
+- [ ] Themes (still yellow & blue)
+- [x] Reaction mini-game + 2 achievements (#31)
 
 ---
 
