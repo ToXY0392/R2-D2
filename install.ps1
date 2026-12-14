@@ -76,9 +76,14 @@ New-Item -ItemType Directory -Force $WriteRoot | Out-Null
 [Environment]::SetEnvironmentVariable('R2_WRITE', $WriteRoot, 'User'); $env:R2_WRITE = $WriteRoot
 Ok "R2 writes only in $WriteRoot (read: all drives; delete: Recycle Bin after confirmation)"
 
-Step 6 'Local interface'
+Step 6 'Local interface and document readers'
+Push-Location $root
+try {
+  npm ci --omit=dev
+  if ($LASTEXITCODE -ne 0) { throw 'Node dependency installation failed.' }
+} finally { Pop-Location }
 node (Join-Path $local 'build.js')
-Ok 'local/index.html built'
+Ok 'Document readers installed and local/index.html built'
 
 Step 7 'Encyclopedia (French Star Wars Wiki, CC BY-SA)'
 if ($SkipEncyclo) { Write-Host '  Skipped (run later: node local\encyclo.js --full)' }
