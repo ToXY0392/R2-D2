@@ -72,7 +72,7 @@ function safeW(p) {
 }
 // ---------- Permissions (granted once in the System tab) ----------
 const PERMS_FILE = process.env.R2_PERMS || path.join(__dirname, 'autorisations.json');
-let PERMS = { lire: true, ecrire: true, supprimer: false, encyclo: true };
+let PERMS = { lire: true, ecrire: true, supprimer: false, encyclo: true, relance: true };
 try { PERMS = { ...PERMS, ...JSON.parse(fs.readFileSync(PERMS_FILE, 'utf8')) }; } catch {}
 const TOOL_PERM = { lister_lecteurs: 'lire', lister_dossier: 'lire', lire_fichier: 'lire', chercher: 'lire', creer_dossier: 'ecrire', ecrire_fichier: 'ecrire', deplacer: 'ecrire', supprimer: 'supprimer' };
 // Deletions waiting for on-screen confirmation
@@ -165,6 +165,43 @@ const FILES_RULE = `\nTES OUTILS FICHIERS : tu peux LIRE, lister et chercher sur
 const JOURNAL = [];           // latest file actions by R2
 const STATS = { tps: 0, last: null }; // speed of the last answer
 
+// ---------- Watchdog: restart LM Studio when it stops (permission "relance") ----------
+const LMS_CLI = process.env.R2_LMS_CLI || path.join(process.env.USERPROFILE || '', '.lmstudio', 'bin', 'lms.exe');
+const LMS_KEY = process.env.R2_LMS_KEY || 'ministral-3-14b-instruct-2512';
+const WD = { state: 'ok', attempts: [], lastError: null, job: null };
+async function lmsUp() {
+  try { const r = await fetch(LMS_BASE + '/v1/models', { signal: AbortSignal.timeout(3000) }); if (!r.ok) return false; return (await r.json()).data.some(m => m.id === MODEL); } catch { return false; }
+}
+function runCli(args) {
+  const js = LMS_CLI.endsWith('.js');
+  return new Promise((ok, ko) => require('child_process').execFile(js ? process.execPath : LMS_CLI, js ? [LMS_CLI, ...args] : args,
+    { windowsHide: true, timeout: 180e3 }, (e, out, err) => e ? ko(new Error((err || e.message).toString().trim().slice(0, 200))) : ok(out)));
+}
+// Returns true when LM Studio answers with the model loaded; restarts it at most 3 times per 5 minutes.
+function ensureLms() {
+  if (WD.job) return WD.job;
+  WD.job = (async () => {
+    if (await lmsUp()) { WD.state = 'ok'; return true; }
+    if (!PERMS.relance) { WD.state = 'off'; return false; }
+    WD.attempts = WD.attempts.filter(t => Date.now() - t < 5 * 60e3);
+    if (WD.attempts.length >= 3) { WD.state = 'failed'; return false; }
+    if (!fs.existsSync(LMS_CLI)) { WD.state = 'failed'; WD.lastError = 'lms introuvable : ' + LMS_CLI; return false; }
+    WD.attempts.push(Date.now()); WD.state = 'restarting'; console.log('[watchdog] LM Studio injoignable, relance', WD.attempts.length + '/3');
+    try {
+      await runCli(['server', 'start']);
+      if (!(await lmsUp())) await runCli(['load', LMS_KEY, '--identifier', MODEL, '--gpu', 'max', '--context-length', '32768', '-y']);
+      for (let i = 0; i < 30 && !(await lmsUp()); i++) await new Promise(r => setTimeout(r, 2000));
+    } catch (e) { WD.lastError = e.message; }
+    const ok = await lmsUp();
+    WD.state = ok ? 'ok' : (WD.attempts.length >= 3 ? 'failed' : 'down');
+    if (ok) { WD.lastError = null; console.log('[watchdog] LM Studio relancé'); } else console.error('[watchdog] échec :', WD.lastError);
+    return ok;
+  })().finally(() => { WD.job = null; });
+  return WD.job;
+}
+setInterval(() => { if (PERMS.relance) ensureLms(); }, 10e3);
+const isDown = e => ['ECONNREFUSED', 'ECONNRESET', 'UND_ERR_SOCKET'].includes(e && e.cause && e.cause.code);
+
 // ---------- LM Studio loop (streaming + tool calls) ----------
 async function chat(messages, write) {
   const msgs = messages.map(m => ({ ...m }));
@@ -180,10 +217,13 @@ async function chat(messages, write) {
     }
   }
   for (let round = 0; round < 6; round++) {
-    const r = await fetch(LMS, {
+    const send = () => fetch(LMS, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ model: MODEL, messages: msgs, tools: toolDefs(), stream: true, temperature: 0.15, reasoning_effort: process.env.R2_REASONING || "none" })
     });
+    let r;
+    try { r = await send(); }
+    catch (e) { if (!isDown(e) || !(await ensureLms())) throw e; r = await send(); } // LM Studio stopped: restart it, then retry once
     if (!r.ok) throw new Error('LM Studio ' + r.status + ' ' + (await r.text()).slice(0, 300));
     let text = '', calls = [], buf = '', n = 0, tFirst = 0; const t0 = Date.now();
     const dec = new TextDecoder();
@@ -243,7 +283,7 @@ async function api(req, res, u) {
   if (u.pathname === '/api/status') {
     let models = [], ok = false;
     try { const r = await fetch(LMS_BASE + '/v1/models'); ok = r.ok; models = ok ? (await r.json()).data.map(m => m.id) : []; } catch {}
-    return json(res, { lmstudio: ok, model: MODEL, loaded: models.includes(MODEL), models, tps: STATS.tps, last: STATS.last, read: DRIVES.map(d => d.id).join(' '), write: WRITE_ROOT });
+    return json(res, { watchdog: { state: WD.state, attempts: WD.attempts.length, lastError: WD.lastError, on: PERMS.relance }, lmstudio: ok, model: MODEL, loaded: models.includes(MODEL), models, tps: STATS.tps, last: STATS.last, read: DRIVES.map(d => d.id).join(' '), write: WRITE_ROOT });
   }
   if (u.pathname === '/api/ls') {
     const p = safe(q.get('p') || WRITE_ROOT); let items;

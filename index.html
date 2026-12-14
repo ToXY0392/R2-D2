@@ -314,6 +314,7 @@ body:has(#kb.open) main{padding-bottom:200px}
 <label class="chk"><input type="checkbox" data-perm="lire"> Lire les fichiers (tous les lecteurs)</label>
 <label class="chk"><input type="checkbox" data-perm="ecrire"> Créer, écrire, déplacer (zone d’écriture)</label>
 <label class="chk"><input type="checkbox" data-perm="supprimer"> Mettre à la Corbeille (validation à chaque fois)</label>
+<label class="chk"><input type="checkbox" data-perm="relance"> Relancer automatiquement l’IA (LM Studio) si elle s’arrête</label>
 <label class="chk"><input type="checkbox" data-perm="encyclo"> Mettre à jour l’encyclopédie chaque semaine (Internet, lecture seule)</label>
 <div class="row"><span class="muted" id="encInfo"></span><button type="button" id="encMaj">Mettre à jour</button></div>
 <h3>Accès aux fichiers</h3>
@@ -921,6 +922,7 @@ async function fJournal(){try{const j=await api('/api/journal');const ul=$('fLog
 async function bStatus(){const dl=$('bInfo');try{const j=await api('/api/status');dl.textContent='';
  const row=(k,v,c)=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;if(c)dd.className=c;dl.append(dt,dd)};
  row('LM Studio',j.lmstudio?'connecté':'injoignable',j.lmstudio?'ok':'ko');row('Modèle',j.model);row('Chargé',j.loaded?'oui':'non',j.loaded?'ok':'ko');
+ const w=j.watchdog;if(w)row('Relance auto',!w.on?'désactivée':w.state==='restarting'?'relance en cours…':w.state==='failed'?'échec : '+(w.lastError||'3 essais'):'veille'+(w.attempts?' ('+w.attempts+' relance'+(w.attempts>1?'s':'')+')':''),w.state==='failed'?'ko':'ok');
  row('Vitesse',j.tps?j.tps+' jetons/s':'—');row('Dernière réponse',j.last?new Date(j.last).toLocaleTimeString('fr-FR'):'—');try{const e=await api('/api/encyclo');row('Encyclopédie',e.pages?e.pages+' fiches'+(e.busy?' (mise à jour…)':''):'vide',e.pages?'ok':'ko')}catch(_){}
  row('Mémoire',hist.length+' messages')}
  catch(e){dl.textContent='Pont R2 injoignable.'}}
