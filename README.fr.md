@@ -1,6 +1,8 @@
 <div align="center">
 
-<img src="docs/assets/banner.fr.svg" alt="R2-D2 — un droïde astromécano local pour ton PC Windows" width="100%">
+# R2-D2
+
+### *Un droïde astromécano local pour ton PC Windows.*
 
 [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0a0d18?style=for-the-badge&logo=windows&logoColor=6fd8ff)](#-épisode-iv--le-matériel)
 [![Node.js](https://img.shields.io/badge/Node.js-LTS-0a0d18?style=for-the-badge&logo=nodedotjs&logoColor=ffe066)](https://nodejs.org)
@@ -119,6 +121,6 @@ Prochaine étape : une coque native en Rust (Tauri) à la place de `R2.exe`, pui
 
 ---
 
-<sub>Projet de fan non officiel et non commercial. Star Wars et R2-D2 sont des marques de Lucasfilm Ltd. Aucun logo, musique, son ou image des films n'est inclus : les bannières sont des dessins originaux et tous les sons sont synthétisés. Contenu de l'encyclopédie : [Star Wars Wiki FR](https://starwars.fandom.com/fr), CC BY-SA 3.0, téléchargé à l'installation. Modèle : Ministral 3 de Mistral AI, Apache 2.0.</sub>
+<sub>Projet de fan non officiel et non commercial. Star Wars et R2-D2 sont des marques de Lucasfilm Ltd. Aucun logo, musique, son ou image des films n'est inclus : tous les sons sont synthétisés. Contenu de l'encyclopédie : [Star Wars Wiki FR](https://starwars.fandom.com/fr), CC BY-SA 3.0, téléchargé à l'installation. Modèle : Ministral 3 de Mistral AI, Apache 2.0.</sub>
 
 <div align="center"><b>Que la Force soit avec toi.</b> 🔵⚪</div>

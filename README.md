@@ -1,6 +1,8 @@
 <div align="center">
 
-<img src="docs/assets/banner.svg" alt="R2-D2 — a local astromech droid for your Windows PC" width="100%">
+# R2-D2
+
+### *A local astromech droid for your Windows PC.*
 
 [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0a0d18?style=for-the-badge&logo=windows&logoColor=6fd8ff)](#-episode-iv--the-hardware)
 [![Node.js](https://img.shields.io/badge/Node.js-LTS-0a0d18?style=for-the-badge&logo=nodedotjs&logoColor=ffe066)](https://nodejs.org)
@@ -119,6 +121,6 @@ Next stop: a native Rust shell (Tauri) replacing `R2.exe`, then a Rust core behi
 
 ---
 
-<sub>Unofficial, non-commercial fan project. Star Wars and R2-D2 are trademarks of Lucasfilm Ltd. No Star Wars logos, music, film audio or artwork are included: banners are original drawings and all sounds are synthesized. Encyclopedia content: [Star Wars Wiki FR](https://starwars.fandom.com/fr), CC BY-SA 3.0, downloaded at install time. Model: Ministral 3 by Mistral AI, Apache 2.0.</sub>
+<sub>Unofficial, non-commercial fan project. Star Wars and R2-D2 are trademarks of Lucasfilm Ltd. No Star Wars logos, music, film audio or artwork are included: all sounds are synthesized. Encyclopedia content: [Star Wars Wiki FR](https://starwars.fandom.com/fr), CC BY-SA 3.0, downloaded at install time. Model: Ministral 3 by Mistral AI, Apache 2.0.</sub>
 
 <div align="center"><b>May the Force be with you.</b> 🔵⚪</div>
