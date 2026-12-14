@@ -319,6 +319,15 @@ body:has(#kb.open) main{padding-bottom:200px}
 <div class="row"><span class="muted" id="encInfo"></span><button type="button" id="encMaj">Mettre à jour</button></div>
 <h3>Accès aux fichiers</h3>
 <p class="muted" id="zones"></p>
+<h3>Règles de surveillance</h3>
+<p class="muted">Éditeur local : les règles sont enregistrées, sans exécution automatique.</p>
+<label for="ruleWhen">Si</label>
+<input id="ruleWhen" maxlength="120" placeholder="une clé USB est branchée">
+<label for="ruleThen">Alors</label>
+<input id="ruleThen" maxlength="120" placeholder="R2 me prévient">
+<button type="button" id="ruleAdd">Ajouter une règle</button>
+<p id="rulesStatus" aria-live="polite"></p>
+<ul id="ruleList"></ul>
 </div>
 </section>
 </aside>
@@ -857,6 +866,22 @@ addEventListener('resize',fitUI);fitUI();new MutationObserver(fitUI).observe(doc
 const LOCAL=!!window.R2LOCAL;let curTab='r2',bTimer=0,fCur='';
 if(LOCAL)document.querySelectorAll('#panel .loc').forEach(e=>e.hidden=false);
 const api=(p,o)=>fetch(p,o).then(r=>r.json());
+let localRules=[];
+async function rulesRequest(method,rules){const r=await fetch('/api/rules',method==='POST'?{method,headers:{'Content-Type':'application/json'},body:JSON.stringify({rules})}:undefined);
+ const j=await r.json();if(!r.ok)throw new Error(j.error||'Erreur HTTP '+r.status);if(!Array.isArray(j.rules))throw new Error('Réponse de règles invalide.');return j.rules}
+function renderRules(){const ul=$('ruleList');ul.textContent='';
+ for(const [i,rule] of localRules.entries()){const li=document.createElement('li'),text=document.createElement('span'),remove=document.createElement('button');
+  text.textContent='Si '+rule.when+', alors '+rule.then+'.';remove.type='button';remove.textContent='Retirer';remove.setAttribute('aria-label','Retirer la règle '+(i+1));
+  remove.addEventListener('click',()=>saveRules(localRules.filter((_,index)=>index!==i)));li.append(text,remove);ul.append(li)}
+ $('ruleAdd').disabled=localRules.length>=20}
+async function loadRules(){try{localRules=await rulesRequest('GET');renderRules();$('rulesStatus').textContent=localRules.length?'':'Aucune règle enregistrée.'}
+ catch(e){$('rulesStatus').textContent='Chargement impossible : '+e.message}}
+async function saveRules(next){$('rulesStatus').textContent='Enregistrement…';
+ try{localRules=await rulesRequest('POST',next);renderRules();$('rulesStatus').textContent='Règles enregistrées.';return true}
+ catch(e){$('rulesStatus').textContent='Échec de l’enregistrement : '+e.message;return false}}
+if(LOCAL)$('ruleAdd').addEventListener('click',async()=>{const when=$('ruleWhen').value.trim(),then=$('ruleThen').value.trim();
+ if(!when||!then){$('rulesStatus').textContent='Complète les deux champs.';return}
+ if(await saveRules([...localRules,{when,then}])){$('ruleWhen').value='';$('ruleThen').value=''}});
 // Succès : un par mini-jeu (on en ajoutera d'autres ici)
 const SUCCES=()=>[{nom:'Le créateur',detail:unlocked?'Débloqué : module de traduction actif.':'',fait:unlocked,part:unlocked?1:qi/10}];
 function renderSucc(){const ul=$('succ');ul.textContent='';const L=SUCCES();$('succN').textContent='· '+L.filter(x=>x.fait).length+' / '+L.length;
@@ -870,7 +895,7 @@ function tabOpen(t){curTab=t;clearInterval(bTimer);
  if(t==='r2'){$('vol').value=vol;renderSucc()}
  if(t==='files'){fGo(fCur);fJournal()}
  if(t==='brain'){bStatus();bTimer=setInterval(bStatus,4000)}
- if(t==='sys'){if(LOCAL){encInfo();api('/api/perms').then(j=>document.querySelectorAll('[data-perm]').forEach(c=>c.checked=!!j[c.dataset.perm])).catch(()=>{});api('/api/autostart').then(j=>$('auto').checked=j.on).catch(()=>{});api('/api/status').then(j=>$('zones').textContent='Lecture : '+j.read+' — Écriture : '+j.write+' — Suppression : Corbeille, après ta validation.').catch(()=>{})}}
+ if(t==='sys'){if(LOCAL){encInfo();loadRules();api('/api/perms').then(j=>document.querySelectorAll('[data-perm]').forEach(c=>c.checked=!!j[c.dataset.perm])).catch(()=>{});api('/api/autostart').then(j=>$('auto').checked=j.on).catch(()=>{});api('/api/status').then(j=>$('zones').textContent='Lecture : '+j.read+' — Écriture : '+j.write+' — Suppression : Corbeille, après ta validation.').catch(()=>{})}}
 }
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)tabOpen(b.dataset.t)});
 // Son

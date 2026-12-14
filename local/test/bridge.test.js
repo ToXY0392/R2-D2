@@ -40,7 +40,7 @@ test.before(async () => {
   const port = 20000 + Math.floor(Math.random() * 20000);
   base = 'http://127.0.0.1:' + port;
   bridge = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], {
-    env: { ...process.env, R2_PORT: String(port), R2_LMS: 'http://127.0.0.1:' + fakeLms.address().port, R2_WRITE: WRITE, R2_ROOT: TMP, R2_PERMS: path.join(TMP, 'perms.json'), R2_ENCYCLO: '0', R2_LMS_CLI: path.join(TMP, 'no-lms.exe') },
+    env: { ...process.env, R2_PORT: String(port), R2_LMS: 'http://127.0.0.1:' + fakeLms.address().port, R2_WRITE: WRITE, R2_ROOT: TMP, R2_PERMS: path.join(TMP, 'perms.json'), R2_RULES: path.join(TMP, 'rules.json'), R2_ENCYCLO: '0', R2_LMS_CLI: path.join(TMP, 'no-lms.exe') },
     stdio: ['ignore', 'pipe', 'pipe']
   });
   await new Promise((ok, ko) => {
@@ -56,6 +56,21 @@ test('/api/status reports LM Studio and the loaded model', async () => {
   assert.strictEqual(body.lmstudio, true);
   assert.strictEqual(body.loaded, true);
   assert.strictEqual(body.write, WRITE);
+});
+
+test('/api/rules saves, validates, and reloads local rules', async () => {
+  const { body: initial } = await get('/api/rules');
+  assert.deepStrictEqual(initial.rules, []);
+  const rules = [{ when: 'une clé USB est branchée', then: 'R2 me prévient' }];
+  const saved = await fetch(base + '/api/rules', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rules }) });
+  assert.strictEqual(saved.status, 200);
+  assert.deepStrictEqual((await saved.json()).rules, rules);
+  assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(TMP, 'rules.json'), 'utf8')), rules);
+  assert.deepStrictEqual((await get('/api/rules')).body.rules, rules);
+
+  const invalid = await fetch(base + '/api/rules', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rules: [{ when: '', then: 'R2 prévient' }] }) });
+  assert.strictEqual(invalid.status, 400);
+  assert.deepStrictEqual((await get('/api/rules')).body.rules, rules);
 });
 
 test('/chat streams the model text', async () => {

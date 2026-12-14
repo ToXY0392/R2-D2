@@ -72,8 +72,18 @@ function safeW(p) {
 }
 // ---------- Permissions (granted once in the System tab) ----------
 const PERMS_FILE = process.env.R2_PERMS || path.join(__dirname, 'autorisations.json');
+const RULES_FILE = process.env.R2_RULES || path.join(__dirname, 'rules.json');
 let PERMS = { lire: true, ecrire: true, supprimer: false, encyclo: true, relance: true };
 try { PERMS = { ...PERMS, ...JSON.parse(fs.readFileSync(PERMS_FILE, 'utf8')) }; } catch {}
+function validateRules(value) {
+  if (!Array.isArray(value) || value.length > 20) throw new Error('Il faut fournir au maximum 20 règles.');
+  return value.map(rule => {
+    if (!rule || typeof rule.when !== 'string' || typeof rule.then !== 'string') throw new Error('Chaque règle doit avoir « Si » et « Alors ».');
+    const when = rule.when.trim(), then = rule.then.trim();
+    if (!when || !then || when.length > 120 || then.length > 120) throw new Error('Chaque champ doit contenir de 1 à 120 caractères.');
+    return { when, then };
+  });
+}
 const TOOL_PERM = { lister_lecteurs: 'lire', lister_dossier: 'lire', lire_fichier: 'lire', chercher: 'lire', creer_dossier: 'ecrire', ecrire_fichier: 'ecrire', deplacer: 'ecrire', supprimer: 'supprimer' };
 // Deletions waiting for on-screen confirmation
 const PENDING = []; let pendingId = 0;
@@ -306,6 +316,23 @@ async function api(req, res, u) {
   if (u.pathname === '/api/perms') {
     if (req.method === 'POST') { for (const k of Object.keys(PERMS)) if (q.has(k)) PERMS[k] = q.get(k) === '1'; fs.writeFileSync(PERMS_FILE, JSON.stringify(PERMS, null, 2)); }
     return json(res, PERMS);
+  }
+  if (u.pathname === '/api/rules') {
+    if (req.method === 'GET') {
+      const saved = fs.existsSync(RULES_FILE) ? JSON.parse(fs.readFileSync(RULES_FILE, 'utf8')) : [];
+      return json(res, { rules: validateRules(saved) });
+    }
+    if (req.method !== 'POST') return json(res, { error: 'méthode non autorisée' }, 405);
+    const chunks = []; let bytes = 0;
+    for await (const chunk of req) {
+      bytes += chunk.length;
+      if (bytes > 16 * 1024) throw new Error('Requête de règles trop volumineuse.');
+      chunks.push(chunk);
+    }
+    const payload = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    const rules = validateRules(payload && payload.rules);
+    fs.writeFileSync(RULES_FILE, JSON.stringify(rules, null, 2), 'utf8');
+    return json(res, { rules });
   }
   if (u.pathname === '/api/pending') return json(res, PENDING);
   if (u.pathname === '/api/encyclo') { if (req.method === 'POST') encMaj(true); const m = ENC.meta(); return json(res, { pages: m.pages || 0, last: m.last || null, busy: ENC_BUSY }); }
