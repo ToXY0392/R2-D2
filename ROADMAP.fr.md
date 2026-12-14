@@ -61,8 +61,15 @@
 - [ ] Installeur (MSI), mise à jour automatique depuis les versions GitHub (#28)
 - [x] Interface en anglais en option (#29)
 - [x] Accessibilité, affichage petit écran (#30)
-- [ ] Thèmes (toujours jaune et bleu)
+- [ ] Thèmes (toujours jaune et bleu) (#59)
 - [x] Mini-jeu de réflexes + 2 succès (#31)
+
+## Piste design — *L'Holocron* (Storybook complet) (#63)
+- [ ] S0 Découper l'interface d'`index.html` en modules JavaScript / Web Components, sans changement visible, un seul fichier généré conservé
+- [ ] S1 Storybook (`@storybook/html-vite`) dans `storybook/`, pour le développement seulement, jamais livré dans l'appli
+- [ ] S2 Une histoire pour chaque composant et chaque état : humeurs, sous-titres, écoute, onglets du tiroir, fenêtre de validation, succès, FR/EN, thèmes, petit écran
+- [ ] S3 Tests d'interaction, d'accessibilité et visuels, lancés automatiquement sur GitHub
+- [ ] S4 Documentation du design (jaune et bleu, typographie, animations, sons synthétisés) publiée sur GitHub Pages
 
 ---
 
