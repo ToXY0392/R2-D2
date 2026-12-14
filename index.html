@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--holo:#6fd8ff}
+:focus-visible{outline:3px solid #ffe066;outline-offset:3px}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:#02030a;color:#d8f3ff;font:16px/1.5 'Chakra Petch',system-ui,sans-serif;overflow:hidden}
@@ -98,7 +99,7 @@ main{position:relative;height:100%;display:flex;flex-direction:column;align-item
 #drives .bar i.full{background:#ff6a5d}
 #drives small{color:#9fb6cc;font-size:12px}
 #fNav{flex-wrap:nowrap!important}
-#fNav button{flex:0 0 40px;padding:0!important}
+#fNav button{flex:0 0 44px;min-height:44px!important;padding:0!important}
 #crumbs{display:flex;flex-wrap:wrap;gap:2px;font-size:13px;min-width:0}
 #crumbs button{min-height:28px!important;padding:0 6px!important;border:0!important;color:#9fe4ff!important;font:13px 'Chakra Petch',sans-serif!important}
 #crumbs span{color:#6fd8ff55;align-self:center}
@@ -116,8 +117,8 @@ main{position:relative;height:100%;display:flex;flex-direction:column;align-item
 #conf #confOk{border-color:#ff6a5d;background:#ff6a5d22;color:#ffb3aa}
 /* Interface adaptable */
 #panel{width:clamp(300px,30vw,400px)}
-main{transition:margin .25s}@media(min-width:761px){body.docked #scrim{display:none}body.docked main{margin-left:clamp(380px,34vw,500px);padding-right:calc(240px*var(--ui,1))}body.docked #log{width:min(100%,860px)!important}body.docked #kb{left:calc(clamp(380px,34vw,500px) + 24px)}}
-@media(max-width:760px){#bar{transform:scale(.8);transform-origin:bottom right;right:10px!important;bottom:10px!important}#mute{left:62px}}
+main{transition:margin .25s}@media(min-width:901px){body.docked #scrim{display:none}body.docked main{margin-left:clamp(380px,34vw,500px);padding-right:calc(240px*var(--ui,1))}body.docked #log{width:min(100%,860px)!important}body.docked #kb{left:calc(clamp(380px,34vw,500px) + 24px)}}
+@media(max-width:900px){#bar{transform:scale(.8);transform-origin:bottom right;right:10px!important;bottom:10px!important}#mute{left:62px}}
 @media(max-height:620px){#bar{transform:scale(.75);transform-origin:bottom right}}
 #panel{position:fixed;top:0;left:0;bottom:0;width:min(320px,86vw);background:radial-gradient(ellipse at 50% 30%,#16233a,#060a14 75%);border-right:1px solid #6fd8ff33;box-shadow:8px 0 30px #000a;padding:24px 20px;z-index:5;transform:translateX(-100%);transition:transform .3s ease;display:flex;flex-direction:column;gap:10px}
 #panel{overflow-y:auto}
@@ -231,7 +232,7 @@ main{transition:margin .25s}@media(min-width:761px){body.docked #scrim{display:n
 #st{position:fixed;right:290px;bottom:20px;left:24px;width:auto;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 main{padding-bottom:110px;transition:padding-bottom .25s}
 body:has(#kb.open) main{padding-bottom:200px}
-@media(max-width:760px){#kb{left:16px;transform:none;width:calc(100vw - 32px);bottom:250px}#kb.open{transform:none}main{padding-bottom:260px}}
+@media(max-width:900px){#kb{left:16px;transform:none;width:calc(100vw - 32px);bottom:250px}#kb.open{transform:none}main{padding-bottom:260px}}
 #call,#txt{overflow:visible;background:repeating-linear-gradient(0deg,#6fd8ff0d 0 1px,transparent 1px 3px),radial-gradient(circle at 50% 75%,#1b4a6e,#060a14 70%)!important}
 #call::before{content:"";position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 55%,#6fd8ff 75%,#d8f6ff 80%,transparent 82%);-webkit-mask:radial-gradient(circle,transparent 62%,#000 64%);mask:radial-gradient(circle,transparent 62%,#000 64%);animation:spin 4s linear infinite;opacity:.8;pointer-events:none}
 #call::after{content:"";position:absolute;inset:8px;border-radius:50%;background:repeating-conic-gradient(#6fd8ff88 0 2deg,transparent 2deg 15deg);-webkit-mask:radial-gradient(circle,transparent 86%,#000 88%);mask:radial-gradient(circle,transparent 86%,#000 88%);animation:spin 14s linear infinite reverse;pointer-events:none}
@@ -250,6 +251,7 @@ body:has(#kb.open) main{padding-bottom:200px}
 #bar{transform:scale(var(--ui,1));transform-origin:bottom right}
 #kb{height:calc(68px*var(--ui,1))}#kbIn{font-size:calc(19px*var(--ui,1))}
 #st{font-size:calc(13px*var(--ui,1))}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -462,12 +464,13 @@ function speak(m,text,suite){
  return t;
 }
 // Background: deep stars + holographic wave following the real sound.
-const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
 const stars=Array.from({length:260},()=>({x:Math.random()*2-1,y:Math.random()*2-1,z:Math.random()}));
 function size(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio}
 const ro=new ResizeObserver(size);ro.observe(document.body);size();
 const cc=[111,216,255]; // displayed color, slides toward col
 function draw(ts){
+ const still=motionPreference.matches;
  const W=cv.width,H=cv.height,mid=H*.3,dpr=devicePixelRatio;
  cx.fillStyle='#02030a';cx.fillRect(0,0,W,H);
  for(const s of stars){
