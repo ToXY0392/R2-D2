@@ -13,7 +13,6 @@ html,body{height:100%}
 body{margin:0;background:#02030a;color:#d8f3ff;font:16px/1.5 'Chakra Petch',system-ui,sans-serif;overflow:hidden}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 main{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:16px 16px 28px;gap:28px}
-#sub{max-width:34ch;text-align:center;color:#ffe066;font:600 clamp(18px,3.2vw,24px)/1.35 'Chakra Petch',sans-serif;text-shadow:0 2px 6px #000,0 0 2px #000;cursor:pointer;min-height:2.7em;transition:opacity .3s}
 .naboo{display:inline-flex;gap:1px;vertical-align:-.25em;filter:drop-shadow(0 0 4px #ffe06688)}
 .gl{width:.75em;height:1.05em;fill:none;stroke:#ffe066;stroke-width:2;stroke-linecap:square}.gl circle{fill:#ffe066;stroke:none}
 #bub{position:fixed;top:0;right:20px;display:flex;flex-direction:column;gap:6px;align-items:center;padding:10px 16px 12px;border-radius:0 0 12px 12px;border:1px solid #ffe06655;border-top:0;transform-origin:top;background:#0a0d18cc;color:#ffe066;font:600 13px 'Chakra Petch',sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;animation:pop .5s cubic-bezier(.2,1.6,.4,1),questGlow 1.1s ease-in-out .5s infinite;z-index:2}
@@ -195,15 +194,15 @@ main{transition:margin .25s}@media(min-width:761px){body.docked #scrim{display:n
 @media(prefers-reduced-motion:reduce){.msg,.typing i{animation:none}}
 #st{font-size:13px;color:#6fd8ff99;min-height:1em;text-align:center}
 /* Bouton micro : viseur de vaisseau */
-#mic,#call,#txt{position:relative;width:88px;height:88px;border:0;border-radius:50%;padding:0;cursor:pointer;background:radial-gradient(circle at 50% 40%,#16233a,#060a14 70%);box-shadow:0 0 0 1px #6fd8ff33,0 8px 30px #000a;display:grid;place-items:center;transition:transform .2s,box-shadow .3s}
-#mic:hover,#call:hover,#txt:hover{transform:scale(1.05)}
-#mic svg.ico,#call svg.ico,#txt svg.ico{width:30px;height:30px;fill:none;stroke:var(--holo);stroke-width:1.8;stroke-linecap:round;filter:drop-shadow(0 0 6px #6fd8ff)}
-#mic[aria-pressed=true],#call[aria-pressed=true]{box-shadow:0 0 0 1px #ff3b3066,0 0 34px #ff3b3055}
-#mic[aria-pressed=true] svg.ico,#call[aria-pressed=true] svg.ico{stroke:#ff6a5d;filter:drop-shadow(0 0 6px #ff3b30)}
+#call,#txt{position:relative;width:88px;height:88px;border:0;border-radius:50%;padding:0;cursor:pointer;background:radial-gradient(circle at 50% 40%,#16233a,#060a14 70%);box-shadow:0 0 0 1px #6fd8ff33,0 8px 30px #000a;display:grid;place-items:center;transition:transform .2s,box-shadow .3s}
+#call:hover,#txt:hover{transform:scale(1.05)}
+#call svg.ico,#txt svg.ico{width:30px;height:30px;fill:none;stroke:var(--holo);stroke-width:1.8;stroke-linecap:round;filter:drop-shadow(0 0 6px #6fd8ff)}
+#call[aria-pressed=true]{box-shadow:0 0 0 1px #ff3b3066,0 0 34px #ff3b3055}
+#call[aria-pressed=true] svg.ico{stroke:#ff6a5d;filter:drop-shadow(0 0 6px #ff3b30)}
 #call[aria-pressed=true]{animation:ring 1.4s ease-in-out infinite}
 @keyframes ring{50%{box-shadow:0 0 0 1px #5aff7a,0 0 30px #5aff7a66,inset 0 0 20px #5aff7a22}}
-#mic:disabled,#call:disabled{opacity:.35;cursor:default}
-#mic:focus-visible,#call:focus-visible,#txt:focus-visible{outline:2px solid #ffe066;outline-offset:6px}
+#call:disabled{opacity:.35;cursor:default}
+#call:focus-visible,#txt:focus-visible{outline:2px solid #ffe066;outline-offset:6px}
 /* Boot: simple pulse */
 #boot{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#02030a;transition:opacity .7s;cursor:pointer;border:0;width:100%;padding:0}
 #boot.off{opacity:0;pointer-events:none}
@@ -222,8 +221,6 @@ main{transition:margin .25s}@media(min-width:761px){body.docked #scrim{display:n
 #bar>button{position:absolute;pointer-events:auto}
 #call{right:0;top:120px;width:110px!important;height:110px!important}
 #call svg.ico{width:42px!important;height:42px!important}
-#mic{right:21px;top:10px;width:68px!important;height:68px!important}
-#mic svg.ico{width:26px!important;height:26px!important}
 #txt{right:124px;top:62px;width:88px;height:88px}
 #txt svg.ico{width:30px;height:30px}
 #kb{position:fixed;left:24px;right:256px;bottom:110px;transform:translateX(20px);width:auto;height:68px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:3}
@@ -235,7 +232,7 @@ main{transition:margin .25s}@media(min-width:761px){body.docked #scrim{display:n
 main{padding-bottom:110px;transition:padding-bottom .25s}
 body:has(#kb.open) main{padding-bottom:200px}
 @media(max-width:760px){#kb{left:16px;transform:none;width:calc(100vw - 32px);bottom:250px}#kb.open{transform:none}main{padding-bottom:260px}}
-#call,#mic,#txt{overflow:visible;background:repeating-linear-gradient(0deg,#6fd8ff0d 0 1px,transparent 1px 3px),radial-gradient(circle at 50% 75%,#1b4a6e,#060a14 70%)!important}
+#call,#txt{overflow:visible;background:repeating-linear-gradient(0deg,#6fd8ff0d 0 1px,transparent 1px 3px),radial-gradient(circle at 50% 75%,#1b4a6e,#060a14 70%)!important}
 #call::before{content:"";position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 55%,#6fd8ff 75%,#d8f6ff 80%,transparent 82%);-webkit-mask:radial-gradient(circle,transparent 62%,#000 64%);mask:radial-gradient(circle,transparent 62%,#000 64%);animation:spin 4s linear infinite;opacity:.8;pointer-events:none}
 #call::after{content:"";position:absolute;inset:8px;border-radius:50%;background:repeating-conic-gradient(#6fd8ff88 0 2deg,transparent 2deg 15deg);-webkit-mask:radial-gradient(circle,transparent 86%,#000 88%);mask:radial-gradient(circle,transparent 86%,#000 88%);animation:spin 14s linear infinite reverse;pointer-events:none}
 #call svg.ico{animation:flick 3.2s steps(1) infinite}
@@ -245,11 +242,7 @@ body:has(#kb.open) main{padding-bottom:200px}
 @media(prefers-reduced-motion:reduce){#call::before,#call::after,#call svg.ico{animation:none}}
 #call[aria-pressed=true]{background:repeating-linear-gradient(0deg,#5aff7a12 0 1px,transparent 1px 3px),radial-gradient(circle at 50% 75%,#1f6e3a,#060a14 70%)!important}
 #call[aria-pressed=true]::after{background:repeating-conic-gradient(#5aff7a99 0 2deg,transparent 2deg 15deg)}
-#mic[aria-pressed=true]::before{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #ff6a5d;animation:wave 1s ease-out infinite;pointer-events:none}
-#mic[aria-pressed=true]::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #ff6a5d;animation:wave 1s ease-out .5s infinite;pointer-events:none}
-#mic[aria-pressed=true] svg.ico{animation:flick .5s steps(2) infinite}
 @keyframes wave{from{transform:scale(1);opacity:.9}to{transform:scale(1.6);opacity:0}}
-@media(prefers-reduced-motion:reduce){#mic::before,#mic::after{animation:none}}
 .msg.live{opacity:.65;font-style:italic}
 /* Readable on any screen: text and controls follow the window size */
 #log{width:min(72vw,860px)!important;max-height:42vh}
@@ -402,7 +395,7 @@ const $=id=>document.getElementById(id);
 const st=$('st'),cv=$('cv'),cx=cv.getContext('2d'),log=$('log');let sub=null;
 // One continuous conversation with R2, kept in the browser.
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
-const hist=[];
+const hist=(()=>{try{const h=JSON.parse(ls.get('r2_hist')||'[]');return Array.isArray(h)?h.filter(m=>m&&(m.role==='user'||m.role==='assistant')&&typeof m.content==='string').slice(-60):[]}catch(e){return[]}})();
 function saveHist(){if(hist.length)ls.set('r2_hist',JSON.stringify(hist.slice(-60)))}
 let SIL=2500,vol=+(()=>{try{return localStorage.getItem('r2_vol')}catch(e){return 0}})()||1,outG=null,muted=(()=>{try{return localStorage.getItem("r2_mute")==="1"}catch(e){return false}})(),ac=null,master,an,buf,busy=false,cur=P.curieux,scale=.05,target=.05,col='#6fd8ff',talkEnd=0;
 function audio(){
