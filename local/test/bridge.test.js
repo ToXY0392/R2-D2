@@ -61,6 +61,20 @@ test('/api/status reports LM Studio and the loaded model', async () => {
   assert.strictEqual(body.write, WRITE);
 });
 
+test('/api/health reports bounded CPU, memory, and disk metrics', async () => {
+  const { status, body } = await get('/api/health');
+  assert.strictEqual(status, 200);
+  assert.ok(Number.isFinite(body.cpuPercent) && body.cpuPercent >= 0 && body.cpuPercent <= 100);
+  assert.ok(Number.isFinite(body.memory.totalBytes) && body.memory.totalBytes > 0);
+  assert.ok(Number.isFinite(body.memory.freeBytes) && body.memory.freeBytes >= 0 && body.memory.freeBytes <= body.memory.totalBytes);
+  assert.ok(Array.isArray(body.disks));
+  for (const disk of body.disks) {
+    assert.strictEqual(typeof disk.id, 'string');
+    assert.ok(Number.isFinite(disk.totalBytes) && disk.totalBytes >= 0);
+    assert.ok(Number.isFinite(disk.freeBytes) && disk.freeBytes >= 0 && disk.freeBytes <= disk.totalBytes);
+  }
+});
+
 test('/chat streams the model text', async () => {
   script = [[{ content: 'HUMEUR: joie\n' }, { content: 'Bip bip.' }]];
   const out = await chat('Salut R2');
