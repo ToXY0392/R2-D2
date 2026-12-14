@@ -12,7 +12,8 @@ const english = vm.runInNewContext('(' + match[1] + ')');
 test('English UI dictionary covers the visible controls and settings', () => {
   const labels = [
     'Centre de contrôle', 'Fichiers', 'Puce', 'Système',
-    'Langue de l’interface', 'Comment R2 t’appelle', 'Succès',
+    'Langue de l’interface', 'Thème de l’interface', 'Classique',
+    'Contraste élevé', 'Nuit douce', 'Comment R2 t’appelle', 'Succès',
     'Accès rapide', 'Ce PC', 'Autorisations',
     'Lancer R2 au démarrage de Windows',
     'Lire les fichiers (tous les lecteurs)',

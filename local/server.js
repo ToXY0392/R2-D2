@@ -441,7 +441,7 @@ async function api(req, res, u) {
   if (u.pathname === '/api/drives') { const since = +q.get('since') || 0; return json(res, { drives: DRIVES, events: DRIVE_EVENTS.filter(e => e.t > since), now: Date.now() }); }
   if (u.pathname === '/api/autostart') {
     if (req.method === 'POST') {
-      const exe = path.join(__dirname, 'exe', 'R2.exe');
+      const exe = process.env.R2_EXE_PATH || path.join(__dirname, 'exe', 'R2.exe');
       if (q.get('on') === '1') {
         const ps = "$s=(New-Object -ComObject WScript.Shell).CreateShortcut($env:R2LNK);$s.TargetPath=$env:R2EXE;$s.WorkingDirectory=$env:R2DIR;$s.Save()";
         require('child_process').execFileSync('powershell', ['-NoProfile', '-Command', ps], { env: { ...process.env, R2LNK: STARTUP, R2EXE: exe, R2DIR: path.dirname(exe) } });

@@ -1,6 +1,6 @@
 # Native shell
 
-The Tauri shell embeds WebView2 and starts `node local/server.js` when the R2 API is not already listening on port 8787. Closing the window hides it in the tray; use **Quit R2-D2** to stop the bridge and exit.
+The Tauri shell embeds WebView2 and starts the Node bridge with an installed Node.js runtime when the R2 API is not already listening on port 8787. The MSI includes only the runtime scripts and dependencies, not ignored encyclopedia data. Writable permissions, rules, and encyclopedia data go into the per-user app data folder. Closing the window hides it in the tray; use **Quit R2-D2** to stop the bridge and exit.
 
 The global shortcut is **Ctrl+Shift+R**. Starting with Windows is disabled by default and can be enabled from the tray menu.
 

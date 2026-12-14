@@ -2,6 +2,7 @@
 
 use std::{
     error::Error,
+    fs,
     io::{self, Read, Write},
     net::{SocketAddr, TcpStream},
     path::PathBuf,
@@ -18,7 +19,9 @@ use tauri::{
     AppHandle, Manager, RunEvent, WebviewUrl, WindowEvent, Wry,
 };
 use tauri_plugin_autostart::{MacosLauncher, ManagerExt as AutostartManagerExt};
-use tauri_plugin_global_shortcut::{Builder as GlobalShortcutBuilder, ShortcutState};
+use tauri_plugin_global_shortcut::{
+    Builder as GlobalShortcutBuilder, GlobalShortcutExt, ShortcutState,
+};
 use tauri_plugin_updater::UpdaterExt;
 
 struct BridgeProcess(Mutex<Option<Child>>);
@@ -30,14 +33,7 @@ fn main() {
 }
 
 fn run() -> Result<(), Box<dyn Error>> {
-    let shortcut_plugin = GlobalShortcutBuilder::new()
-        .with_shortcut("Ctrl+Shift+R")?
-        .with_handler(|app, _shortcut, event| {
-            if event.state() == ShortcutState::Pressed {
-                toggle_main_window(app);
-            }
-        })
-        .build();
+    let shortcut_plugin = GlobalShortcutBuilder::new().build();
 
     tauri::Builder::default()
         .plugin(tauri_plugin_autostart::init(
@@ -47,6 +43,17 @@ fn run() -> Result<(), Box<dyn Error>> {
         .plugin(shortcut_plugin)
         .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
+            let shortcut_registration =
+                app.global_shortcut()
+                    .on_shortcut("Ctrl+Shift+R", |app, _shortcut, event| {
+                        if event.state() == ShortcutState::Pressed {
+                            toggle_main_window(app);
+                        }
+                    });
+            if let Err(error) = shortcut_registration {
+                show_error(&format!("R2-D2 started without Ctrl+Shift+R: {error}"));
+            }
+
             let child = ensure_bridge(app.handle())?;
             app.manage(BridgeProcess(Mutex::new(child)));
 
@@ -121,12 +128,42 @@ fn ensure_bridge(app: &AppHandle) -> Result<Option<Child>, Box<dyn Error>> {
     let mut child = if already_listening {
         None
     } else {
-        Some(
-            Command::new("node")
-                .arg("local/server.js")
-                .current_dir(root)
-                .spawn()?,
-        )
+        let data_dir = app.path().app_data_dir()?;
+        fs::create_dir_all(&data_dir)?;
+
+        let mut command = Command::new("node");
+        command.arg("local/server.js").current_dir(&root);
+        if std::env::var_os("R2_EXE_PATH").is_none() {
+            command.env("R2_EXE_PATH", std::env::current_exe()?);
+        }
+
+        for (variable, file_name) in [
+            ("R2_PERMS", "autorisations.json"),
+            ("R2_RULES", "rules.json"),
+        ] {
+            if std::env::var_os(variable).is_none() {
+                let existing_file = root.join("local").join(file_name);
+                let path = if existing_file.is_file() {
+                    existing_file
+                } else {
+                    data_dir.join(file_name)
+                };
+                command.env(variable, path);
+            }
+        }
+
+        if std::env::var_os("R2_ENCYCLO_DIR").is_none() {
+            let existing_data = root.join("local").join("encyclo");
+            let path = if existing_data.join("pages.jsonl").is_file() {
+                existing_data
+            } else {
+                data_dir.join("encyclo")
+            };
+            fs::create_dir_all(&path)?;
+            command.env("R2_ENCYCLO_DIR", path);
+        }
+
+        Some(command.spawn()?)
     };
 
     for _ in 0..60 {

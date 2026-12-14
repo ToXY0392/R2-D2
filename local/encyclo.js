@@ -7,7 +7,7 @@ const fs = require('fs'), path = require('path');
 
 const API = 'https://starwars.fandom.com/fr/api.php';
 const UA = 'R2-local-encyclo/1.0 (copie personnelle hors ligne)';
-const DIR = path.join(__dirname, 'encyclo');
+const DIR = process.env.R2_ENCYCLO_DIR || path.join(__dirname, 'encyclo');
 const PAGES = path.join(DIR, 'pages.jsonl');
 const META = path.join(DIR, 'meta.json');
 const PAUSE = 1000; // one request per second, to stay polite

@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "identifier": "fr.toxy.r2d2",
   "build": {
-    "frontendDist": "../local"
+    "frontendDist": "assets"
   },
   "app": {
     "windows": []
@@ -17,10 +17,21 @@
     "createUpdaterArtifacts": true,
     "icon": [
       "../local/exe/R2.ico"
-    ]
+    ],
+    "resources": {
+      "../local/server.js": "local/server.js",
+      "../local/encyclo.js": "local/encyclo.js",
+      "../local/docs.js": "local/docs.js",
+      "../local/docs-worker.js": "local/docs-worker.js",
+      "../local/notify.js": "local/notify.js",
+      "../local/alias.json": "local/alias.json",
+      "../local/index.html": "local/index.html",
+      "../node_modules/": "node_modules/"
+    }
   },
   "plugins": {
     "updater": {
+      "pubkey": "",
       "endpoints": [
         "https://github.com/ToXY0392/R2-D2/releases/latest/download/latest.json"
       ],
