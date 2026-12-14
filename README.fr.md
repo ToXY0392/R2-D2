@@ -102,7 +102,7 @@ install.ps1         installation complète
 
 ## ✦ Documentation
 
-[SKILLS.md](SKILLS.md) : ce que R2 sait faire · [ROADMAP.fr.md](ROADMAP.fr.md) : où il va · [AGENTS.md](AGENTS.md) : pour les agents d'IA
+[CAHIER_DES_CHARGES.md](CAHIER_DES_CHARGES.md) : cahier des charges · [SKILLS.md](SKILLS.md) : ce que R2 sait faire · [ROADMAP.fr.md](ROADMAP.fr.md) : où il va · [AGENTS.md](AGENTS.md) : pour les agents d'IA
 
 ## ✦ Branches
 

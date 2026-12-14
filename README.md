@@ -102,7 +102,7 @@ install.ps1         full installation
 
 ## ✦ Docs
 
-[SKILLS.md](SKILLS.md) — what R2 can do · [ROADMAP.md](ROADMAP.md) — where he's going · [AGENTS.md](AGENTS.md) — for AI agents
+[CAHIER_DES_CHARGES.md](CAHIER_DES_CHARGES.md) — specifications (FR) · [SKILLS.md](SKILLS.md) — what R2 can do · [ROADMAP.md](ROADMAP.md) — where he's going · [AGENTS.md](AGENTS.md) — for AI agents
 
 ## ✦ Branches
 
