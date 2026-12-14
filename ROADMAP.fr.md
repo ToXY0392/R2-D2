@@ -22,23 +22,31 @@
 
 ## Phase 1 — *Les Archives* (fiabilité)
 - [ ] Banc d'essai lore de 30 questions, objectif ≥ 90 % justes, 0 nom inventé
-- [ ] Meilleure recherche : découpage par section, alias (noms VF/VO), reclassement
-- [ ] Lire PDF, Word, Excel (extraction de texte, en local)
+- [x] Table d’alias VF/VO : 265 titres du wiki, 690 variantes (#36)
+- [ ] Meilleure recherche : découpage par section (#35), reclassement (#37)
+- [x] Lire PDF, Word, Excel (extraction de texte, en local, processus isolé) (#9)
 - [ ] Copier clé USB ↔ PC avec progression et validation
-- [ ] Retrouver la mémoire de conversation après rechargement
+- [x] Retrouver la mémoire de conversation après rechargement (#11)
+- [ ] Mémoire complète en local : résumés, profil utilisateur avec oubli explicite, séparation stricte avec l’encyclopédie (#57)
+- [x] Sécurité : la zone d’écriture résout les vrais chemins (jonctions, casse, réseau) (#32)
+- [x] Relance automatique de LM Studio, autorisation `relance` (#33)
+- [x] Tests de contrat du pont + tests automatiques sous Windows (#34)
 - [ ] Test du micro en vrai, réglage de la détection de silence
 
 ## Phase 2 — *Le Mécano* (bases de l'automatisation)
 - [ ] `lancer_programme` : lancer une liste d'applis autorisées (autorisation `lancer`)
 - [ ] `tache_planifiee` : créer, lister, supprimer des tâches planifiées Windows pour les routines de R2 (autorisation `planifier`)
 - [ ] Surveillance de dossier : tri automatique de Téléchargements par type ou date, avec aperçu à blanc d'abord
-- [ ] Recherche de doublons → Corbeille avec une seule validation groupée
-- [ ] Éditeur de règles dans le tiroir (« si un PDF arrive dans Téléchargements → Documents\PDF »)
+- [x] Recherche de doublons, rapport en lecture seule (#16)
+- [ ] Doublons → Corbeille avec une seule validation groupée (#42)
+- [x] Éditeur de règles dans le tiroir : règles enregistrées, pas encore exécutées (#17)
+- [ ] Règles appliquées par la surveillance de dossier (#15)
 
 ## Phase 3 — *La Sentinelle* (conscience du système)
-- [ ] Santé du système : espace disque, mémoire, températures processeur et carte graphique, applis au démarrage. R2 prévient avant les ennuis
-- [ ] Notifications Windows signées R2 (avec bips)
-- [ ] Icône dans la barre des tâches, raccourci clavier global, démarrage avec Windows (au choix)
+- [x] Santé du système dans Puce : processeur, mémoire, disques (#18)
+- [ ] Santé : températures, applis au démarrage, R2 prévient avant les ennuis
+- [x] Notifications Windows signées R2, autorisation `notifications` (#19)
+- [ ] Icône dans la barre des tâches, raccourci clavier global, démarrage avec Windows (au choix) : coque Tauri (#43)
 - [ ] Recherches web en lecture seule (météo, actualités) derrière l'autorisation `internet`
 - [ ] Routine de sauvegarde : compresser un dossier choisi vers la clé USB à son branchement
 
@@ -50,10 +58,11 @@
 - [ ] Modèle plus gros ou plusieurs modèles selon la tâche, si le matériel le permet
 
 ## Phase 5 — *Le Retour du droïde* (finitions et partage)
-- [ ] Installeur signé (MSIX/winget), mise à jour automatique depuis les versions GitHub
-- [ ] Interface en anglais en option
-- [ ] Accessibilité, affichage petit écran, thèmes (toujours jaune et bleu)
-- [ ] Plus de succès et de mini-jeux
+- [ ] Installeur (MSI), mise à jour automatique depuis les versions GitHub (#28)
+- [x] Interface en anglais en option (#29)
+- [x] Accessibilité, affichage petit écran (#30)
+- [ ] Thèmes (toujours jaune et bleu)
+- [x] Mini-jeu de réflexes + 2 succès (#31)
 
 ---
 
