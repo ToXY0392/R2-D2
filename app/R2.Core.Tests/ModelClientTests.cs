@@ -107,6 +107,41 @@ public sealed class ModelClientTests : IDisposable
         Assert.StartsWith("REFUS", Assert.Single(results));
     }
 
+    [Theory]
+    [InlineData("J’ai créé le dossier Photos.")]
+    [InlineData("HUMEUR: joie\nDossier créé : Photos")]
+    [InlineData("La note a été déplacée dans Archive.")]
+    [InlineData("C’est fait !")]
+    public async Task A_claim_without_any_tool_is_corrected(string claim)
+    {
+        var reply = await Client(new FakeModel(Text(claim))).AskAsync("Occupe-toi de mes affaires.");
+        Assert.Equal(ModelClient.NothingDone, reply);
+    }
+
+    [Theory]
+    [InlineData("Bonjour, je vais très bien.")]
+    [InlineData("La note n’a pas été déplacée.")]
+    [InlineData("Rien n’est supprimé.")]
+    [InlineData("Le dossier contient une copie de la note.")]
+    public async Task A_reply_that_claims_nothing_is_kept(string said)
+    {
+        Assert.Equal(said, await Client(new FakeModel(Text(said))).AskAsync("Bonjour."));
+    }
+
+    [Fact]
+    public async Task A_claim_after_a_failed_tool_is_corrected()
+    {
+        var fake = new FakeModel(Call("deplacer", new() { ["source"] = "absent.txt", ["destination"] = Path.Combine(_zone, "x.txt") }), Text("C’est fait."));
+        Assert.Equal(ModelClient.NothingDone, await Client(fake).AskAsync("Déplace absent.txt."));
+    }
+
+    [Fact]
+    public async Task A_claim_backed_by_a_tool_is_kept()
+    {
+        var fake = new FakeModel(Call("creer_dossier", new() { ["chemin"] = Path.Combine(_zone, "Photos") }), Text("J’ai créé le dossier."));
+        Assert.Equal("J’ai créé le dossier.", await Client(fake).AskAsync("Crée un dossier Photos."));
+    }
+
     [Fact]
     public async Task Writing_a_file_never_replaces_one()
     {
