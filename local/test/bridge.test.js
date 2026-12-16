@@ -202,3 +202,15 @@ test('deplacer tells the model where the file really is', async () => {
   assert.match(lastToolResult(), /n’existe pas/);
   assert.ok(lastToolResult().includes(path.join(WRITE, 'deep', 'lost.txt')));
 });
+
+test('copier copies files and folders without overwriting or recursing into itself', async () => {
+  const src = path.join(WRITE, 'projet'), dest = path.join(WRITE, 'Sauvegarde');
+  fs.mkdirSync(path.join(src, 'sous'), { recursive: true }); fs.writeFileSync(path.join(src, 'sous', 'a.txt'), 'a'); fs.mkdirSync(dest, { recursive: true });
+  const copy = async (source, destination) => { script = [toolCall('copier', { source, destination }), [{ content: 'HUMEUR: joie\nOK' }]]; await chat('Copie'); return lastToolResult(); };
+  assert.match(await copy(src, dest), /^Copié/);
+  assert.strictEqual(fs.readFileSync(path.join(dest, 'projet', 'sous', 'a.txt'), 'utf8'), 'a');
+  assert.ok(fs.existsSync(path.join(src, 'sous', 'a.txt')), 'source kept');
+  assert.match(await copy(src, dest), /^REFUS/);
+  assert.match(await copy(src, path.join(src, 'dedans')), /^REFUS/);
+  assert.match(await copy(src, path.join(TMP, 'dehors-copie')), /^ERREUR/);
+});
