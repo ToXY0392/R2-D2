@@ -68,6 +68,7 @@ dotnet publish app/R2.App -c Release -o "$env:LOCALAPPDATA\R2\app"
 | 5 | Permissions et écran de première utilisation | ✅ |
 | 6 | Installeur et téléchargement des modèles (écrits ; pas essayés sur un PC neuf) | ⏳ |
 | UI | Interface console | ✅ |
+| 7 | Explorateur de fichiers complet | ⏳ prévu |
 
 Au dernier passage, 24 phrases d’essai sur 25 ont réussi avec le vrai modèle ; 20 d’entre elles ont servi au réglage. Détails : [plan](docs/PLAN-windows-app.md) (en anglais) · [roadmap](ROADMAP.fr.md) · [cahier des charges](SPECIFICATIONS.fr.md) · [application](app/README.md) (en anglais).
 
