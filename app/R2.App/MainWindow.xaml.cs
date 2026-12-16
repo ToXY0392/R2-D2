@@ -25,6 +25,7 @@ public partial class MainWindow : Window
     private Transcriber? _transcriber;
     private Task<Transcriber>? _loading;
     private MicSetup? _setup;
+    private ModelSetup? _models;
     private Settings? _settings = Settings.Load(Settings.DefaultFile);
     private bool _working, _speaking;
     // Confirmations shown in the chat and not answered yet.
@@ -66,6 +67,7 @@ public partial class MainWindow : Window
             _waiting.ForEach(w => w.TrySetResult(false));
             _microphone?.Dispose();
             _setup?.Dispose();
+            _models?.Stop();
         };
         // The model is loaded as soon as the window opens, so the first request does not wait.
         Loaded += async (_, _) =>
@@ -73,7 +75,9 @@ public partial class MainWindow : Window
             Boot.Focus();
             // First launch: permissions and microphone come first.
             if (_settings is not { Confirmed: true }) ShowMicSetup();
-            await RunAsync(async () => await EnsureModelAsync() ? "" : ModelMissing);
+            ShowModelSetup();
+            // Without a model there is nothing to load: the card says what to do.
+            if (_models is null || ModelDownload.Language.Present) await RunAsync(async () => await EnsureModelAsync() ? "" : ModelMissing);
         };
     }
 
@@ -270,7 +274,24 @@ public partial class MainWindow : Window
         return _transcriber = await _loading;
     }
 
-    private void OnMicSetup(object sender, RoutedEventArgs e) => ShowMicSetup();
+    private void OnMicSetup(object sender, RoutedEventArgs e)
+    {
+        ShowMicSetup();
+        ShowModelSetup();
+    }
+
+    // One card only, kept so that a running download survives a new conversation.
+    private void ShowModelSetup()
+    {
+        if (_models is null && !ModelSetup.Needed) return;
+        _models ??= new ModelSetup();
+        if (_models.Parent is Decorator shown)
+        {
+            shown.Child = null;
+            Thread.Children.Remove(shown);
+        }
+        Add(_models, HorizontalAlignment.Left);
+    }
 
     private void ShowMicSetup()
     {

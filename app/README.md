@@ -1,6 +1,6 @@
 # R2 for Windows 11 (C#)
 
-Steps 1 to 5 of the [plan](../docs/PLAN-windows-app.md): file engine, model connection, window, local speech and permissions. No installer yet.
+Steps 1 to 6 of the [plan](../docs/PLAN-windows-app.md): file engine, model connection, window, local speech, permissions and installer. The installer has not been tried on a clean PC.
 
 | Project | Content |
 |---|---|
@@ -15,6 +15,7 @@ dotnet run --project app/R2.App            # the window; needs LM Studio with th
 dotnet run --project app/R2.Cli            # needs LM Studio with the model loaded
 dotnet run --project app/R2.Cli -- bench   # works only inside Desktop\R2 bench, recreated and removed
 dotnet publish app/R2.App -c Release -o "$env:LOCALAPPDATA\R2\app"   # a copy outside the repository
+powershell -ExecutionPolicy Bypass -File installer\build.ps1        # installer\out\R2-Setup.exe (needs Inno Setup 6)
 ```
 
 Rules: nothing is overwritten; deletion goes to the Recycle Bin after confirmation and is refused on drives without one; recycled items are restored from Windows, not by `Undo`.
