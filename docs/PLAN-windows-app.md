@@ -29,7 +29,7 @@ A stable Windows 11 application: R2 manages your files. The current JavaScript a
 | 3 | Windows 11 window with R2's look, beeps and subtitles; new conversation, confirmation inside the chat, journal, document reading | Done: the owner uses it |
 | 4 | Local speech-to-text, continuous listening, microphone settings | Done: the owner confirmed it works |
 | 5 | Permissions and first-run screen | Done: an unticked power is neither offered to the model nor executed |
-| 6 | Installer, start with Windows | Full install succeeds on a clean PC and ends on the first-run screen |
+| 6 | Installer ([installer/](../installer/R2.iss)), start with Windows (unticked), model downloads inside R2 | Built and tried on the development PC; still to succeed on a clean PC |
 
 ## Step 5 — Permissions and first-run screen
 
