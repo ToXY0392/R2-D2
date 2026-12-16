@@ -61,6 +61,10 @@ public sealed class NameResolverTests : IDisposable
         Assert.Equal(Path.Combine(_bench, "Archive"), Names("un double de note.txt dans Archive").Destination(note, note));
     }
 
+    [Fact]
+    public void The_folder_it_is_already_in_means_the_named_folder() =>
+        Assert.Equal(Path.Combine(_bench, "Archive"), Names("Range note.txt dans Archive, dossier R2 bench").Destination(_bench, Path.Combine(_bench, "note.txt")));
+
     [Theory]
     [InlineData(@"\\serveur\partage\a.txt")]
     [InlineData("//serveur/partage/a.txt")]
