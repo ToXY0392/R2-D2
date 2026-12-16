@@ -40,7 +40,8 @@ public sealed partial class ModelClient(HttpClient http, string baseUrl, string 
         messages.Add((JsonNode)Message("user", AboutTime().IsMatch(asked) ? text + Today() : text));
 
         var reply = new StringBuilder();
-        bool acted = false, nudged = false, changed = false, read = false;
+        bool acted = false, nudged = false, changed = false;
+        var read = new StringBuilder(); // what the files read in this turn say
         var forcedRound = -1;
         for (var round = 0; round < 6; round++)
         {
@@ -70,13 +71,11 @@ public sealed partial class ModelClient(HttpClient http, string baseUrl, string 
                 onTool?.Invoke(name, arguments, result);
                 var succeeded = !result.StartsWith("REFUS") && !result.StartsWith("ERREUR");
                 changed |= succeeded && FileTools.Writes(name);
-                read |= succeeded && name == "lire_fichier";
+                if (succeeded && name == "lire_fichier") read.Append(NameResolver.Flat(result)).Append('\n');
                 messages.Add((JsonNode)new JsonObject { ["role"] = "tool", ["tool_call_id"] = call["id"]?.GetValue<string>(), ["content"] = result });
             }
         }
-        // The model can say 'done' without having done anything: only the tools tell. A reply that
-        // followed a reading is left alone, as it quotes the document ('the invoice was sent').
-        var said = !changed && !read && ClaimsAnAction(reply.ToString()) ? NothingDone : reply.ToString();
+        var said = changed ? reply.ToString() : WithoutFalseClaims(reply.ToString(), read.ToString());
         _history.Add(("user", text));
         _history.Add(("assistant", said));
         return said;
@@ -84,8 +83,22 @@ public sealed partial class ModelClient(HttpClient http, string baseUrl, string 
 
     public const string NothingDone = "HUMEUR: triste\nJe n’ai rien changé : aucune action n’a été faite.";
 
-    private static bool ClaimsAnAction(string reply) =>
-        Sentences().Split(NameResolver.Flat(reply)).Any(s => Claim().IsMatch(s) && !Negation().IsMatch(s));
+    // The model can say 'done' without having done anything: only the tools tell. After a reading,
+    // what the document itself says ('the invoice was sent') may be quoted: only the rest is removed.
+    private static string WithoutFalseClaims(string reply, string read)
+    {
+        var sentences = Sentences().Split(reply);
+        var kept = sentences.Where(s =>
+        {
+            var flat = NameResolver.Flat(s);
+            var claim = Claim().Match(flat);
+            return !claim.Success || Negation().IsMatch(flat) || read.Contains(claim.Value.Trim());
+        }).ToList();
+        if (kept.Count == sentences.Length) return reply;
+        var rest = string.Concat(kept).Trim();
+        var mood = rest.StartsWith("HUMEUR:") && !rest.Contains('\n');
+        return read.Length == 0 || rest.Length == 0 || mood ? NothingDone : rest;
+    }
 
     // The model has no clock: without this it answers with the year of its training.
     // It is only added to questions about time: on file requests it made the model pick its tools less well.
@@ -128,7 +141,8 @@ public sealed partial class ModelClient(HttpClient http, string baseUrl, string 
     [GeneratedRegex(@"(^|, )(deplace|copie|renomme|cree|supprime|mets|range|fais une copie)\b")]
     private static partial Regex ActionAsked();
 
-    [GeneratedRegex(@"[.!?](?=\s|$)|\n")]
+    // Zero-width cuts, so the kept sentences can be put back together unchanged.
+    [GeneratedRegex(@"(?<=[.!?])(?=\s)|(?=\n)")]
     private static partial Regex Sentences();
 
     [GeneratedRegex(@"(\b(j'ai|je l'ai|je les ai|a ete|ont ete|est|sont) (bien )?|^\s*(le |la |un |une )?(nouveau )?(dossier|fichier|copie)( \S+)? )(cree|deplace|copie|renomme|supprime|range|ecrit|duplique|ajoute|envoye|jete|mise? a la corbeille|mise? dans)(e|s|es)?\b|\bc'est fait\b")]
