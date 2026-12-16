@@ -4,9 +4,13 @@
 
 > Version 2.0 · 16/12/2026 · Projet de fan non officiel · Langue du produit : français
 
+<img src="docs/assets/divider.svg" alt="" width="100%">
+
 ## 1. Objectif
 
 Une **application Windows 11 stable** où R2 gère tes fichiers, au clavier ou à la voix, en local. L’application C# est dans [app/](app/README.md) ; l’application JavaScript de ce dépôt est l’ancien brouillon. Plan et étapes : [docs/PLAN-windows-app.md](docs/PLAN-windows-app.md) (en anglais).
+
+<img src="docs/assets/divider.svg" alt="" width="100%">
 
 ## 2. Fichiers
 
@@ -23,6 +27,8 @@ Une **application Windows 11 stable** où R2 gère tes fichiers, au clavier ou �
 | F9 | L’utilisateur coche ce que le modèle a le droit de faire ; un pouvoir non coché n’est ni proposé ni exécuté | — | ✅ |
 | F10 | Un explorateur de fichiers complet dans R2, utilisable sans le modèle (plan, étape 7) | ⚠️ mini explorateur | ⏳ |
 
+<img src="docs/assets/divider.svg" alt="" width="100%">
+
 ## 3. R2
 
 | Réf. | Exigence | Brouillon | Appli |
@@ -35,6 +41,8 @@ Une **application Windows 11 stable** où R2 gère tes fichiers, au clavier ou �
 | R6 | Langage de R2 plus riche : bases de sons à étudier, licences d’abord | ⏳ étude | ⏳ étude |
 | R7 | Interface console : une seule forme à coins coupés, menu coulissant, carte d’état, démarrage automatique ; aucun mouvement si les animations de Windows sont désactivées | — | ✅ |
 
+<img src="docs/assets/divider.svg" alt="" width="100%">
+
 ## 4. Cible technique
 
 | Brique | Choix |
@@ -45,6 +53,8 @@ Une **application Windows 11 stable** où R2 gère tes fichiers, au clavier ou �
 | Plateforme | Windows 11 x64 |
 | Livraison | Installeur qui fonctionne sur un PC neuf |
 
+<img src="docs/assets/divider.svg" alt="" width="100%">
+
 ## 5. Contraintes
 
 - 100 % local, aucune clé API, aucun abonnement.
@@ -52,9 +62,13 @@ Une **application Windows 11 stable** où R2 gère tes fichiers, au clavier ou �
 - Aucun logo, musique, son ou visuel des films dans le dépôt ; pas d’imitation de C-3PO ni de voix réelle.
 - Rien n’est téléchargé (modèles, sons, outils) sans l’accord du propriétaire.
 
+<img src="docs/assets/divider.svg" alt="" width="100%">
+
 ## 6. Hors périmètre tant que l’application n’est pas stable
 
 Automatisations, Spotify, Internet, encyclopédie, quiz, thèmes. Voir [ROADMAP.fr.md](ROADMAP.fr.md).
+
+<img src="docs/assets/divider.svg" alt="" width="100%">
 
 ## 7. Mentions
 

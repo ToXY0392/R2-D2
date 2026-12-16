@@ -4,9 +4,13 @@
 
 > Version 2.0 · 2026-12-16 · Unofficial fan project · Product language: French
 
+<img src="docs/assets/divider.svg" alt="" width="100%">
+
 ## 1. Goal
 
 A stable **Windows 11 application** where R2 manages your files, by keyboard or voice, running locally. The C# application is in [app/](app/README.md); the JavaScript app in this repository is the earlier draft. Plan and steps: [docs/PLAN-windows-app.md](docs/PLAN-windows-app.md).
+
+<img src="docs/assets/divider.svg" alt="" width="100%">
 
 ## 2. Files
 
@@ -23,6 +27,8 @@ A stable **Windows 11 application** where R2 manages your files, by keyboard or 
 | F9 | The user ticks what the model may do; an unticked power is neither offered nor executed | — | ✅ |
 | F10 | A complete file explorer inside R2, usable without the model (plan, step 7) | ⚠️ mini explorer | ⏳ |
 
+<img src="docs/assets/divider.svg" alt="" width="100%">
+
 ## 3. R2
 
 | Ref. | Requirement | Draft | App |
@@ -35,6 +41,8 @@ A stable **Windows 11 application** where R2 manages your files, by keyboard or 
 | R6 | Richer R2 language: sound databases studied, licences first | ⏳ study | ⏳ study |
 | R7 | Console interface: one cut-corner shape, menu drawer, state card, automatic start-up; motion off when Windows animations are off | — | ✅ |
 
+<img src="docs/assets/divider.svg" alt="" width="100%">
+
 ## 4. Technical target
 
 | Component | Choice |
@@ -45,6 +53,8 @@ A stable **Windows 11 application** where R2 manages your files, by keyboard or 
 | Platform | Windows 11 x64 |
 | Delivery | Installer that works on a clean PC |
 
+<img src="docs/assets/divider.svg" alt="" width="100%">
+
 ## 5. Constraints
 
 - 100 % local, no API key, no subscription.
@@ -52,9 +62,13 @@ A stable **Windows 11 application** where R2 manages your files, by keyboard or 
 - No Star Wars logos, music, film audio or artwork in the repository; no C-3PO or real-voice imitation.
 - Nothing is downloaded (models, sounds, tools) without the owner's agreement.
 
+<img src="docs/assets/divider.svg" alt="" width="100%">
+
 ## 6. Out of scope until the app is stable
 
 Automations, Spotify, web use, encyclopedia, quiz, themes. See [ROADMAP.md](ROADMAP.md).
+
+<img src="docs/assets/divider.svg" alt="" width="100%">
 
 ## 7. Legal
 

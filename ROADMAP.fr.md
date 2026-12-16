@@ -6,6 +6,8 @@
 
 **Contraintes :** fichier du modèle sous 10 Go · le local d'abord · R2 garde son visuel, ses bips et son comportement calme.
 
+<img src="docs/assets/divider.svg" alt="" width="100%">
+
 ## Maintenant — Réécriture en C# (.NET 10, WPF)
 
 - [x] Étape 0 — Essayer Qwen 3.5 9B sur l'application actuelle (Ministral 3 14B conservé)
@@ -19,11 +21,15 @@
 - [ ] Étape 7 — Explorateur de fichiers complet : parcourir, agir, chercher et prévisualiser, travailler avec R2 ([plan](docs/PLAN-windows-app.md#step-7--the-file-explorer))
 - [ ] Étude — Bases de sons de R2 : les licences d'abord, aucun téléchargement pour l'instant
 
+<img src="docs/assets/divider.svg" alt="" width="100%">
+
 ## Brouillon (JavaScript) — seulement les corrections bloquantes
 
 - [x] Lire, créer, déplacer, renommer, copier ; Corbeille avec validation
 - [x] Journal conservé, bouton nouvelle conversation, banc de phrases
 - [x] Noms de fichiers résolus par l'application, appel d'outil forcé (banc 10/10 avec Ministral 3 14B)
+
+<img src="docs/assets/divider.svg" alt="" width="100%">
 
 ## Plus tard
 
