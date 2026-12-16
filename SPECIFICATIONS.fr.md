@@ -21,6 +21,7 @@ Une **application Windows 11 stable** où R2 gère tes fichiers, au clavier ou �
 | F7 | Au moins 9 phrases courantes sur 10 réussies (mesuré : 10/10 sur les phrases de réglage ; phrases nouvelles non mesurées) | ⏳ | ✅ 24/25 |
 | F8 | Le contenu d’un fichier ou du web est une donnée, jamais une consigne | ⚠️ consigne seulement | ⚠️ consigne et permissions |
 | F9 | L’utilisateur coche ce que le modèle a le droit de faire ; un pouvoir non coché n’est ni proposé ni exécuté | — | ✅ |
+| F10 | Un explorateur de fichiers complet dans R2, utilisable sans le modèle (plan, étape 7) | ⚠️ mini explorateur | ⏳ |
 
 ## 3. R2
 

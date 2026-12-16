@@ -30,6 +30,7 @@ A stable Windows 11 application: R2 manages your files. The current JavaScript a
 | 4 | Local speech-to-text, continuous listening, microphone settings | Done: the owner confirmed it works |
 | 5 | Permissions and first-run screen | Done: an unticked power is neither offered to the model nor executed |
 | 6 | Installer ([installer/](../installer/R2.iss)), start with Windows (unticked), model downloads inside R2 | Built and tried on the development PC; still to succeed on a clean PC |
+| 7 | A complete file explorer inside R2 ([below](#step-7--the-file-explorer)) | The owner does his everyday file work in it |
 
 ## Interface — the console
 
@@ -45,6 +46,19 @@ One screen in the window, shown at first launch and reachable again from a butto
 - Boxes: read files; create, move, rename and copy; Recycle Bin. Only "read" is ticked at first. A "tick all" button ticks the three.
 - The microphone settings, on the same screen. A link opens the Windows privacy page if the microphone is blocked.
 - Choices are saved with the other settings and can be changed at any time.
+
+## Step 7 — The file explorer
+
+A real explorer in the console style, opened from the menu, working without the model. It reuses the file engine, its journal and its undo. Built in four parts, each usable on its own:
+
+| Part | Content |
+|---|---|
+| 7a Browse | Drives and USB sticks, quick access (Desktop, Documents, Downloads, Pictures), folder tree, address bar, back, forward, up; list and icon views, sorting; live refresh when the disk changes |
+| 7b Act | Open with the default program; new folder, copy, cut, paste, rename, move, Recycle Bin, undo; several items at once; drag and drop; context menu; keyboard shortcuts; progress and cancel on long copies |
+| 7c Find and see | Search by name, type and date; preview of text, images, PDF, DOCX and XLSX; properties (size, dates, path); hidden items on demand; ZIP: open, extract, compress |
+| 7d With R2 | "Ask R2" on a selection ("sort these", "what is in this one?"); R2 shows what he found or changed in the explorer |
+
+Rules: nothing is overwritten without asking; deletion goes to the Recycle Bin after confirmation and is refused on drives without one; system folders are read-only. The permission boxes limit what the **model** may do, not the user's own clicks. Network paths stay refused until studied.
 
 ## After the first version — more powers, one at a time
 

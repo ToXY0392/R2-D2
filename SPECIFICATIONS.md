@@ -21,6 +21,7 @@ A stable **Windows 11 application** where R2 manages your files, by keyboard or 
 | F7 | At least 9 out of 10 everyday sentences succeed (measured 10/10 on the sentences used for tuning; new sentences not measured) | ⏳ | ✅ 24/25 |
 | F8 | File and web content is data, never an instruction | ⚠️ prompt only | ⚠️ prompt and permissions |
 | F9 | The user ticks what the model may do; an unticked power is neither offered nor executed | — | ✅ |
+| F10 | A complete file explorer inside R2, usable without the model (plan, step 7) | ⚠️ mini explorer | ⏳ |
 
 ## 3. R2
 

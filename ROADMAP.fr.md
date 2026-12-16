@@ -16,6 +16,7 @@
 - [x] Étape 5 — Permissions et écran de première utilisation
 - [x] Interface — panneaux de console, menu coulissant avec les réglages, animation de démarrage
 - [ ] Étape 6 — Installeur, lancement avec Windows, téléchargement des modèles (écrit ; pas essayé sur un PC neuf)
+- [ ] Étape 7 — Explorateur de fichiers complet : parcourir, agir, chercher et prévisualiser, travailler avec R2 ([plan](docs/PLAN-windows-app.md#step-7--the-file-explorer))
 - [ ] Étude — Bases de sons de R2 : les licences d'abord, aucun téléchargement pour l'instant
 
 ## Brouillon (JavaScript) — seulement les corrections bloquantes
