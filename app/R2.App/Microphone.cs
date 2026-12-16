@@ -12,6 +12,9 @@ public sealed class Microphone : IDisposable
 
     public event Action<float[]>? Heard;
 
+    /// <summary>Raised when a voice starts or stops being picked up.</summary>
+    public event Action<bool>? Hearing;
+
     /// <summary>True while R2 must not listen: it is working or speaking.</summary>
     public volatile bool Deaf;
 
@@ -21,7 +24,9 @@ public sealed class Microphone : IDisposable
         {
             if (Deaf) { _segmenter.Reset(); return; }
             var samples = MemoryMarshal.Cast<byte, short>(e.Buffer.AsSpan(0, e.BytesRecorded));
+            var before = _segmenter.Hearing;
             foreach (var utterance in _segmenter.Feed(samples)) Heard?.Invoke(utterance);
+            if (_segmenter.Hearing != before) Hearing?.Invoke(_segmenter.Hearing);
         };
     }
 

@@ -134,9 +134,10 @@ public partial class MainWindow : Window
             _transcriber ??= await Task.Run(() => new Transcriber(Transcriber.DefaultModel));
             var microphone = new Microphone { Deaf = _working || _speaking };
             microphone.Heard += samples => Dispatcher.InvokeAsync(() => OnHeardAsync(microphone, samples));
+            microphone.Hearing += hearing => Dispatcher.InvokeAsync(() => ListenButton.Content = hearing ? "Je t’entends…" : Listening);
             microphone.Start();
             _microphone = microphone;
-            ListenButton.Content = "J’écoute (arrêter)";
+            ListenButton.Content = Listening;
         }
         // The audio and speech libraries raise their own exception types: any failure is shown.
         catch (Exception error)
@@ -156,7 +157,10 @@ public partial class MainWindow : Window
         microphone.Deaf = true;
         try
         {
+            ListenButton.Content = "Je transcris…";
             var text = await Task.Run(() => _transcriber!.TranscribeAsync(samples));
+            if (microphone == _microphone) ListenButton.Content = Listening;
+            if (text.Length == 0) Add(Line("Je n’ai pas compris."), "R2Bubble", HorizontalAlignment.Left);
             if (text.Length == 0 || microphone != _microphone || _working) return;
             Add(Line(text), "UserBubble", HorizontalAlignment.Right);
             await RunAsync(async () => await EnsureModelAsync() ? await _client.AskAsync(text) : ModelMissing);
@@ -170,6 +174,8 @@ public partial class MainWindow : Window
             Hearing();
         }
     }
+
+    private const string Listening = "J’écoute (arrêter)";
 
     // R2 does not listen to itself.
     private void Hearing()
@@ -188,6 +194,8 @@ public partial class MainWindow : Window
     {
         _speech++;
         _voice.Stop();
+        _speaking = false;
+        Hearing();
         _client.Reset();
         Thread.Children.Clear();
         Input.Focus();

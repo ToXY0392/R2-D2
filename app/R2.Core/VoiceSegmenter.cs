@@ -13,7 +13,7 @@ public sealed class VoiceSegmenter
     private readonly List<float> _pending = [];
     private readonly Queue<float[]> _lead = new();
     private readonly List<float> _utterance = [];
-    private double _noise = .005;
+    private double _noise = .001;
     private int _voiced, _quiet;
 
     /// <summary>Returns the utterances completed by these samples.</summary>
@@ -30,6 +30,9 @@ public sealed class VoiceSegmenter
         return done;
     }
 
+    /// <summary>True while an utterance is being heard.</summary>
+    public bool Hearing => _voiced > 0;
+
     /// <summary>Forgets what was being heard.</summary>
     public void Reset()
     {
@@ -42,7 +45,8 @@ public sealed class VoiceSegmenter
     private float[]? Take(float[] block)
     {
         var level = Math.Sqrt(block.Average(v => (double)v * v));
-        var loud = level > Math.Max(.012, _noise * 3);
+        // Low enough for a quiet microphone; the room noise raises it when needed.
+        var loud = level > Math.Max(.006, _noise * 3.5);
         // The noise floor follows the room, only while nobody speaks.
         if (!loud && _voiced == 0) _noise = _noise * .95 + level * .05;
         if (_voiced == 0 && !loud)
@@ -56,8 +60,15 @@ public sealed class VoiceSegmenter
         _utterance.AddRange(block);
         if (loud) { _voiced++; _quiet = 0; } else _quiet++;
         if (_quiet < SilenceBlocks && _utterance.Count < MaxSamples) return null;
-        var result = _voiced >= MinVoiceBlocks ? _utterance.ToArray() : null;
+        var result = _voiced >= MinVoiceBlocks ? Louder([.. _utterance]) : null;
         Reset();
         return result;
+    }
+
+    // A quiet microphone is amplified before transcription, at most 20 times.
+    private static float[] Louder(float[] samples)
+    {
+        var gain = Math.Min(20, .9f / Math.Max(samples.Max(Math.Abs), .001f));
+        return gain <= 1 ? samples : [.. samples.Select(s => s * gain)];
     }
 }
