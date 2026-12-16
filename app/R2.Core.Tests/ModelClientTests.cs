@@ -80,12 +80,33 @@ public sealed class ModelClientTests : IDisposable
         Assert.Contains(DateTime.Now.Year.ToString(), fake.Requests[0]["messages"]!.AsArray()[^1]!["content"]!.GetValue<string>());
     }
 
+    [Theory]
+    [InlineData("Quelle journée ?")]
+    [InlineData("On est le combien ?")]
+    public async Task Everyday_ways_of_asking_the_date_are_recognised(string asked)
+    {
+        var fake = new FakeModel(Text("Voilà."));
+        await Client(fake).AskAsync(asked);
+        Assert.Contains("NOUS SOMMES LE", fake.Requests[0]["messages"]!.AsArray()[^1]!["content"]!.GetValue<string>());
+    }
+
     [Fact]
     public async Task A_file_request_carries_no_date()
     {
         var fake = new FakeModel(Text("Il suffit d’un clic droit."));
         await Client(fake).AskAsync("Comment créer un dossier ?");
         Assert.DoesNotContain("NOUS SOMMES", fake.Requests[0]["messages"]!.ToJsonString());
+    }
+
+    [Theory]
+    [InlineData("Tu as des nouvelles de 3 PO ?", true)]
+    [InlineData("Et C-3PO ?", true)]
+    [InlineData("Copie note.txt dans Archive.", false)]
+    public async Task The_companion_is_explained_only_when_named(string asked, bool told)
+    {
+        var fake = new FakeModel(Text("Bien."));
+        await Client(fake, new()).AskAsync(asked);
+        Assert.Equal(told, fake.Requests[0]["messages"]!.AsArray()[^1]!["content"]!.GetValue<string>().Contains("compagnon"));
     }
 
     [Fact]

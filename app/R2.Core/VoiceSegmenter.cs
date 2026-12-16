@@ -65,8 +65,23 @@ public sealed class VoiceSegmenter(double threshold = .006)
         return result;
     }
 
+    /// <summary>Without the silence before and after the voice, which makes Whisper loop. Empty when nobody spoke.</summary>
+    public static float[] Spoken(float[] samples, double threshold)
+    {
+        int first = -1, last = -1;
+        for (var at = 0; at + Block <= samples.Length; at += Block)
+        {
+            if (Math.Sqrt(samples.Skip(at).Take(Block).Average(v => (double)v * v)) <= threshold) continue;
+            if (first < 0) first = at;
+            last = at + Block;
+        }
+        if (first < 0) return [];
+        first = Math.Max(0, first - LeadBlocks * Block);
+        return samples[first..Math.Min(samples.Length, last + LeadBlocks * Block)];
+    }
+
     // A quiet microphone is amplified before transcription, at most 20 times.
-    private static float[] Louder(float[] samples)
+    public static float[] Louder(float[] samples)
     {
         var gain = Math.Min(20, .9f / Math.Max(samples.Max(Math.Abs), .001f));
         return gain <= 1 ? samples : [.. samples.Select(s => s * gain)];

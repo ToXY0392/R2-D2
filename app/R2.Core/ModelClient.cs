@@ -12,8 +12,7 @@ public sealed partial class ModelClient(HttpClient http, string baseUrl, string 
         Tu es R2-D2, assistant calme et efficace pour Windows. Réponds en français, avec gentillesse : jamais moqueur, agressif ni insistant.
         Réponds exactement à la demande, puis arrête-toi. Sois bref : une à trois phrases.
         Ne pose AUCUNE question, sauf s’il manque une information indispensable.
-        N’affirme jamais qu’une action est faite sans l’avoir réellement effectuée.
-        Jamais d’onomatopées (bip, boup), de didascalies ni d’emoji : uniquement des mots. Humeur au choix : joie, fier, curieux, triste, chuchote.
+        N’affirme jamais qu’une action est faite sans l’avoir réellement effectuée.        Jamais d’onomatopées (bip, boup), de didascalies ni d’emoji : uniquement des mots. Humeur au choix : joie, fier, curieux, triste, chuchote.
         FORMAT STRICT, sans JSON ni Markdown :
         Ligne 1 : HUMEUR: <une humeur>
         Lignes suivantes : une phrase par ligne, 110 caractères maximum chacune.
@@ -37,7 +36,7 @@ public sealed partial class ModelClient(HttpClient http, string baseUrl, string 
         };
         foreach (var (role, content) in _history.TakeLast(12)) messages.Add((JsonNode)Message(role, content));
         var asked = NameResolver.Flat(text);
-        messages.Add((JsonNode)Message("user", AboutTime().IsMatch(asked) ? text + Today() : text));
+        messages.Add((JsonNode)Message("user", text + (AboutTime().IsMatch(asked) ? Today() : "") + (Companion().IsMatch(asked) ? AboutCompanion : "")));
 
         var reply = new StringBuilder();
         bool acted = false, nudged = false, changed = false;
@@ -104,6 +103,9 @@ public sealed partial class ModelClient(HttpClient http, string baseUrl, string 
     // It is only added to questions about time: on file requests it made the model pick its tools less well.
     private static string Today() => "\nNOUS SOMMES LE " + DateTime.Now.ToString("dddd d MMMM yyyy, HH:mm", CultureInfo.GetCultureInfo("fr-FR")) + ".";
 
+    // Told only when he is named, like the date: in the instructions it disturbed the choice of tools.
+    private const string AboutCompanion = "\n(3PO, ou C-3PO, est ton compagnon droïde, bavard et inquiet : ce n’est ni un fichier ni un dossier. Parle de lui avec une affection un peu taquine.)";
+
     private string Forbidden()
     {
         var off = new List<string>();
@@ -151,8 +153,11 @@ public sealed partial class ModelClient(HttpClient http, string baseUrl, string 
     [GeneratedRegex(@"\b(pas|rien|aucune?|jamais|impossible)\b")]
     private static partial Regex Negation();
 
-    [GeneratedRegex(@"\b(date|jour|heure|mois|annee|semaine|aujourd'hui|demain|hier|quand|age)\b")]
+    [GeneratedRegex(@"\b(date|jours?|journee|heures?|mois|annees?|semaines?|aujourd'hui|demain|hier|quand|age|on est le|sommes[- ]nous)\b")]
     private static partial Regex AboutTime();
+
+    [GeneratedRegex(@"\b(c-?)?(3 ?po|trois ?po|z-?6po)\b")]
+    private static partial Regex Companion();
 
     [GeneratedRegex(@"\b(supprime|corbeille|jette)")]
     private static partial Regex Recycling();

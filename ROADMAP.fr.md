@@ -12,7 +12,7 @@
 
 - [x] Étapes 0 à 2 — Essai du modèle (Ministral 3 14B), moteur de fichiers avec journal et annulation, appels d'outils ([app/](app/README.md))
 - [x] Étape 3 — Fenêtre Windows 11 avec le visuel, les bips et les sous-titres de R2 ; lecture des PDF, DOCX et XLSX
-- [x] Étape 4 — Transcription vocale locale en écoute continue
+- [x] Étape 4 — Transcription vocale locale : un clic pour parler, un clic pour envoyer, avec aperçu en direct
 - [x] Étape 5 — Permissions et écran de première utilisation
 - [x] Interface — panneaux de console, menu coulissant avec les réglages, animation de démarrage
 
@@ -20,7 +20,7 @@
 
 ## Ensuite, dans cet ordre
 
-1. [ ] Fiabilité — R2 n'annonce jamais une action qui n'a pas été faite ; banc avec les vraies phrases du propriétaire (#117)
+1. [ ] Fiabilité — R2 n'annonce jamais une action qui n'a pas été faite (fait, #139) ; banc avec les vraies phrases du propriétaire (#117)
 2. [ ] Étape 7a, 7b — Explorateur de fichiers : parcourir, puis agir ([plan](docs/PLAN-windows-app.md#step-7--the-file-explorer))
 3. [ ] Étape 7c, 7d — Explorateur : chercher et prévisualiser, puis travailler avec R2
 4. [ ] Le langage courant : contexte, noms approximatifs, les mots de l'utilisateur

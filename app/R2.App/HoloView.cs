@@ -75,14 +75,16 @@ public sealed class HoloView : FrameworkElement
                     var envelope = Math.Sin(Math.PI * i / Points);
                     var v = still ? 0 : Math.Sin(i * .09 + now * 1000 / 700 + layer) * .08;
                     if (talking) v += _voice[Math.Min(_voice.Length - 1, at + i * 9)] / Math.Max(_volume, .05);
-                    var point = new Point(i / (double)Points * w, WaveY + Math.Tanh(v * envelope * _scale * 3.3) * 45 * (1 - layer * .25) + layer * 3);
+                    // The crests stay inside the view, glow included, and taper off towards both ends: nothing is cut flat.
+                    var room = Math.Max(4, h / 2 - 10);
+                    var point = new Point(i / (double)Points * w, WaveY + Math.Tanh(v * _scale * 2.2) * envelope * room * (1 - layer * .25) + (layer - 1) * 3);
                     if (i == 0) path.BeginFigure(point, false, false); else path.LineTo(point, true, false);
                 }
             }
             var alpha = layer == 0 ? 230 : 60;
             // A wide faint stroke under the line stands for the glow.
-            dc.DrawGeometry(null, new Pen(new SolidColorBrush(Color.FromArgb((byte)(alpha / 6), _shown.R, _shown.G, _shown.B)), 10), line);
-            dc.DrawGeometry(null, new Pen(new SolidColorBrush(Color.FromArgb((byte)alpha, _shown.R, _shown.G, _shown.B)), 2), line);
+            dc.DrawGeometry(null, new Pen(new SolidColorBrush(Color.FromArgb((byte)(alpha / 6), _shown.R, _shown.G, _shown.B)), 10) { LineJoin = PenLineJoin.Round }, line);
+            dc.DrawGeometry(null, new Pen(new SolidColorBrush(Color.FromArgb((byte)alpha, _shown.R, _shown.G, _shown.B)), 2) { LineJoin = PenLineJoin.Round }, line);
         }
     }
 }

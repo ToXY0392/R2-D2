@@ -36,7 +36,7 @@ Une **application Windows 11 stable** où R2 gère tes fichiers, au clavier ou �
 | R1 | Jaune (#ffe066) et bleu holo (#6fd8ff), onde, glyphes de droïde | ✅ | ⚠️ pas de glyphes |
 | R2 | Bips synthétisés avec sous-titre français calé mot à mot | ✅ | ✅ |
 | R3 | Calme et concis : pas de questions spontanées, pas de moquerie, Star Wars seulement à la demande | ✅ | ✅ |
-| R4 | Bouton d’écoute continue ; transcription sur le PC, hors ligne | ⏳ (le brouillon utilise le service en ligne du navigateur) | ✅ |
+| R4 | Bouton pour parler : un clic enregistre, un second envoie, avec aperçu en direct ; transcription sur le PC, hors ligne | ⏳ (le brouillon utilise le service en ligne du navigateur) | ✅ |
 | R5 | Bouton nouvelle conversation | ✅ | ✅ |
 | R6 | Langage de R2 plus riche : bases de sons à étudier, licences d’abord | ⏳ étude | ⏳ étude |
 | R7 | Interface console : une seule forme à coins coupés, menu coulissant, carte d’état, démarrage automatique ; aucun mouvement si les animations de Windows sont désactivées | — | ✅ |
