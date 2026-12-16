@@ -23,6 +23,12 @@ public sealed class HoloView : FrameworkElement
         CompositionTarget.Rendering += (_, _) => InvalidateVisual();
     }
 
+    /// <summary>False when only the wave is drawn.</summary>
+    public bool Stars { get; set; } = true;
+
+    /// <summary>False when only the stars are drawn.</summary>
+    public bool Wave { get; set; } = true;
+
     /// <summary>Height of the middle of the wave, from the top.</summary>
     public double WaveY { get; set; } = 120;
 
@@ -40,7 +46,7 @@ public sealed class HoloView : FrameworkElement
         double w = ActualWidth, h = ActualHeight, now = _clock.Elapsed.TotalSeconds;
         var still = !SystemParameters.ClientAreaAnimation;
 
-        foreach (var s in _stars)
+        foreach (var s in Stars ? _stars : [])
         {
             if (!still && (s[2] -= .0012) <= .02) (s[2], s[0], s[1]) = (1, _random.NextDouble() * 2 - 1, _random.NextDouble() * 2 - 1);
             var k = .5 / s[2];
@@ -50,6 +56,7 @@ public sealed class HoloView : FrameworkElement
             dc.DrawRectangle(new SolidColorBrush(Color.FromArgb((byte)(Math.Min(1, (1 - s[2]) * 1.3) * 255), 200, 230, 255)), null, new Rect(x, y, size, size));
         }
 
+        if (!Wave) return;
         var at = (int)((now - _voiceStart) * DroidVoice.Rate);
         var talking = at >= 0 && at < _voice.Length;
         _scale += ((talking ? _swing : .05) - _scale) * .09;

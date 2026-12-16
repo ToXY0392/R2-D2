@@ -36,9 +36,21 @@ public partial class MainWindow : Window
         // Old subtitles fade as they leave the top. Never while a card waits for the user, and not when everything fits.
         var fade = Scroll.OpacityMask;
         Scroll.OpacityMask = null;
-        Scroll.ScrollChanged += (_, _) => Scroll.OpacityMask = Scroll.ScrollableHeight > 0 && _setup is null && _waiting.Count == 0 ? fade : null;
+        Scroll.ScrollChanged += (_, _) => Scroll.OpacityMask = Scroll.ScrollableHeight > 0 && _waiting.Count == 0 ? fade : null;
         // The wave keeps the same place on a small window and on a full screen.
-        SizeChanged += (_, _) => Holo.WaveY = Math.Max(120, ActualHeight * .18);
+        Startup.Done += () => OnBoot(this, new RoutedEventArgs());
+        Deck.State = () => _working ? "CALCUL EN COURS" : _speaking ? "TRANSMISSION" : _microphone is not null ? "RÉCEPTION" : "EN VEILLE";
+        // The console sits on the right when there is room beside the conversation, on top otherwise.
+        SizeChanged += (_, _) =>
+        {
+            var beside = ActualWidth >= 1250;
+            DockPanel.SetDock(Deck, beside ? Dock.Right : Dock.Top);
+            Deck.Width = beside ? 320 : double.NaN;
+            Deck.Height = beside ? 280 : 160;
+            Deck.Margin = new Thickness(beside ? 14 : 0, beside ? 10 : 0, beside ? 32 : 0, 10);
+            Balance.Width = beside ? 320 + 14 + 32 : 0;
+            Deck.VerticalAlignment = beside ? VerticalAlignment.Top : VerticalAlignment.Stretch;
+        };
         var data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "R2");
         Directory.CreateDirectory(data);
         _journal = new Journal(Path.Combine(data, "journal.json"));
@@ -85,18 +97,23 @@ public partial class MainWindow : Window
             }
             yes.Click += (_, _) => Answer(true);
             no.Click += (_, _) => Answer(false);
-            Add(card, "R2Bubble", HorizontalAlignment.Left, "Yellow");
+            Add(card, HorizontalAlignment.Left);
             var mood = DroidVoice.Of("curieux");
-            Holo.Play(_voice.Speak(mood, "Corbeille ?", opening: false), mood);
+            Deck.Play(_voice.Speak(mood, "Corbeille ?", opening: false), mood);
         });
         return answer.Task.GetAwaiter().GetResult();
     }
 
     private void OnBoot(object sender, RoutedEventArgs e)
     {
-        Boot.Visibility = Visibility.Collapsed;
+        if (!Boot.IsHitTestVisible) return;
+        Boot.IsHitTestVisible = Boot.Focusable = false;
+        Startup.Stop();
+        var fade = Motion(0, 450);
+        fade.Completed += (_, _) => Boot.Visibility = Visibility.Collapsed;
+        Boot.BeginAnimation(OpacityProperty, fade);
         var mood = DroidVoice.Of("joie");
-        if (!_speaking) Holo.Play(_voice.Speak(mood, "bonjour", opening: true), mood);
+        if (!_speaking) Deck.Play(_voice.Speak(mood, "bonjour", opening: true), mood);
         Input.Focus();
     }
 
@@ -112,7 +129,7 @@ public partial class MainWindow : Window
         var text = Input.Text.Trim();
         if (text.Length == 0 || !SendButton.IsEnabled) return;
         Input.Clear();
-        Add(Line(text), "UserBubble", HorizontalAlignment.Right);
+        Add(Line(text), HorizontalAlignment.Right);
         await RunAsync(async () => await EnsureModelAsync() ? await _client.AskAsync(text) : ModelMissing);
     }
 
@@ -123,9 +140,9 @@ public partial class MainWindow : Window
     private async Task<bool> EnsureModelAsync()
     {
         if (await _studio.IsReadyAsync()) return true;
-        await Dispatcher.InvokeAsync(() => Busy.Text = "R2-D2 démarre LM Studio et charge le modèle, patiente…");
+        await Dispatcher.InvokeAsync(() => Busy.Visibility = Visibility.Visible);
         var ready = await _studio.EnsureAsync();
-        await Dispatcher.InvokeAsync(() => Busy.Text = "R2-D2 réfléchit…");
+        await Dispatcher.InvokeAsync(() => Busy.Visibility = Visibility.Collapsed);
         return ready;
     }
 
@@ -141,7 +158,7 @@ public partial class MainWindow : Window
             _ => "Mis à la Corbeille : " + c.Source
         } + (c.Undone ? "  (annulé)" : "");
         var lines = _journal.Changes.TakeLast(15).Reverse().Select(Describe).ToList();
-        Add(Line(lines.Count == 0 ? "Journal vide." : "Dernières actions :\n" + string.Join('\n', lines)), "R2Bubble", HorizontalAlignment.Left);
+        Add(Line(lines.Count == 0 ? "Journal vide." : "Dernières actions :\n" + string.Join('\n', lines)), HorizontalAlignment.Left);
     }
 
     // The button switches continuous listening on and off.
@@ -168,13 +185,12 @@ public partial class MainWindow : Window
             {
                 loudest = Math.Max(loudest, level);
                 // The square root makes a quiet voice visible.
-                Dispatcher.InvokeAsync(() => Level.Value = Math.Min(1, Math.Sqrt(level * 10)));
+                Dispatcher.InvokeAsync(() => Deck.Level = Math.Min(1, Math.Sqrt(level * 10)));
             };
             microphone.Start();
             _microphone = microphone;
-            Level.Visibility = Visibility.Visible;
             var mood = DroidVoice.Of("curieux");
-            if (!_speaking) Holo.Play(_voice.Speak(mood, "oui", opening: false), mood);
+            if (!_speaking) Deck.Play(_voice.Speak(mood, "oui", opening: false), mood);
             _ = WarnIfSilentAsync(microphone, () => loudest);
             ShowListening(Listening);
         }
@@ -182,7 +198,7 @@ public partial class MainWindow : Window
         catch (Exception error)
         {
             ShowListening("Écouter");
-            Add(Line("Écoute impossible : " + error.Message), "R2Bubble", HorizontalAlignment.Left, "Yellow");
+            Add(Line("Écoute impossible : " + error.Message), HorizontalAlignment.Left);
         }
         finally
         {
@@ -194,7 +210,7 @@ public partial class MainWindow : Window
     {
         await Task.Delay(TimeSpan.FromSeconds(10));
         if (microphone != _microphone || loudest() >= (_settings ?? new Settings()).Threshold) return;
-        Add(Line("Je n’entends presque rien. Ouvre « Réglages » pour choisir l’entrée et régler la sensibilité."), "R2Bubble", HorizontalAlignment.Left, "Yellow");
+        Add(Line("Je n’entends presque rien. Ouvre « Réglages » pour choisir l’entrée et régler la sensibilité."), HorizontalAlignment.Left);
     }
 
     private async Task OnHeardAsync(Microphone microphone, float[] samples)
@@ -206,14 +222,14 @@ public partial class MainWindow : Window
             ShowListening("Je transcris…");
             var text = await Task.Run(() => _transcriber!.TranscribeAsync(samples));
             if (microphone == _microphone) ShowListening(Listening);
-            if (text.Length == 0) Add(Line("Je n’ai pas compris."), "R2Bubble", HorizontalAlignment.Left);
+            if (text.Length == 0) Add(Line("Je n’ai pas compris."), HorizontalAlignment.Left);
             if (text.Length == 0 || microphone != _microphone || _working) return;
-            Add(Line(text), "UserBubble", HorizontalAlignment.Right);
+            Add(Line(text), HorizontalAlignment.Right);
             await RunAsync(async () => await EnsureModelAsync() ? await _client.AskAsync(text) : ModelMissing);
         }
         catch (Exception error)
         {
-            Add(Line("Transcription impossible : " + error.Message), "R2Bubble", HorizontalAlignment.Left, "Yellow");
+            Add(Line("Transcription impossible : " + error.Message), HorizontalAlignment.Left);
         }
         finally
         {
@@ -244,7 +260,7 @@ public partial class MainWindow : Window
         _microphone?.Dispose();
         _microphone = null;
         ShowListening("Écouter");
-        Level.Visibility = Visibility.Collapsed;
+        Deck.Level = 0;
     }
 
     // The speech model is loaded once, on first use.
@@ -268,16 +284,20 @@ public partial class MainWindow : Window
             try
             {
                 settings.Save(Settings.DefaultFile);
-                Add(Line("Réglage enregistré. Clique sur le micro pour me parler."), "R2Bubble", HorizontalAlignment.Left);
+                Add(Line("Réglage enregistré. Clique sur le micro pour me parler."), HorizontalAlignment.Left);
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException)
             {
-                Add(Line("Réglage non enregistré : " + error.Message), "R2Bubble", HorizontalAlignment.Left, "Yellow");
+                Add(Line("Réglage non enregistré : " + error.Message), HorizontalAlignment.Left);
             }
             _setup = null;
+            ShowDrawer(false);
+            Input.Focus();
         };
         _setup = setup;
-        Add(setup, "R2Bubble", HorizontalAlignment.Left, "Yellow");
+        SettingsHost.Content = setup;
+        ShowPage(settings: true);
+        if (!_drawerOpen) ShowDrawer(true);
     }
 
     private void CloseMicSetup()
@@ -325,11 +345,11 @@ public partial class MainWindow : Window
         }
         catch (Exception e) when (e is FileRefusedException or IOException or UnauthorizedAccessException)
         {
-            Add(Line(e.Message), "R2Bubble", HorizontalAlignment.Left, "Yellow");
+            Add(Line(e.Message), HorizontalAlignment.Left);
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
         {
-            Add(Line("Le modèle ne répond pas. Vérifie que LM Studio est lancé avec Ministral chargé.\n" + e.Message), "R2Bubble", HorizontalAlignment.Left, "Yellow");
+            Add(Line("Le modèle ne répond pas. Vérifie que LM Studio est lancé avec Ministral chargé.\n" + e.Message), HorizontalAlignment.Left);
         }
         finally
         {
@@ -342,14 +362,14 @@ public partial class MainWindow : Window
         SendButton.IsEnabled = UndoButton.IsEnabled = NewButton.IsEnabled = !busy;
         _working = busy;
         Hearing();
-        Busy.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
+        if (!busy) Busy.Visibility = Visibility.Collapsed;
         if (!busy) Input.Focus();
     }
 
     private static TextBlock Line(string text) => new() { Text = text, TextWrapping = TextWrapping.Wrap };
 
     // Sentences are plain subtitles; only the cards (settings, confirmations) have a frame.
-    private void Add(UIElement content, string background, HorizontalAlignment side, string? border = null)
+    private void Add(UIElement content, HorizontalAlignment side)
     {
         if (content is TextBlock sentence)
         {
@@ -362,17 +382,8 @@ public partial class MainWindow : Window
             Scroll.ScrollToEnd();
             return;
         }
-        Thread.Children.Add(new Border
-        {
-            Child = content,
-            Background = (Brush)FindResource(background),
-            BorderBrush = border is null ? null : (Brush)FindResource(border),
-            BorderThickness = new Thickness(border is null ? 0 : 1),
-            CornerRadius = new CornerRadius(8),
-            Padding = new Thickness(12, 8, 12, 8),
-            Margin = new Thickness(0, 0, 0, 10),
-            HorizontalAlignment = HorizontalAlignment.Center
-        });
+        if (content is FrameworkElement inside) inside.Margin = new Thickness(16, 14, 16, 14);
+        Thread.Children.Add(new HoloFrame { Child = content, Margin = new Thickness(0, 0, 0, 10), HorizontalAlignment = HorizontalAlignment.Center });
         Scroll.ScrollToEnd();
     }
 
@@ -396,7 +407,7 @@ public partial class MainWindow : Window
             Scroll.ScrollToEnd();
 
             var samples = _voice.Speak(mood, lines[i], opening: i == 0);
-            Holo.Play(samples, mood);
+            Deck.Play(samples, mood);
             var pause = TimeSpan.FromSeconds(Math.Max(.4, samples.Length / (double)DroidVoice.Rate) / words.Count);
             foreach (var word in words)
             {
