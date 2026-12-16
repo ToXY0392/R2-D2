@@ -1,0 +1,57 @@
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Match release tag to app version
+        shell: pwsh
+        run: |
+          $version = (Get-Content native/tauri.conf.json -Raw | ConvertFrom-Json).version
+          if ($env:GITHUB_REF_NAME -ne "v$version") {
+            throw "Release tag must match the version in native/tauri.conf.json (v$version)."
+          }
+      - name: Check updater signing configuration
+        shell: pwsh
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PUBLIC_KEY: ${{ vars.TAURI_SIGNING_PUBLIC_KEY }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:TAURI_SIGNING_PRIVATE_KEY)) {
+            throw "Configure the TAURI_SIGNING_PRIVATE_KEY Actions secret before publishing."
+          }
+          if ([string]::IsNullOrWhiteSpace($env:TAURI_SIGNING_PUBLIC_KEY)) {
+            throw "Configure the TAURI_SIGNING_PUBLIC_KEY Actions variable before publishing."
+          }
+      - name: Install Node dependencies
+        run: npm ci --omit=dev
+      - name: Build local UI
+        run: node local/build.js
+      - uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          TAURI_CONFIG: '{"plugins":{"updater":{"pubkey":"${{ vars.TAURI_SIGNING_PUBLIC_KEY }}"}}}'
+        with:
+          projectPath: native
+          tagName: ${{ github.ref_name }}
+          releaseName: R2-D2 ${{ github.ref_name }}
+          releaseBody: R2-D2 Windows MSI installer and signed updater bundle.
+          releaseDraft: true
+          prerelease: false
+          uploadUpdaterJson: true
+          args: --bundles msi

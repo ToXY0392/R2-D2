@@ -1,12 +1,12 @@
 ﻿<#
   R2-D2 — full installation on Windows 10/11 (A to Z)
   Usage:   powershell -ExecutionPolicy Bypass -File .\install.ps1
-  Options: -WriteRoot "D:\MyProjects"   folder where R2 may write (default: C:\Dev\Projects)
+  Options: -WriteRoot "D:\MyProjects"   restrict R2 writes to one folder (default: your profile, C:\Dev, other drives)
            -SkipEncyclo                 skip the encyclopedia download (~20 min, 40 MB)
            -SkipModel                   skip the model download (9.6 GB)
   Re-runnable: every step already done is skipped.
 #>
-param([string]$WriteRoot = 'C:\Dev\Projects', [switch]$SkipEncyclo, [switch]$SkipModel)
+param([string]$WriteRoot = '', [switch]$SkipEncyclo, [switch]$SkipModel)
 $ErrorActionPreference = 'Stop'
 $root  = Split-Path -Parent $MyInvocation.MyCommand.Path
 $local = Join-Path $root 'local'
@@ -72,9 +72,13 @@ if (-not $SkipModel) {
 }
 
 Step 5 'R2 write zone'
-New-Item -ItemType Directory -Force $WriteRoot | Out-Null
-[Environment]::SetEnvironmentVariable('R2_WRITE', $WriteRoot, 'User'); $env:R2_WRITE = $WriteRoot
-Ok "R2 writes only in $WriteRoot (read: all drives; delete: Recycle Bin after confirmation)"
+if ($WriteRoot) {
+  New-Item -ItemType Directory -Force $WriteRoot | Out-Null
+  [Environment]::SetEnvironmentVariable('R2_WRITE', $WriteRoot, 'User'); $env:R2_WRITE = $WriteRoot
+  Ok "R2 writes only in $WriteRoot"
+} else {
+  Ok "R2 writes in your profile (not AppData or dot folders), C:\Dev and other drives"
+}
 
 Step 6 'Local interface and document readers'
 Push-Location $root

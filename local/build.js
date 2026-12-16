@@ -20,18 +20,18 @@ async function localSample(msgs,opt={}){
 // Local dictation: browser speech recognition, same interface as the claude.ai capability.
 function localDictation(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;
- const h={partial:[],final:[],state:[]};let rec=null,stopRes=null,want=false,lang='fr-FR';
+ const h={partial:[],final:[],state:[]};let rec=null,stopRes=null,want=false,lang='fr-FR',fail='';
  const emit=(k,v)=>h[k].forEach(f=>f(v));
  return {
   start(o={}){return new Promise((ok,ko)=>{
-   lang=o.language==='fr'?'fr-FR':(o.language||'fr-FR');want=true;
+   lang=o.language==='fr'?'fr-FR':(o.language||'fr-FR');want=true;fail='';
    emit('state',{state:'starting'});
    // Edge stops on every pause: restart until the app asks to stop
    const open=first=>{rec=new SR();rec.lang=lang;rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
    rec.onstart=()=>{if(first){emit('state',{state:'listening'});ok()}};
    rec.onresult=e=>{let p='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)emit('final',{text:' '+r[0].transcript.trim()});else p+=r[0].transcript}emit('partial',{text:p})};
-   rec.onerror=e=>{const c=e.error==='not-allowed'?'not_granted':'upstream_error';if(e.error!=='no-speech'&&e.error!=='aborted'){want=false;ko({code:c,message:e.error})}};
-   rec.onend=()=>{if(want){try{open(false);return}catch(e){}}rec=null;want=false;emit('state',{state:'idle',reason:'stopped'});stopRes&&stopRes();stopRes=null};
+   rec.onerror=e=>{const c=e.error==='not-allowed'?'not_granted':'upstream_error';if(e.error!=='no-speech'&&e.error!=='aborted'){want=false;fail=e.error;ko({code:c,message:e.error})}};
+   rec.onend=()=>{if(want){try{open(false);return}catch(e){}}rec=null;want=false;emit('state',{state:'idle',reason:'stopped',error:fail});stopRes&&stopRes();stopRes=null};
    try{rec.start()}catch(err){want=false;if(first)ko({code:'upstream_error',message:String(err)});else{rec=null;emit('state',{state:'idle',reason:'stopped'})}}};
    open(true);
   })},

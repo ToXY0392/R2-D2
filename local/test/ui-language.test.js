@@ -12,12 +12,13 @@ const english = vm.runInNewContext('(' + match[1] + ')');
 test('English UI dictionary covers the visible controls and settings', () => {
   const labels = [
     'Centre de contrôle', 'Fichiers', 'Puce', 'Système',
-    'Langue de l’interface', 'Comment R2 t’appelle', 'Succès',
+    'Langue de l’interface', 'Thème de l’interface', 'Classique',
+    'Contraste élevé', 'Nuit douce', 'Comment R2 t’appelle', 'Succès',
     'Accès rapide', 'Ce PC', 'Autorisations',
     'Lancer R2 au démarrage de Windows',
     'Lire les fichiers (tous les lecteurs)',
-    'Créer, écrire, déplacer (zone d’écriture)',
-    'Mettre à la Corbeille (validation à chaque fois)',
+    'Créer, écrire, déplacer tes fichiers',
+    'Mettre à la Corbeille',
     'Ouvrir dans l’Explorateur', 'Demander à R2',
     'R2 veut mettre à la Corbeille', 'Réveiller R2'
   ];
