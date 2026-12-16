@@ -43,7 +43,7 @@ test.before(async () => {
   const port = 20000 + Math.floor(Math.random() * 20000);
   base = 'http://127.0.0.1:' + port;
   bridge = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], {
-    env: { ...process.env, R2_PORT: String(port), R2_LMS: 'http://127.0.0.1:' + fakeLms.address().port, R2_WRITE: WRITE, R2_ROOT: TMP, R2_PERMS: path.join(TMP, 'perms.json'), R2_ENCYCLO: '0', R2_LMS_CLI: path.join(TMP, 'no-lms.exe') },
+    env: { ...process.env, R2_PORT: String(port), R2_LMS: 'http://127.0.0.1:' + fakeLms.address().port, R2_WRITE: WRITE, R2_ROOT: TMP, R2_PERMS: path.join(TMP, 'perms.json'), R2_JOURNAL: path.join(TMP, 'journal.json'), R2_ENCYCLO: '0', R2_LMS_CLI: path.join(TMP, 'no-lms.exe') },
     stdio: ['ignore', 'pipe', 'pipe']
   });
   await new Promise((ok, ko) => {
@@ -213,4 +213,28 @@ test('copier copies files and folders without overwriting or recursing into itse
   assert.match(await copy(src, dest), /^REFUS/);
   assert.match(await copy(src, path.join(src, 'dedans')), /^REFUS/);
   assert.match(await copy(src, path.join(TMP, 'dehors-copie')), /^ERREUR/);
+});
+
+test('an announced file action is nudged once, and the journal is saved', async () => {
+  fs.writeFileSync(path.join(WRITE, 'n.txt'), 'n');
+  script = [[{ content: 'HUMEUR: fier\nJe vais le déplacer.' }], toolCall('deplacer', { source: path.join(WRITE, 'n.txt'), destination: path.join(WRITE, 'n2.txt') }), [{ content: 'HUMEUR: fier\nFait.' }]];
+  assert.match(await chat('Déplace n.txt'), /Fait\./);
+  assert.ok(fs.existsSync(path.join(WRITE, 'n2.txt')));
+  assert.strictEqual(JSON.parse(fs.readFileSync(path.join(TMP, 'journal.json'), 'utf8'))[0].outil, 'deplacer');
+});
+test('no nudge for a plain question', async () => {
+  const before = seen.length;
+  script = [[{ content: 'HUMEUR: curieux\nJe vais t’expliquer.' }]];
+  await chat('Comment marche le Wi-Fi ?');
+  assert.strictEqual(seen.length - before, 1);
+});
+
+test('a missing destination folder never turns the file into a file named after it', async () => {
+  const dir = path.join(WRITE, 'trap'); fs.mkdirSync(path.join(dir, 'Archive'), { recursive: true }); fs.writeFileSync(path.join(dir, 'f.txt'), 'f');
+  for (const name of ['deplacer', 'copier']) {
+    script = [toolCall(name, { source: path.join(dir, 'f.txt'), destination: path.join(WRITE, 'Archive9') }), [{ content: 'HUMEUR: curieux\nOK' }]];
+    await chat('Vas-y');
+    assert.match(lastToolResult(), /^ERREUR/);
+  }
+  assert.ok(fs.existsSync(path.join(dir, 'f.txt')) && !fs.existsSync(path.join(WRITE, 'Archive9')));
 });

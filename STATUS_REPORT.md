@@ -12,13 +12,14 @@ A stable desktop **file manager** driven by chat or voice. See [ROADMAP.md](ROAD
 
 ## Verified on 2026-12-16
 
-- 51 automated tests pass (fake model).
+- 55 automated tests pass (fake model).
+- File sentence bench on the real model (`node local/test/bench-files.js`): 7/10, target 9/10. Failures: a guessed path, and a deletion that was never requested to the tool.
 - Real model: listing the Desktop and Downloads, finding a folder by name, and the delete confirmation request work.
 
 ## Known issues
 
 1. **Actions depend on wording.** "In folder X, move file into Y" succeeded 3/3; "Move file into folder Y of X" succeeded 0/3: the model found the file, announced the move and stopped.
-2. **No copy tool** yet.
-3. **Journal** is lost when the server restarts.
+2. The model guesses paths; a wrong destination can put a file in an unexpected folder (moves never overwrite).
+3. The bench acts on the real Desktop: check for stray files after a run.
 4. Browser speech recognition needs an online service; it failed with `network` outside Chrome.
 5. The native shell and MSI installer are merged but not validated; the microphone is untested there.

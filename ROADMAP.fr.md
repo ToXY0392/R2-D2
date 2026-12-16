@@ -21,8 +21,8 @@
 - [x] `R2.exe` ouvre R2 dans sa propre fenêtre Chrome
 - [x] Copier des fichiers et des dossiers (#74)
 - [ ] Actions fiables : relance quand R2 annonce une action sans la faire
-- [ ] Banc d'essai de phrases courantes, mesuré sur le vrai modèle
-- [ ] Journal des actions conservé
+- [x] Banc d'essai de phrases courantes (7/10 le 2026-12-16, objectif 9/10)
+- [x] Journal des actions conservé (#77)
 - [ ] Validation manuelle sur le vrai PC (voix, fenêtre de validation, clé USB)
 
 ## Plus tard — Automatisations
