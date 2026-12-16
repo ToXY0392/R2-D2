@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/title.fr.svg" alt="R2-D2 — un droïde astromécano local pour ton PC Windows" width="640">
+<img src="docs/assets/title.fr.svg" alt="R2-D2 — un droïde astromécano local pour ton PC Windows" width="820">
 
 ![Windows](https://img.shields.io/badge/Windows%2011-0a0d18?style=for-the-badge&logoColor=6fd8ff)
 ![CSharp](https://img.shields.io/badge/C%23-.NET%2010-0a0d18?style=for-the-badge&logoColor=ffe066)
@@ -11,8 +11,6 @@
 [🇬🇧 English](README.md) · 🇫🇷 Français
 
 </div>
-
----
 
 **Pilote tes fichiers Windows en langage courant, avec un modèle qui tourne sur ton propre PC.**
 
@@ -29,7 +27,9 @@
 
 *Base viable avec son interface console. Pas encore de téléchargement : voir [Essayer depuis le code](#-essayer-depuis-le-code).*
 
----
+<div align="center"><img src="docs/assets/screenshot.png" alt="La fenêtre de R2 : touche menu, carte console avec l’onde, barre de chat" width="820"></div>
+
+<img src="docs/assets/divider.svg" alt="" width="100%">
 
 ## ✦ Ce que R2 fait aujourd’hui
 
@@ -42,6 +42,8 @@ Une **application Windows 11 en C#** où un petit droïde **gère tes fichiers**
 - 🖥️ **Interface console** — animation de démarrage, panneaux holographiques à coins coupés, menu coulissant qui contient les réglages, et une carte qui montre ce que fait R2 : en veille, réception, calcul en cours, transmission.
 
 ⚠️ Une fois « créer, déplacer, renommer, copier » coché, R2 le fait **sans demander**. Une phrase mal comprise peut placer un fichier au mauvais endroit ; « Annuler l’action » le remet en place.
+
+<img src="docs/assets/divider.svg" alt="" width="100%">
 
 ## ✦ Essayer depuis le code
 
@@ -58,6 +60,8 @@ dotnet publish app/R2.App -c Release -o "$env:LOCALAPPDATA\R2\app"
 
 `installer\build.ps1` fabrique un installeur par utilisateur, `installer\out\R2-Setup.exe` (il faut [Inno Setup 6](https://jrsoftware.org/isinfo.php)). R2 démarre lui-même le serveur de LM Studio et charge le modèle. Ces étapes n’ont pas été essayées sur un PC neuf.
 
+<img src="docs/assets/divider.svg" alt="" width="100%">
+
 ## ✦ Où on en est
 
 | Étape | Contenu | État |
@@ -72,6 +76,8 @@ dotnet publish app/R2.App -c Release -o "$env:LOCALAPPDATA\R2\app"
 
 Au dernier passage, 24 phrases d’essai sur 25 ont réussi avec le vrai modèle ; 20 d’entre elles ont servi au réglage. Détails : [plan](docs/PLAN-windows-app.md) (en anglais) · [roadmap](ROADMAP.fr.md) · [cahier des charges](SPECIFICATIONS.fr.md) · [application](app/README.md) (en anglais).
 
+<img src="docs/assets/divider.svg" alt="" width="100%">
+
 ## ✦ Le brouillon actuel
 
 Une application Node.js et HTML qui utilise LM Studio avec Ministral 3 14B. Elle ne reçoit plus que les corrections bloquantes. Limite connue : 10 réussites sur 10 sur les phrases de fichiers qui ont servi au réglage ; les autres formulations ne sont pas mesurées.
@@ -85,6 +91,8 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 L’installeur télécharge Node.js, LM Studio, le modèle (9,6 Go) et une encyclopédie Star Wars. Options : `-SkipEncyclo`, `-SkipModel`, `-WriteRoot "D:\MonDossier"`.
 
 ⚠️ Le brouillon déplace, renomme et copie dans tes dossiers, `C:\Dev` et les autres lecteurs **sans demander**. Une demande mal comprise peut placer un fichier au mauvais endroit.
+
+<img src="docs/assets/divider.svg" alt="" width="100%">
 
 ## ✦ Documentation
 
