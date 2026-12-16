@@ -17,7 +17,7 @@ A stable Windows 11 application: R2 manages your files. The current JavaScript a
 
 ## Design rule
 
-**The model understands the request; the application finds the files and acts.** Names are resolved to real paths by code, and R2 asks only when several files match. Deletion goes to the Recycle Bin after confirmation. Every change is journaled and can be undone when Windows allows it. Text read from a file or the web is data, never an instruction.
+**The model understands the request; the application finds the files and acts.** Names are resolved to real paths by code, and R2 asks only when several files match. Deletion goes to the Recycle Bin after confirmation. Confirmations (deletion to the Recycle Bin) appear in the chat, after the last message, with their buttons; no separate popup window. Every change is journaled and can be undone when Windows allows it. Text read from a file or the web is data, never an instruction.
 
 ## Steps
 
@@ -26,7 +26,7 @@ A stable Windows 11 application: R2 manages your files. The current JavaScript a
 | 0 | Try Qwen on the current app | Done: Ministral 20/20, Qwen 3.5 9B 19/20 on the file sentence bench. Ministral kept |
 | 1 | C# file engine, no AI: list, search, copy, move, rename, recycle, journal, undo, allowed folders | All tests pass, including the path safety cases of the current app |
 | 2 | Model connection and tool calls | At least 9 sentences out of 10, over repeated runs |
-| 3 | Windows 11 window with R2's look, beeps and subtitles; new conversation, confirmation, journal | Daily use without blocking |
+| 3 | Windows 11 window with R2's look, beeps and subtitles; new conversation, confirmation inside the chat, journal | Daily use without blocking |
 | 4 | Local speech-to-text | The microphone works offline |
 | 5 | Installer | Full install succeeds on a clean PC |
 
