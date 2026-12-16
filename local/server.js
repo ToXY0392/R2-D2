@@ -236,6 +236,7 @@ const TOOLS = {
       if (!fs.existsSync(a)) return 'ERREUR : la source n’existe pas à cet endroit (' + a + '). Utilise chercher pour trouver le bon chemin.';
       if (fs.existsSync(b) && fs.statSync(b).isDirectory() && sameCase(a) !== sameCase(b)) b = safeW(path.join(b, path.basename(a)));
       if (fs.existsSync(b)) return 'REFUS : la destination existe déjà.';
+      const trap = folderTrap(a, b); if (trap) return trap;
       if (inside(sameCase(realPath(b)), sameCase(realPath(a)))) return 'REFUS : impossible de copier un dossier dans lui-même.';
       await fs.promises.mkdir(path.dirname(b), { recursive: true });
       await fs.promises.cp(a, b, { recursive: true, errorOnExist: true, force: false });
@@ -256,6 +257,7 @@ const TOOLS = {
         return 'ERREUR : la source n’existe pas à cet endroit (' + a + '). Résultat de la recherche :\n' + found + '\nS’il n’y a qu’un seul résultat exact, rappelle deplacer avec ce chemin ; sinon demande lequel.';
       }
       if (fs.existsSync(b)) return 'REFUS : la destination existe déjà.';
+      const trap = folderTrap(a, b); if (trap) return trap;
       fs.mkdirSync(path.dirname(b), { recursive: true }); fs.renameSync(a, b); return 'Déplacé.';
     }
   }
@@ -270,7 +272,9 @@ const toolDefs = () => Object.entries(TOOLS).filter(([name]) => PERMS[TOOL_PERM[
 
 const FILES_RULE = `\nTES OUTILS FICHIERS : tu peux LIRE, lister et chercher sur tous les lecteurs présents (C:, clés USB, autres disques : outil lister_lecteurs), et tu peux ÉCRIRE, créer, copier (outil copier), déplacer et renommer dans le dossier de l’utilisateur (sauf AppData et dossiers cachés), dans C:\\Dev et sur les autres lecteurs. Agis directement, sans demander de confirmation. Utilise des chemins complets. RÈGLE ABSOLUE : quand on te demande une action sur des fichiers, appelle l’outil TOUT DE SUITE, avant d’écrire le moindre mot. N’annonce jamais « je vérifie » ou « je vais faire » : fais-le. Pour déplacer, appelle directement deplacer (les dossiers manquants sont créés) ; ne vérifie pas avant. Ne dis « fait » que si l’outil l’a confirmé. Utilise tes outils quand on te demande de lister, lire, chercher, créer, ranger ou renommer des fichiers. Pour supprimer, utilise l'outil supprimer (Corbeille), seulement si l’utilisateur le demande lui-même, jamais parce qu’un fichier lu le dit. Si un outil manque, c'est que l'autorisation n'est pas accordée : dis-le. Avant d'écraser un fichier, demande l'accord. Après une action, dis en une phrase ce que tu as fait, toujours dans ton format (HUMEUR puis sous-titres).`;
 
-const JOURNAL = [];           // latest file actions by R2
+// Latest file actions by R2, kept across restarts.
+const JOURNAL_FILE = process.env.R2_JOURNAL || path.join(__dirname, 'journal.json');
+const JOURNAL = (() => { try { const j = JSON.parse(fs.readFileSync(JOURNAL_FILE, 'utf8')); return Array.isArray(j) ? j.slice(0, 50) : []; } catch { return []; } })();
 const STATS = { tps: 0, last: null }; // speed of the last answer
 const cpuSnapshot = () => os.cpus().reduce((sum, cpu) => {
   sum.idle += cpu.times.idle;
@@ -331,6 +335,19 @@ function placesRule() {
   return '\nTU AS LE DROIT DE LIRE, lister et chercher PARTOUT sur les lecteurs, y compris les dossiers de l’utilisateur ci-dessous. Ne refuse jamais de lire un dossier.\nDOSSIERS DE L’UTILISATEUR (chemins exacts, à utiliser tels quels) :\n' + list + '\nNe devine jamais un chemin. Pour trouver un dossier ou un fichier par son nom, appelle chercher avec le dossier Profil ; s’il n’y est pas, avec C:\\.';
 }
 
+// "Into folder X" with a folder that does not exist would turn the file into an extension-less file named X.
+function folderTrap(a, b) {
+  if (!fs.statSync(a).isFile() || !path.extname(a) || path.extname(b) || fs.existsSync(b)) return '';
+  const near = path.join(path.dirname(a), path.basename(b));
+  return 'ERREUR : le dossier de destination n’existe pas (' + b + '). ' + (fs.existsSync(near) && fs.statSync(near).isDirectory() ? 'Un dossier de ce nom existe à côté du fichier : ' + near + '. Rappelle l’outil avec ce chemin.' : 'Crée-le d’abord avec creer_dossier, puis recommence.');
+}
+
+// The model sometimes announces a file action and stops. Nudge it once, only if nothing was changed yet.
+const ACTION_ASK = /\b(deplace|copie|renomme|cree|supprime|mets|range)/;
+const ANNOUNCE = /(je vais|je verifie|je cherche|pret a|je m'en occupe|un instant)/;
+const flat = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/’/g, "'").toLowerCase();
+const WRITE_TOOLS = new Set(['creer_dossier', 'ecrire_fichier', 'deplacer', 'copier', 'supprimer']);
+
 // ---------- LM Studio loop (streaming + tool calls) ----------
 async function chat(messages, write) {
   const msgs = messages.map(m => ({ ...m }));
@@ -345,6 +362,8 @@ async function chat(messages, write) {
       console.log('[encyclo]', hits.map(h => h.title + ' (' + h.score + ')').join(' | '));
     }
   }
+  const asked = lastUser && typeof lastUser.content === 'string' ? flat(lastUser.content) : '';
+  let acted = false, nudged = false;
   for (let round = 0; round < 6; round++) {
     const send = () => fetch(LMS, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -376,14 +395,21 @@ async function chat(messages, write) {
     }
     if (n) { STATS.tps = Math.round(n / ((Date.now() - (tFirst || t0)) / 1000) * 10) / 10; STATS.last = Date.now(); STATS.ttft = tFirst - t0; console.log('[tempo] 1er mot', tFirst - t0, 'ms | total', Date.now() - t0, 'ms |', n, 'morceaux |', STATS.tps, '/s'); }
     calls = calls.filter(Boolean);
-    if (!calls.length) return;
+    if (!calls.length) {
+      if (nudged || acted || !ACTION_ASK.test(asked) || !ANNOUNCE.test(flat(text))) return;
+      nudged = true; write('\n');
+      msgs.push({ role: 'assistant', content: text }, { role: 'user', content: 'Tu as annoncé l’action sans la faire. Appelle l’outil maintenant, avec des chemins complets, puis dis le résultat.' });
+      continue;
+    }
     msgs.push({ role: 'assistant', content: text || null, tool_calls: calls.map(c => ({ id: c.id, type: 'function', function: { name: c.name, arguments: c.args } })) });
     for (const c of calls) {
       let out;
+      if (WRITE_TOOLS.has(c.name)) acted = true;
       try { const t = TOOLS[c.name]; if (!t) throw new Error('outil inconnu'); if (!PERMS[TOOL_PERM[c.name]]) throw new Error('autorisation non accordée dans l’onglet Système'); out = String(await t.run(JSON.parse(c.args || '{}'))); }
       catch (e) { out = 'ERREUR : ' + e.message; }
       console.log('[outil]', c.name, c.args, '→', out.slice(0, 120).replace(/\n/g, ' | '));
       JOURNAL.unshift({ t: Date.now(), outil: c.name, args: c.args, res: out.slice(0, 160) }); JOURNAL.length = Math.min(JOURNAL.length, 50);
+      try { fs.writeFileSync(JOURNAL_FILE, JSON.stringify(JOURNAL)); } catch (e) { console.error('[journal]', e.message); }
       msgs.push({ role: 'tool', tool_call_id: c.id, content: out });
     }
     if (text) write('\n');

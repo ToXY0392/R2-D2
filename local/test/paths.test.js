@@ -35,7 +35,7 @@ test.before(async () => {
   const port = 20000 + Math.floor(Math.random() * 20000);
   base = 'http://127.0.0.1:' + port;
   bridge = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], {
-    env: { ...process.env, R2_PORT: String(port), R2_LMS: 'http://127.0.0.1:' + fakeLms.address().port, R2_WRITE: ZONE, R2_ROOT: TMP, R2_PERMS: path.join(TMP, 'perms.json'), R2_ENCYCLO: '0', R2_LMS_CLI: path.join(TMP, 'no-lms.exe') },
+    env: { ...process.env, R2_PORT: String(port), R2_LMS: 'http://127.0.0.1:' + fakeLms.address().port, R2_WRITE: ZONE, R2_ROOT: TMP, R2_PERMS: path.join(TMP, 'perms.json'), R2_JOURNAL: path.join(TMP, 'journal.json'), R2_ENCYCLO: '0', R2_LMS_CLI: path.join(TMP, 'no-lms.exe') },
     stdio: ['ignore', 'pipe', 'pipe']
   });
   await new Promise((ok, ko) => { bridge.stdout.on('data', d => String(d).includes('R2 local ready') && ok()); setTimeout(() => ko(new Error('no start')), 10000); });
