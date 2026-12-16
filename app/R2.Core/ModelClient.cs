@@ -40,7 +40,7 @@ public sealed partial class ModelClient(HttpClient http, string baseUrl, string 
         messages.Add((JsonNode)Message("user", AboutTime().IsMatch(asked) ? text + Today() : text));
 
         var reply = new StringBuilder();
-        bool acted = false, nudged = false;
+        bool acted = false, nudged = false, changed = false, read = false;
         var forcedRound = -1;
         for (var round = 0; round < 6; round++)
         {
@@ -68,13 +68,24 @@ public sealed partial class ModelClient(HttpClient http, string baseUrl, string 
                 if (FileTools.Writes(name)) acted = true;
                 var result = tools.Run(name, arguments, text);
                 onTool?.Invoke(name, arguments, result);
+                var succeeded = !result.StartsWith("REFUS") && !result.StartsWith("ERREUR");
+                changed |= succeeded && FileTools.Writes(name);
+                read |= succeeded && name == "lire_fichier";
                 messages.Add((JsonNode)new JsonObject { ["role"] = "tool", ["tool_call_id"] = call["id"]?.GetValue<string>(), ["content"] = result });
             }
         }
+        // The model can say 'done' without having done anything: only the tools tell. A reply that
+        // followed a reading is left alone, as it quotes the document ('the invoice was sent').
+        var said = !changed && !read && ClaimsAnAction(reply.ToString()) ? NothingDone : reply.ToString();
         _history.Add(("user", text));
-        _history.Add(("assistant", reply.ToString()));
-        return reply.ToString();
+        _history.Add(("assistant", said));
+        return said;
     }
+
+    public const string NothingDone = "HUMEUR: triste\nJe n’ai rien changé : aucune action n’a été faite.";
+
+    private static bool ClaimsAnAction(string reply) =>
+        Sentences().Split(NameResolver.Flat(reply)).Any(s => Claim().IsMatch(s) && !Negation().IsMatch(s));
 
     // The model has no clock: without this it answers with the year of its training.
     // It is only added to questions about time: on file requests it made the model pick its tools less well.
@@ -116,6 +127,15 @@ public sealed partial class ModelClient(HttpClient http, string baseUrl, string 
 
     [GeneratedRegex(@"(^|, )(deplace|copie|renomme|cree|supprime|mets|range|fais une copie)\b")]
     private static partial Regex ActionAsked();
+
+    [GeneratedRegex(@"[.!?](?=\s|$)|\n")]
+    private static partial Regex Sentences();
+
+    [GeneratedRegex(@"(\b(j'ai|je l'ai|je les ai|a ete|ont ete|est|sont) (bien )?|^\s*(le |la |un |une )?(nouveau )?(dossier|fichier|copie)( \S+)? )(cree|deplace|copie|renomme|supprime|range|ecrit|duplique|ajoute|envoye|jete|mise? a la corbeille|mise? dans)(e|s|es)?\b|\bc'est fait\b")]
+    private static partial Regex Claim();
+
+    [GeneratedRegex(@"\b(pas|rien|aucune?|jamais|impossible)\b")]
+    private static partial Regex Negation();
 
     [GeneratedRegex(@"\b(date|jour|heure|mois|annee|semaine|aujourd'hui|demain|hier|quand|age)\b")]
     private static partial Regex AboutTime();
