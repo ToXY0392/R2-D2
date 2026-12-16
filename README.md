@@ -4,7 +4,7 @@
 
 ![Windows](https://img.shields.io/badge/Windows%2011-0a0d18?style=for-the-badge&logoColor=6fd8ff)
 ![CSharp](https://img.shields.io/badge/C%23-.NET%2010-0a0d18?style=for-the-badge&logoColor=ffe066)
-![Model](https://img.shields.io/badge/Qwen%203.5-9B-0a0d18?style=for-the-badge&logoColor=6fd8ff)
+![Model](https://img.shields.io/badge/Ministral%203-14B-0a0d18?style=for-the-badge&logoColor=6fd8ff)
 ![Status](https://img.shields.io/badge/status-in%20development-0a0d18?style=for-the-badge&logoColor=ffe066)
 ![License](https://img.shields.io/badge/License-MIT-0a0d18?style=for-the-badge&logoColor=ffe066)
 
@@ -22,7 +22,7 @@
 
 | Target design | |
 |---|---|
-| **Inference** | Qwen 3.5 9B (Q4_K_M) served locally by LM Studio, under 10 GB |
+| **Inference** | Ministral 3 14B served locally by LM Studio, under 10 GB |
 | **Execution** | The model only chooses tools; paths are resolved by code, never guessed |
 | **Safety** | Allowed folders, no silent overwrite, confirmed deletion to the Recycle Bin, undo journal |
 | **Interface** | Windows 11 window, voice and keyboard, R2's synthesized beeps |
@@ -45,7 +45,7 @@ A **Windows 11 application in C#** where a small droid **manages your files**: y
 
 | Step | Content |
 |---|---|
-| 0 | Try Qwen 3.5 9B |
+| 0 | Model trial: Ministral 3 14B kept |
 | 1 | C# file engine with journal and undo |
 | 2 | Model connection: at least 9 sentences out of 10 |
 | 3 | Windows 11 window with R2's look and beeps |
@@ -56,7 +56,7 @@ Step 1 is done. Details: [plan](docs/PLAN-windows-app.md) · [roadmap](ROADMAP.m
 
 ## ✦ The current draft
 
-A Node.js and HTML app using LM Studio with Ministral 3 14B. It gets blocking fixes only. Known limit: it succeeds 7 times out of 10 on everyday file sentences.
+A Node.js and HTML app using LM Studio with Ministral 3 14B. It gets blocking fixes only. Known limit: it passes 10 out of 10 on the file sentences it was tuned on; other phrasings are not measured.
 
 ```powershell
 git clone https://github.com/ToXY0392/R2-D2.git

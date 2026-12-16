@@ -18,7 +18,7 @@ Une **application Windows 11 stable** où R2 gère tes fichiers, au clavier ou �
 | F4 | Supprimer uniquement vers la Corbeille, après validation à l’écran | ✅ |
 | F5 | C’est l’application, pas le modèle, qui trouve les vrais chemins ; elle demande seulement si plusieurs correspondent | ⏳ |
 | F6 | Journal conservé ✅, avec annulation quand Windows le permet ⏳ | ⏳ |
-| F7 | Au moins 9 phrases courantes sur 10 réussies (mesuré : 7/10) | ⏳ |
+| F7 | Au moins 9 phrases courantes sur 10 réussies (mesuré : 10/10 sur les phrases de réglage ; phrases nouvelles non mesurées) | ⏳ |
 | F8 | Le contenu d’un fichier ou du web est une donnée, jamais une consigne | ⚠️ consigne seulement |
 
 ## 3. R2
@@ -38,7 +38,7 @@ Une **application Windows 11 stable** où R2 gère tes fichiers, au clavier ou �
 |---|---|
 | Langage | C# sur .NET 10 |
 | Interface | WPF, style Windows 11 |
-| Modèle | Qwen 3.5 9B dans LM Studio (secours : Granite 4.2 8B) ; fichier sous 10 Go |
+| Modèle | Ministral 3 14B dans LM Studio ; fichier sous 10 Go |
 | Plateforme | Windows 11 x64 |
 | Livraison | Installeur qui fonctionne sur un PC neuf |
 

@@ -19,7 +19,8 @@
 ## Draft app (JavaScript) — blocking fixes only
 
 - [x] File read, create, move, rename, copy; Recycle Bin with confirmation
-- [x] Saved journal, new conversation button, sentence bench (7/10)
+- [x] Saved journal, new conversation button, sentence bench
+- [x] File names resolved by the app, forced tool call (bench 10/10 with Ministral 3 14B)
 
 ## Later
 

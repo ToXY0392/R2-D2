@@ -19,7 +19,8 @@
 ## Brouillon (JavaScript) — seulement les corrections bloquantes
 
 - [x] Lire, créer, déplacer, renommer, copier ; Corbeille avec validation
-- [x] Journal conservé, bouton nouvelle conversation, banc de phrases (7/10)
+- [x] Journal conservé, bouton nouvelle conversation, banc de phrases
+- [x] Noms de fichiers résolus par l'application, appel d'outil forcé (banc 10/10 avec Ministral 3 14B)
 
 ## Plus tard
 

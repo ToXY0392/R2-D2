@@ -1,6 +1,6 @@
 # R2 for Windows 11 — project plan
 
-> Date: 2026-12-16 · Status: step 1 done ([app/](../app/README.md)). The model (step 0) is not downloaded yet.
+> Date: 2026-12-16 · Status: step 1 done ([app/](../app/README.md)). Step 0 done: Ministral 3 14B kept.
 
 ## Goal
 
