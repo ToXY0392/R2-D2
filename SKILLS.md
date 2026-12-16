@@ -15,7 +15,7 @@ How to teach him a new one: [`.claude/skills/r2-new-skill`](.claude/skills/r2-ne
 | `lister_dossier` | List a folder | `lire` |
 | `lire_fichier` | Read a text file | `lire` |
 | `chercher` | Find files by name (depth 6, 50 results) | `lire` |
-| `creer_dossier` | Create a folder in the write zone | `ecrire` |
+| `creer_dossier` | Create a folder in the allowed folders | `ecrire` |
 | `ecrire_fichier` | Write a text file (never overwrites without consent) | `ecrire` |
 | `deplacer` | Move / rename | `ecrire` |
 | `supprimer` | Recycle Bin, confirmed on screen every time | `supprimer` |

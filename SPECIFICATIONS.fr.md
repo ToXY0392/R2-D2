@@ -29,16 +29,16 @@ R2-D2 est un assistant **local** pour Windows qui prend l'apparence et le caract
 |---|---|---|
 | F1 | R2 répond en bips synthétisés ; le sens est donné par un sous-titre jaune en français | ✅ |
 | F2 | Le sous-titre apparaît mot par mot, synchronisé sur la durée des bips | ✅ |
-| F3 | 9 humeurs (joie, fier, curieux, moqueur, triste, peur, colère, cri, chuchote) visibles par l'onde et le son | ✅ |
+| F3 | Humeurs calmes (joie, fier, curieux, triste, chuchote) rendues par l’onde et le son | ✅ |
 | F4 | Aucune didascalie ni indication de ton dans les sous-titres | ✅ |
-| F5 | Saisie au clavier ; saisie vocale : envoi après 2,5 s de silence, coupure d'office à 15 s | ✅ |
+| F5 | Saisie clavier ; écoute continue via le bouton casque, chaque phrase envoyée après 2,5 s de silence | ✅ |
 | F6 | Une seule conversation continue, conservée entre les sessions | ⚠️ restauration à corriger |
-| F7 | Caractère : loyal, têtu, malicieux, chaleureux avec l'utilisateur, jamais hautain, jamais « assistant » | ✅ |
+| F7 | Calme et concis, pas de questions spontanées, Star Wars seulement à la demande | ✅ |
 
 ### 4.2 Connaissance de l'univers
 | Réf. | Exigence | État |
 |---|---|---|
-| C1 | Encyclopédie locale (Star Wars Wiki FR, ~35 000 pages) consultée à chaque question | ✅ |
+| C1 | Encyclopédie locale consultée pour les questions Star Wars | ✅ |
 | C2 | Si l'information est absente ou douteuse : « Rien dans la base de données », jamais d'invention | ✅ |
 | C3 | Mise à jour hebdomadaire incrémentale, désactivable | ✅ |
 | C4 | Banc d'essai de 30 questions : ≥ 90 % de bonnes réponses, 0 nom inventé | ⏳ Phase 1 |
@@ -47,12 +47,12 @@ R2-D2 est un assistant **local** pour Windows qui prend l'apparence et le caract
 | Réf. | Exigence | État |
 |---|---|---|
 | S1 | Lecture, liste et recherche sur tous les lecteurs présents (clés USB comprises) | ✅ |
-| S2 | Écriture, création, déplacement **uniquement** dans la zone d'écriture configurée | ✅ |
+| S2 | Écrire, créer, déplacer, renommer dans les dossiers utilisateur (hors AppData et dossiers cachés), `C:\Dev` et les autres lecteurs | ✅ |
 | S3 | Suppression **uniquement** vers la Corbeille, **après validation à l'écran à chaque fois** | ✅ |
 | S4 | Annonce des clés USB branchées / retirées | ✅ |
 | S5 | Mini Explorateur (accès rapide, lecteurs, aperçu, ouvrir, « demander à R2 ») | ✅ |
 | S6 | Journal de toutes les actions | ✅ |
-| S7 | Lecture PDF / Word / Excel ; copie clé ↔ PC | ⏳ Phase 1 |
+| S7 | Lire PDF / Word / Excel ✅ ; copier fichiers et dossiers ⏳ | ⏳ |
 | S8 | Lancer des programmes, tâches planifiées, surveillance et tri de dossiers, doublons | ⏳ Phase 2 |
 | S9 | Santé du système, notifications Windows, icône de barre des tâches, web en lecture seule | ⏳ Phase 3 |
 | S10 | Routines vocales, rapport quotidien, règles apprises, compétences enfichables | ⏳ Phase 4 |
@@ -92,7 +92,7 @@ R2-D2 est un assistant **local** pour Windows qui prend l'apparence et le caract
 | Brique | Technologie |
 |---|---|
 | Interface | `index.html` (HTML/CSS/JS, Web Audio, reconnaissance vocale du navigateur) |
-| Fenêtre | `R2.exe` (C#) → Microsoft Edge en mode application |
+| Fenêtre | `R2.exe` (C#) → Chrome en mode application (Edge en secours) |
 | Pont | `local/server.js` (Node.js, port 8787) |
 | IA | LM Studio (API compatible OpenAI, port 1234) + Ministral 3 14B Instruct Q5_K_M |
 | Encyclopédie | `local/encyclo.js` (API MediaWiki, recherche BM25) |
@@ -113,7 +113,7 @@ R2-D2 est un assistant **local** pour Windows qui prend l'apparence et le caract
 
 ## 10. Planning
 
-Voir [ROADMAP.fr.md](ROADMAP.fr.md) : Phase 0 (fait) → 1 Archives → 2 Mécano → 3 Sentinelle → 4 Copilote → 5 Retour du droïde.
+Voir [ROADMAP.fr.md](ROADMAP.fr.md).
 
 ## 11. Contraintes légales
 

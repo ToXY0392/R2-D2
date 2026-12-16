@@ -33,7 +33,7 @@ Heureusement, son module de traduction affiche chaque mot en **sous-titres jaune
 | | |
 |---|---|
 | 🔊 **Parle comme R2** | Chaque réponse est une suite de bips, sifflets et grognements synthétisés (Web Audio, aucun son de film). Le sous-titre français apparaît mot à mot, calé sur les bips. |
-| 🌌 **Connaît la galaxie** | Une copie locale du Star Wars Wiki français (~35 000 pages), consultée à chaque question, avec une table d'alias VF/VO (*Darth Vader* = *Dark Vador*). Si ce n'est pas dans les archives, R2 répond *« Rien dans la base de données »* au lieu d'inventer. |
+| 🌌 **Connaît la galaxie** | Une copie locale du Star Wars Wiki en français (~35 000 pages), consultée seulement quand tu parles de Star Wars. |
 | 🗂️ **S'occupe de tes fichiers** | Liste, lit et cherche sur tous les lecteurs (clés USB annoncées au branchement). Lit les **PDF, Word et Excel**. Trouve les doublons. N'écrit **que** dans un dossier autorisé ; ne supprime **que** vers la Corbeille, **après ton OK**. |
 | 🛰️ **Surveille le PC** | Processeur, mémoire et disques dans l'onglet Puce. Notifications Windows signées R2. |
 | 🎙️ **Écoute** | Clique sur le casque et parle ; l'écoute se coupe toute seule après 15 s. |
@@ -43,7 +43,7 @@ Heureusement, son module de traduction affiche chaque mot en **sous-titres jaune
 
 ## ✦ Épisode II — Caractère
 
-R2 est **loyal, têtu, courageux et espiègle**. Chaleureux et joueur avec toi (tu es son ami, pas un droïde de protocole), taquin à petites doses, vraiment insolent seulement avec l'Empire. Il ne sort jamais de son rôle, ne parle jamais comme un assistant, et son humeur s'affiche à l'écran, sans didascalies dans les sous-titres.
+R2 est calme et serviable : réponses courtes, pas de questions spontanées, Star Wars seulement à ta demande.
 
 ## ✦ Épisode III — Installation, une seule commande
 
@@ -54,7 +54,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
 L'installeur fait tout (et peut être relancé sans risque) :
-Node.js → LM Studio → modèle Ministral 3 14B (9,6 Go) → zone d'écriture → lecteurs de documents → interface → encyclopédie (~20 min) → `R2.exe` + raccourci **R2-D2** sur le Bureau et dans le menu Démarrer.
+Node.js → LM Studio → modèle Ministral 3 14B (9,6 Go) → dossiers autorisés → lecteurs de documents → interface → encyclopédie (~20 min) → `R2.exe` + raccourci **R2-D2** sur le Bureau et dans le menu Démarrer.
 
 Options : `-WriteRoot "D:\MonDossier"` · `-SkipEncyclo` · `-SkipModel`
 
@@ -77,7 +77,7 @@ Double-clique sur **R2-D2**. Touche le point qui pulse pour le réveiller.
 - ⌨️ **Écrire** : le bouton écran.
 - 🎙️ **Parler** : le bouton casque holo.
 - 🤖 **Centre de contrôle** : l'icône R2, en haut à gauche.
-  **R2** (nom, volume, succès, mini-jeu) · **Fichiers** (mini Explorateur) · **Puce** (modèle, vitesse, santé du PC, encyclopédie) · **Système** (autorisations, règles, langue, démarrage).
+  **R2** (nom, volume, succès, mini-jeu) · **Fichiers** (mini Explorateur) · **Puce** (modèle, vitesse, santé du PC, encyclopédie) · **Système** (autorisations, langue, thème, démarrage).
 - 🇬🇧 L'interface est en français par défaut ; passe-la en anglais dans **Système**.
 
 ## ✦ Épisode VI — Autorisations
@@ -109,7 +109,7 @@ local/exe/          lanceur R2.exe (C#), icône, raccourcis
 install.ps1         installation complète
 ```
 
-Prochaine étape : une coque native en Rust (Tauri) à la place de `R2.exe`, puis un cœur Rust derrière le même contrat testé. Voir la [roadmap](ROADMAP.fr.md).
+Objectif actuel : un gestionnaire de fichiers stable. Voir la [roadmap](ROADMAP.fr.md).
 
 ## ✦ Épisode IX — Documentation et branches
 

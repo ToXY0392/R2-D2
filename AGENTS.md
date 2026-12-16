@@ -33,7 +33,7 @@ curl http://localhost:8787/api/status                    # "lmstudio":true,"load
 - `lms.exe` missing → the user must open LM Studio once. Ask them; do not try to log in anywhere.
 - Model downloaded but not in `lms ls` → restart LM Studio (it indexes manual files only at startup).
 - `lms import` can hang: do not use it.
-- Edge is the app window (`--app=`): do not script keystrokes into it.
+- The app window is Chrome (`--app=`), Edge as a fallback: do not script keystrokes into it.
 
 ## 2. Hard rules (do not break)
 
@@ -79,4 +79,4 @@ Branches: `main` (stable) ← `dev/integration` ← `feat/*` (e.g. `feat/design`
 Work on a `feat/` branch, merge into `dev/integration`, test, then `main`.
 `main` and `dev/integration` are protected: changes only through a pull request with green tests.
 **Merging:** agents (Claude Code, GitHub Copilot) merge a PR **only when the owner explicitly says so in the chat** for that PR. They then merge it as the owner's account `ToXY0392`, with `gh pr merge <n> --merge`, after the checks are green. Never `--admin`, never a direct push to a protected branch.
-Commits: Conventional Commits (`feat:`, `fix:`, `docs:`…). Next steps: [ROADMAP.md](ROADMAP.md).
+Commits: Conventional Commits (`feat:`, `fix:`, `docs:`…). Next steps: [ROADMAP.md](ROADMAP.md). Current priority: a stable file manager; do not start automations before it.

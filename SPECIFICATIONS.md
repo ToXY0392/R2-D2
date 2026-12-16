@@ -7,7 +7,7 @@
 ## 1. Context and goal
 
 R2-D2 is a **local** Windows assistant with the look and personality of the Star Wars droid.
-**End goal:** a **manager on top of Windows**, fully automated (sort, watch, launch, back up, warn), driven by voice or keyboard, with no cloud, where the user keeps control of every power.
+**Current goal:** a stable **file manager** for the desktop, driven by voice or keyboard, running locally. Automations come afterwards.
 
 ## 2. Users
 
@@ -29,16 +29,16 @@ R2-D2 is a **local** Windows assistant with the look and personality of the Star
 |---|---|---|
 | F1 | R2 answers in synthesized beeps; meaning is given by a yellow French subtitle | ✅ |
 | F2 | The subtitle appears word by word, synced to the beep duration | ✅ |
-| F3 | 9 moods (joy, proud, curious, mocking, sad, fear, anger, scream, whisper) shown by waveform and sound | ✅ |
+| F3 | Calm moods (joy, proud, curious, sad, whisper) shown by waveform and sound | ✅ |
 | F4 | No stage directions or tone descriptions in subtitles | ✅ |
-| F5 | Keyboard input; voice input via the holo headset: sent after 2.5 s of silence, listening stops after 15 s | ✅ |
+| F5 | Keyboard input; continuous listening via the headset button, each sentence sent after 2.5 s of silence | ✅ |
 | F6 | One continuous conversation, kept between sessions | ⚠️ restore to fix |
-| F7 | Personality: loyal, stubborn, mischievous, warm with the user, never condescending, never "assistant-like" | ✅ |
+| F7 | Calm and concise, no unsolicited questions, Star Wars only when asked | ✅ |
 
 ### 4.2 Universe knowledge
 | Ref. | Requirement | Status |
 |---|---|---|
-| C1 | Local encyclopedia (French Star Wars Wiki, ~35,000 pages) searched for every question | ✅ |
+| C1 | Local encyclopedia searched for questions about Star Wars | ✅ |
 | C2 | Missing or doubtful information: « Rien dans la base de données », never invented | ✅ |
 | C3 | Weekly incremental update, can be disabled | ✅ |
 | C4 | 30-question test bench: ≥ 90 % correct, 0 invented names | ⏳ Phase 1 |
@@ -47,12 +47,12 @@ R2-D2 is a **local** Windows assistant with the look and personality of the Star
 | Ref. | Requirement | Status |
 |---|---|---|
 | S1 | Read, list and search every present drive (USB sticks included) | ✅ |
-| S2 | Write, create, move **only** inside the configured write zone | ✅ |
+| S2 | Write, create, move and rename in user folders (not AppData or dot folders), `C:\Dev` and other drives | ✅ |
 | S3 | Delete **only** to the Recycle Bin, **after on-screen confirmation every time** | ✅ |
 | S4 | Announce USB drives plugged in / removed | ✅ |
 | S5 | Mini Explorer (quick access, drives, preview, open, "ask R2") | ✅ |
 | S6 | Journal of every action | ✅ |
-| S7 | Read PDF / Word / Excel; copy USB ↔ PC | ⏳ Phase 1 |
+| S7 | Read PDF / Word / Excel ✅; copy files and folders ⏳ | ⏳ |
 | S8 | Launch programs, scheduled tasks, folder watch & sorting, duplicates | ⏳ Phase 2 |
 | S9 | System health, Windows notifications, tray icon, read-only web | ⏳ Phase 3 |
 | S10 | Voice routines, daily report, learned rules, pluggable skills | ⏳ Phase 4 |
@@ -92,7 +92,7 @@ R2-D2 is a **local** Windows assistant with the look and personality of the Star
 | Component | Technology |
 |---|---|
 | Interface | `index.html` (HTML/CSS/JS, Web Audio, browser speech recognition) |
-| Window | `R2.exe` (C#) → Microsoft Edge in app mode |
+| Window | `R2.exe` (C#) → Chrome in app mode (Edge fallback) |
 | Bridge | `local/server.js` (Node.js, port 8787) |
 | AI | LM Studio (OpenAI-compatible API, port 1234) + Ministral 3 14B Instruct Q5_K_M |
 | Encyclopedia | `local/encyclo.js` (MediaWiki API, BM25 search) |
@@ -113,7 +113,7 @@ R2-D2 is a **local** Windows assistant with the look and personality of the Star
 
 ## 10. Planning
 
-See [ROADMAP.md](ROADMAP.md) and the GitHub Project: Phase 0 (done) → 1 Archives → 2 Mechanic → 3 Sentinel → 4 Co-pilot → 5 Return of the Droid.
+See [ROADMAP.md](ROADMAP.md).
 
 ## 11. Legal
 
