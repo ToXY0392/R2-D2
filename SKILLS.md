@@ -1,14 +1,14 @@
 # R2's skills
 
-What R2 knows how to do today, and what he is learning.
+What the **current draft** can do. The Windows 11 rewrite ([plan](docs/PLAN-windows-app.md)) brings the file skills first.
 How to teach him a new one: [`.claude/skills/r2-new-skill`](.claude/skills/r2-new-skill/SKILL.md)
 
 ## ✅ Operational
 
 | Skill | What it does | Permission |
 |---|---|---|
-| Talk | Synthesized beeps + word-by-word French subtitles, 9 moods | — |
-| Listen | Holo headset: sent after 2.5 s of silence, stops after 15 s | — |
+| Talk | Synthesized beeps + word-by-word French subtitles, calm moods | — |
+| Listen | Holo headset: continuous listening, each sentence sent after 2.5 s of silence | — |
 | Lore | Local French Star Wars Wiki, BM25 search, « Rien dans la base de données » guardrail | `encyclo` |
 | Update archives | Weekly incremental update | `encyclo` |
 | `lister_lecteurs` | List drives (C:, USB, disks) with free space | `lire` |
@@ -27,18 +27,6 @@ How to teach him a new one: [`.claude/skills/r2-new-skill`](.claude/skills/r2-ne
 
 Tool and permission names are the French identifiers used in `local/server.js`.
 
-## 🛠️ Learning
+## 🛠️ Next
 
-Tracked in [ROADMAP.md](ROADMAP.md) and the GitHub Project **R2-D2 Roadmap**.
-
-| Skill | Phase |
-|---|---|
-| Read PDF / Word / Excel | 1 |
-| Copy USB ↔ PC | 1 |
-| Launch programs | 2 |
-| Scheduled tasks | 2 |
-| Folder watch & auto-sort | 2 |
-| System health (disk, RAM, temps) | 3 |
-| Windows notifications | 3 |
-| Read-only web | 3 |
-| Routines (« R2, mode travail ») | 4 |
+See [ROADMAP.md](ROADMAP.md) and the GitHub Project **R2-D2 Roadmap**: first the C# file engine (with undo), then reliable tool calls, the Windows 11 window, local voice and the installer. Automations and integrations come later.

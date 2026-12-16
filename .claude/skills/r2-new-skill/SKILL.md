@@ -3,6 +3,8 @@ name: r2-new-skill
 description: Teach R2 a new capability (a new tool he can call: read PDFs, schedule a task, watch a folder, launch a program…). Use when adding any automation skill to the local bridge.
 ---
 
+> Applies to the JavaScript draft only, which gets blocking fixes. New capabilities belong to the C# rewrite (`docs/PLAN-windows-app.md`) and wait until it is stable.
+
 # Teach R2 a new skill
 
 All R2 skills are **tools** in `local/server.js`, exposed to the model through the OpenAI-compatible `tools` API of LM Studio.

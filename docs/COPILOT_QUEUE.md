@@ -1,5 +1,7 @@
 # Copilot queue
 
+> **Closed (2026-12-16).** These tasks belonged to the JavaScript draft. Do not start work from this file; see [PLAN-windows-app.md](PLAN-windows-app.md).
+
 Roadmap issues delegated to GitHub Copilot (VS Code, Agent mode). One issue per run, one branch per issue.
 Everything not listed here stays with Claude Code (security, file-moving tools, lore accuracy, Rust core) or needs the owner (real mic, clean VM).
 

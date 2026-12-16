@@ -28,7 +28,7 @@ Heureusement, son module de traduction affiche chaque mot en **sous-titres jaune
 
 ---
 
-> **Cap :** l’application actuelle est un brouillon. Une réécriture Windows 11 stable en C# est prévue : voir le [plan](docs/PLAN-windows-app.md).
+> **Cap :** R2 devient une **application Windows 11 stable en C#** qui gère tes fichiers ([plan](docs/PLAN-windows-app.md), [roadmap](ROADMAP.fr.md)). La nouvelle application n’est pas commencée. **Tout ce qui suit décrit le brouillon actuel**, en JavaScript, qui ne reçoit plus que les corrections bloquantes.
 
 ## ✦ Épisode I — Ce que fait R2
 
@@ -36,9 +36,9 @@ Heureusement, son module de traduction affiche chaque mot en **sous-titres jaune
 |---|---|
 | 🔊 **Parle comme R2** | Chaque réponse est une suite de bips, sifflets et grognements synthétisés (Web Audio, aucun son de film). Le sous-titre français apparaît mot à mot, calé sur les bips. |
 | 🌌 **Connaît la galaxie** | Une copie locale du Star Wars Wiki en français (~35 000 pages), consultée seulement quand tu parles de Star Wars. |
-| 🗂️ **S'occupe de tes fichiers** | Liste, lit et cherche sur tous les lecteurs (clés USB annoncées au branchement). Lit les **PDF, Word et Excel**. Trouve les doublons. N'écrit **que** dans un dossier autorisé ; ne supprime **que** vers la Corbeille, **après ton OK**. |
+| 🗂️ **S'occupe de tes fichiers** | Liste, lit et cherche sur tous les lecteurs (clés USB annoncées au branchement). Lit les **PDF, Word et Excel**. Trouve les doublons. Crée, copie, déplace et renomme dans tes dossiers ; ne supprime **que** vers la Corbeille, **après ton OK**. |
 | 🛰️ **Surveille le PC** | Processeur, mémoire et disques dans l'onglet Puce. Notifications Windows signées R2. |
-| 🎙️ **Écoute** | Clique sur le casque et parle ; l'écoute se coupe toute seule après 15 s. |
+| 🎙️ **Écoute** | Clique sur le casque et parle ; chaque phrase part après une pause, et l’écoute reste active jusqu’au clic suivant. |
 | 🧠 **Se souvient** | Ta conversation survit au rechargement. |
 | 🔁 **Ne reste jamais en panne** | Si LM Studio s'arrête, R2 le relance et répond quand même. |
 | 🏆 **Cache des secrets** | Des succès, un mini-jeu de réflexes, un quiz de 10 questions… et le nom de son créateur, écrit en glyphes de droïde jusqu'à ce que tu le mérites. |
@@ -111,11 +111,11 @@ local/exe/          lanceur R2.exe (C#), icône, raccourcis
 install.ps1         installation complète
 ```
 
-Objectif actuel : un gestionnaire de fichiers stable. Voir la [roadmap](ROADMAP.fr.md).
+La suite : la réécriture en C#. Voir le [plan](docs/PLAN-windows-app.md).
 
 ## ✦ Épisode IX — Documentation et branches
 
-[SPECIFICATIONS.fr.md](SPECIFICATIONS.fr.md) cahier des charges · [SKILLS.md](SKILLS.md) ce que R2 sait faire · [ROADMAP.fr.md](ROADMAP.fr.md) où il va · [AGENTS.md](AGENTS.md) pour les agents IA · [docs/COPILOT_QUEUE.md](docs/COPILOT_QUEUE.md) tâches pour GitHub Copilot
+[SPECIFICATIONS.fr.md](SPECIFICATIONS.fr.md) cahier des charges · [SKILLS.md](SKILLS.md) ce que R2 sait faire · [ROADMAP.fr.md](ROADMAP.fr.md) où il va · [AGENTS.md](AGENTS.md) pour les agents IA · [docs/PLAN-windows-app.md](docs/PLAN-windows-app.md) le plan Windows 11
 
 `main` stable · `dev/integration` intégration · `feat/*` travail en cours. `main` et `dev/integration` ne changent que par une PR avec les tests au vert.
 

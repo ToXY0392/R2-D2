@@ -1,122 +1,58 @@
-# Specifications — R2-D2
+# Specifications — R2 for Windows 11
 
 🇬🇧 English · [🇫🇷 Français](SPECIFICATIONS.fr.md)
 
-> Version 1.0 · 2026-12-14 · Unofficial fan project · Product language: French
+> Version 2.0 · 2026-12-16 · Unofficial fan project · Product language: French
 
-> **Target architecture:** C# / .NET 10, WPF, local model under 10 GB. Sections below describe the current draft unless said otherwise; see [the plan](docs/PLAN-windows-app.md).
+## 1. Goal
 
-## 1. Context and goal
+A stable **Windows 11 application** where R2 manages your files, by keyboard or voice, running locally. The JavaScript app in this repository is a draft. Plan and steps: [docs/PLAN-windows-app.md](docs/PLAN-windows-app.md).
 
-R2-D2 is a **local** Windows assistant with the look and personality of the Star Wars droid.
-**Current goal:** a stable **file manager** for the desktop, driven by voice or keyboard, running locally. Automations come afterwards.
+## 2. Files
 
-## 2. Users
+| Ref. | Requirement | Draft |
+|---|---|---|
+| F1 | List, search and read every drive | ✅ |
+| F2 | Create, copy, move and rename in user folders (not AppData or dot folders), `C:\Dev` and other drives, without confirmation | ✅ |
+| F3 | Never overwrite silently | ✅ |
+| F4 | Delete only to the Recycle Bin, after on-screen confirmation | ✅ |
+| F5 | The application, not the model, resolves names to real paths; ask only when several match | ⏳ |
+| F6 | Saved journal of changes ✅, with undo when Windows allows it ⏳ | ⏳ |
+| F7 | At least 9 out of 10 everyday sentences succeed (measured 7/10) | ⏳ |
+| F8 | File and web content is data, never an instruction | ⚠️ prompt only |
 
-| Profile | Need |
+## 3. R2
+
+| Ref. | Requirement | Draft |
+|---|---|---|
+| R1 | Yellow (#ffe066) and holo blue (#6fd8ff), waveform, droid glyphs | ✅ |
+| R2 | Synthesized beeps with a French subtitle synced word by word | ✅ |
+| R3 | Calm and concise: no unsolicited questions, no teasing that hurts, Star Wars only when asked | ✅ |
+| R4 | Continuous listening button; speech-to-text on the PC, offline | ⏳ (draft uses the browser's online service) |
+| R5 | New conversation button | ✅ |
+| R6 | Richer R2 language: sound databases studied, licences first | ⏳ study |
+
+## 4. Technical target
+
+| Component | Choice |
 |---|---|
-| PC owner | Talk to R2, delegate file tasks and Windows routines |
-| Star Wars fan | Ask reliable questions about the universe, play (quiz, achievements) |
-| AI agent (ChatGPT, Copilot, Claude…) | Install and evolve the project from the repository name alone |
+| Language | C# on .NET 10 |
+| Interface | WPF, Windows 11 style |
+| Model | Qwen 3.5 9B in LM Studio (fallback: Granite 4.2 8B); model file under 10 GB |
+| Platform | Windows 11 x64 |
+| Delivery | Installer that works on a clean PC |
 
-## 3. Scope
+## 5. Constraints
 
-**In:** local Windows app, local AI, local encyclopedia, file tools, automations (per the roadmap), installer.
-**Out:** online service, user accounts, data sent to third parties, protected Star Wars content (logos, music, film audio, artwork, opening crawl), C-3PO voice or real-voice imitation, ships and explosions in visuals.
+- 100 % local, no API key, no subscription.
+- No password, token or key stored or published.
+- No Star Wars logos, music, film audio or artwork in the repository; no C-3PO or real-voice imitation.
+- Nothing is downloaded (models, sounds, tools) without the owner's agreement.
 
-## 4. Functional requirements
+## 6. Out of scope until the app is stable
 
-### 4.1 Dialogue
-| Ref. | Requirement | Status |
-|---|---|---|
-| F1 | R2 answers in synthesized beeps; meaning is given by a yellow French subtitle | ✅ |
-| F2 | The subtitle appears word by word, synced to the beep duration | ✅ |
-| F3 | Calm moods (joy, proud, curious, sad, whisper) shown by waveform and sound | ✅ |
-| F4 | No stage directions or tone descriptions in subtitles | ✅ |
-| F5 | Keyboard input; continuous listening via the headset button, each sentence sent after 2.5 s of silence | ✅ |
-| F6 | One continuous conversation, kept between sessions | ⚠️ restore to fix |
-| F7 | Calm and concise, no unsolicited questions, Star Wars only when asked | ✅ |
+Automations, Spotify, web use, encyclopedia, quiz, themes. See [ROADMAP.md](ROADMAP.md).
 
-### 4.2 Universe knowledge
-| Ref. | Requirement | Status |
-|---|---|---|
-| C1 | Local encyclopedia searched for questions about Star Wars | ✅ |
-| C2 | Missing or doubtful information: « Rien dans la base de données », never invented | ✅ |
-| C3 | Weekly incremental update, can be disabled | ✅ |
-| C4 | 30-question test bench: ≥ 90 % correct, 0 invented names | ⏳ Phase 1 |
+## 7. Legal
 
-### 4.3 Files and system
-| Ref. | Requirement | Status |
-|---|---|---|
-| S1 | Read, list and search every present drive (USB sticks included) | ✅ |
-| S2 | Write, create, move and rename in user folders (not AppData or dot folders), `C:\Dev` and other drives | ✅ |
-| S3 | Delete **only** to the Recycle Bin, **after on-screen confirmation every time** | ✅ |
-| S4 | Announce USB drives plugged in / removed | ✅ |
-| S5 | Mini Explorer (quick access, drives, preview, open, "ask R2") | ✅ |
-| S6 | Journal of every action | ✅ |
-| S7 | Read PDF / Word / Excel ✅; copy files and folders ⏳ | ⏳ |
-| S8 | Launch programs, scheduled tasks, folder watch & sorting, duplicates | ⏳ Phase 2 |
-| S9 | System health, Windows notifications, tray icon, read-only web | ⏳ Phase 3 |
-| S10 | Voice routines, daily report, learned rules, pluggable skills | ⏳ Phase 4 |
-
-### 4.4 Interface
-| Ref. | Requirement | Status |
-|---|---|---|
-| U1 | Colors: yellow (#ffe066) and holo blue (#6fd8ff) on a dark space background | ✅ |
-| U2 | Readable on every screen, from 1280×800 to 2560×1440 (scaling) | ✅ |
-| U3 | Control center drawer (R2 silhouette button) that shifts the conversation, hologram-style opening | ✅ |
-| U4 | Tabs: R2 (name, volume, achievements), Files, Chip (model status), System (permissions, autostart) | ✅ |
-| U5 | Achievements: "The creator" (10-question quiz), X / Y counter; more mini-games to come | ✅ / ⏳ |
-| U6 | Honors Windows "reduce animations" | ✅ |
-
-## 5. Non-functional requirements
-
-| Ref. | Requirement | Target |
-|---|---|---|
-| N1 | 100 % local, no API key, no subscription | ✅ |
-| N2 | First word on screen | < 1.5 s (measured ~0.4 s) |
-| N3 | Model throughput | ≥ 12 tokens/s on a 16 GB GPU (measured ~16) |
-| N4 | Encyclopedia search | < 50 ms (measured 1–10 ms) |
-| N5 | Minimum hardware | Windows 10 x64, 16 GB RAM, 15 GB free; recommended GPU 12–16 GB VRAM |
-| N6 | Installation | One command (`install.ps1`), re-runnable, doable by an AI agent alone |
-| N7 | Network | Only: model download, encyclopedia updates (≤ 1 request/s) |
-
-## 6. Security and permissions
-
-- Every power maps to a **permission** ticked by the user in System → Permissions; an unauthorized tool is not even offered to the model.
-- Every new permission is **off by default**.
-- Every destructive action requires **on-screen confirmation**; deletion always goes to the Recycle Bin.
-- No password, token or key is ever typed, stored or published.
-- Personal data (browser profile, settings, encyclopedia, executable) is never versioned.
-
-## 7. Technical architecture
-
-| Component | Technology |
-|---|---|
-| Interface | `index.html` (HTML/CSS/JS, Web Audio, browser speech recognition) |
-| Window | `R2.exe` (C#) → Chrome in app mode (Edge fallback) |
-| Bridge | `local/server.js` (Node.js, port 8787) |
-| AI | LM Studio (OpenAI-compatible API, port 1234) + Ministral 3 14B Instruct Q5_K_M |
-| Encyclopedia | `local/encyclo.js` (MediaWiki API, BM25 search) |
-| Installation | `install.ps1` (winget, curl, csc) |
-
-## 8. Deliverables
-
-- Public GitHub repository `ToXY0392/R2-D2`: code, installer, README (EN + FR), `AGENTS.md`, `SKILLS.md`, roadmap (EN + FR), these specifications, agent skills (`.claude/skills/`), GitHub Project "R2-D2 Roadmap".
-- Branches: `main` (stable) ← `dev/integration` ← `feat/*` (e.g. `feat/design`).
-
-## 9. Acceptance criteria (per phase)
-
-1. `install.ps1` runs without error on a fresh machine, then a second time without breaking anything.
-2. `/api/status` reports LM Studio online and the model loaded.
-3. Lore test bench at target level (C4).
-4. Every new tool: dedicated permission, journal entry, confirmation if destructive, manual test in the app.
-5. Visual check at 1280×800 and 2560×1440.
-
-## 10. Planning
-
-See [ROADMAP.md](ROADMAP.md).
-
-## 11. Legal
-
-Non-commercial fan project. Star Wars and R2-D2 are trademarks of Lucasfilm Ltd. Encyclopedia: French Star Wars Wiki, CC BY-SA 3.0, not redistributed. Model: Mistral AI, Apache 2.0. Code: MIT.
+Non-commercial fan project. Star Wars and R2-D2 are trademarks of Lucasfilm Ltd. Code: MIT.
