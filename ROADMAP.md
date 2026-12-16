@@ -10,7 +10,7 @@
 
 - [x] Step 0 — Try Qwen 3.5 9B on the current app (Ministral 3 14B kept)
 - [x] Step 1 — File engine without AI, with journal and undo ([app/](app/README.md))
-- [ ] Step 2 — Model connection, 9 out of 10 on the sentence bench
+- [x] Step 2 — Model connection and tool calls, console only (sentence bench 24/25)
 - [ ] Step 3 — Windows 11 window with R2's look, beeps and subtitles
 - [ ] Step 4 — Local speech-to-text
 - [ ] Step 5 — Installer for a clean PC

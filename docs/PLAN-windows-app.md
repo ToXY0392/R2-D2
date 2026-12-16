@@ -1,6 +1,6 @@
 # R2 for Windows 11 — project plan
 
-> Date: 2026-12-16 · Status: step 1 done ([app/](../app/README.md)). Step 0 done: Ministral 3 14B kept.
+> Date: 2026-12-16 · Status: steps 1 and 2 done ([app/](../app/README.md)); no window yet. Step 0 done: Ministral 3 14B kept.
 
 ## Goal
 
@@ -25,7 +25,7 @@ A stable Windows 11 application: R2 manages your files. The current JavaScript a
 |---|---|---|
 | 0 | Try Qwen on the current app | Done: Ministral 20/20, Qwen 3.5 9B 19/20 on the file sentence bench. Ministral kept |
 | 1 | C# file engine, no AI: list, search, copy, move, rename, recycle, journal, undo, allowed folders | All tests pass, including the path safety cases of the current app |
-| 2 | Model connection and tool calls | At least 9 sentences out of 10, over repeated runs |
+| 2 | Model connection and tool calls | Done: 24/25 on each of three runs (console). PDF, DOCX and XLSX reading not ported yet |
 | 3 | Windows 11 window with R2's look, beeps and subtitles; new conversation, confirmation inside the chat, journal | Daily use without blocking |
 | 4 | Local speech-to-text | The microphone works offline |
 | 5 | Installer | Full install succeeds on a clean PC |

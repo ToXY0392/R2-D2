@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace R2.Core;
 
-public enum ChangeKind { CreateFolder, Copy, Move, Recycle }
+public enum ChangeKind { CreateFolder, Copy, Move, Recycle, CreateFile }
 
 public sealed record Change(Guid Id, DateTimeOffset At, ChangeKind Kind, string Source, string? Destination, bool Undone = false);
 
