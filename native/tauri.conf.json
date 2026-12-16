@@ -24,6 +24,7 @@
       "../local/docs.js": "local/docs.js",
       "../local/docs-worker.js": "local/docs-worker.js",
       "../local/notify.js": "local/notify.js",
+      "../local/resolve.js": "local/resolve.js",
       "../local/alias.json": "local/alias.json",
       "../local/index.html": "local/index.html",
       "../node_modules/": "node_modules/"

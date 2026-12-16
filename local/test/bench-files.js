@@ -25,9 +25,10 @@ const CASES = [
   for (const [ask, check] of CASES) {
     reset();
     const messages = [{ role: 'user', content: sys + '\n\n---\nConversation :' }, { role: 'assistant', content: 'HUMEUR: curieux\nCompris.' }, { role: 'user', content: ask }];
-    await (await fetch(base + '/chat', { method: 'POST', body: JSON.stringify({ messages }) })).text();
+    const reply = await (await fetch(base + '/chat', { method: 'POST', body: JSON.stringify({ messages }) })).text();
     const good = await check(); if (good) ok++;
     console.log(good ? 'OK   ' : 'ÉCHEC', ask);
+    if (!good) console.log('      → ' + reply.replace(/\s+/g, ' ').slice(0, 400));
     for (const p of await (await fetch(base + '/api/pending')).json()) if (p.path.startsWith(root)) await fetch(base + '/api/confirm?id=' + p.id + '&ok=0', { method: 'POST' });
   }
   fs.rmSync(root, { recursive: true, force: true });

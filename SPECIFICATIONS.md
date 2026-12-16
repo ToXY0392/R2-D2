@@ -18,7 +18,7 @@ A stable **Windows 11 application** where R2 manages your files, by keyboard or 
 | F4 | Delete only to the Recycle Bin, after on-screen confirmation | ✅ |
 | F5 | The application, not the model, resolves names to real paths; ask only when several match | ⏳ |
 | F6 | Saved journal of changes ✅, with undo when Windows allows it ⏳ | ⏳ |
-| F7 | At least 9 out of 10 everyday sentences succeed (measured 7/10) | ⏳ |
+| F7 | At least 9 out of 10 everyday sentences succeed (measured 10/10 on the sentences used for tuning; new sentences not measured) | ⏳ |
 | F8 | File and web content is data, never an instruction | ⚠️ prompt only |
 
 ## 3. R2
@@ -38,7 +38,7 @@ A stable **Windows 11 application** where R2 manages your files, by keyboard or 
 |---|---|
 | Language | C# on .NET 10 |
 | Interface | WPF, Windows 11 style |
-| Model | Qwen 3.5 9B in LM Studio (fallback: Granite 4.2 8B); model file under 10 GB |
+| Model | Ministral 3 14B in LM Studio; model file under 10 GB |
 | Platform | Windows 11 x64 |
 | Delivery | Installer that works on a clean PC |
 

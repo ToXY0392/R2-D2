@@ -8,7 +8,7 @@
 
 ## Maintenant — Réécriture en C# (.NET 10, WPF)
 
-- [ ] Étape 0 — Essayer Qwen 3.5 9B sur l'application actuelle (secours : Granite 4.2 8B)
+- [x] Étape 0 — Essayer Qwen 3.5 9B sur l'application actuelle (Ministral 3 14B conservé)
 - [x] Étape 1 — Moteur de fichiers sans IA, avec journal et annulation ([app/](app/README.md))
 - [ ] Étape 2 — Connexion au modèle, 9 sur 10 au banc de phrases
 - [ ] Étape 3 — Fenêtre Windows 11 avec le visuel, les bips et les sous-titres de R2
@@ -19,7 +19,8 @@
 ## Brouillon (JavaScript) — seulement les corrections bloquantes
 
 - [x] Lire, créer, déplacer, renommer, copier ; Corbeille avec validation
-- [x] Journal conservé, bouton nouvelle conversation, banc de phrases (7/10)
+- [x] Journal conservé, bouton nouvelle conversation, banc de phrases
+- [x] Noms de fichiers résolus par l'application, appel d'outil forcé (banc 10/10 avec Ministral 3 14B)
 
 ## Plus tard
 
