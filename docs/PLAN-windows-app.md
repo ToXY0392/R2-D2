@@ -1,6 +1,6 @@
 # R2 for Windows 11 — project plan
 
-> Date: 2026-12-16 · Status: steps 0 to 2 done and published ([app/](../app/README.md)). The window and local speech run on `feat/csharp-window`, not published yet. Next: permissions and first-run screen. Ministral 3 14B kept.
+> Date: 2026-12-16 · Status: steps 0 to 5 done: the first viable base ([app/](../app/README.md)). Next: the installer (step 6). Ministral 3 14B kept.
 
 ## Goal
 
@@ -26,9 +26,9 @@ A stable Windows 11 application: R2 manages your files. The current JavaScript a
 | 0 | Try Qwen on the current app | Done: Ministral 20/20, Qwen 3.5 9B 19/20 on the file sentence bench. Ministral kept |
 | 1 | C# file engine, no AI: list, search, copy, move, rename, recycle, journal, undo, allowed folders | All tests pass, including the path safety cases of the current app |
 | 2 | Model connection and tool calls | Done: 24/25 on each of three runs (console). PDF, DOCX and XLSX reading not ported yet |
-| 3 | Windows 11 window with R2's look, beeps and subtitles; new conversation, confirmation inside the chat, journal, document reading | Built, in daily-use testing |
+| 3 | Windows 11 window with R2's look, beeps and subtitles; new conversation, confirmation inside the chat, journal, document reading | Done: the owner uses it |
 | 4 | Local speech-to-text, continuous listening, microphone settings | Done: the owner confirmed it works |
-| 5 | Permissions and first-run screen | An unticked power is neither offered to the model nor executed |
+| 5 | Permissions and first-run screen | Done: an unticked power is neither offered to the model nor executed |
 | 6 | Installer, start with Windows | Full install succeeds on a clean PC and ends on the first-run screen |
 
 ## Step 5 — Permissions and first-run screen

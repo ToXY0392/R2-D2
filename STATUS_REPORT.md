@@ -4,7 +4,9 @@
 
 ## Direction
 
-Rewrite as a stable Windows 11 application in C# / .NET 10 (WPF), with Ministral 3 14B: [docs/PLAN-windows-app.md](docs/PLAN-windows-app.md). **Steps 0, 1 and 2 are done** (model trial; file engine; model connection in `app/`, `dotnet test app/R2.slnx`). Step 2 bench (`dotnet run --project app/R2.Cli -- bench`): 24/25 on each of three runs; 20 of the sentences were used for tuning. Built locally and not published yet: the window (step 3, in testing), PDF, DOCX and XLSX reading, and continuous local speech-to-text (step 4, confirmed by the owner). Next: step 5 (permissions and first-run screen), then the installer (step 6). The new app has no permission boxes yet.
+Rewrite as a stable Windows 11 application in C# / .NET 10 (WPF), with Ministral 3 14B: [docs/PLAN-windows-app.md](docs/PLAN-windows-app.md). **Steps 0 to 5 are done**, the first viable base: file engine, model, window, document reading, continuous local speech-to-text, permission boxes and first-run screen (`app/`, `dotnet test app/R2.slnx`, 52 tests). Sentence bench (`dotnet run --project app/R2.Cli -- bench`): 24/25 on the last run; 20 of the sentences were used for tuning. Next: the installer (step 6).
+
+Known limits of the new app: an ambiguous sentence ("I want to find note.txt in Archive without removing it") only searches instead of copying; no installer yet, so another PC needs the .NET 10 SDK, LM Studio and both models; the undo button and the Recycle Bin acceptance button have not been clicked in tests.
 
 ## Current draft
 
