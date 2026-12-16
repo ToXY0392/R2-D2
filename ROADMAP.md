@@ -9,7 +9,7 @@
 ## Now — Rewrite in C# (.NET 10, WPF)
 
 - [ ] Step 0 — Try Qwen 3.5 9B on the current app (fallback: Granite 4.2 8B)
-- [ ] Step 1 — File engine without AI, with journal and undo
+- [x] Step 1 — File engine without AI, with journal and undo ([app/](app/README.md))
 - [ ] Step 2 — Model connection, 9 out of 10 on the sentence bench
 - [ ] Step 3 — Windows 11 window with R2's look, beeps and subtitles
 - [ ] Step 4 — Local speech-to-text
