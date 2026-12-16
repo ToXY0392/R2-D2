@@ -1,0 +1,105 @@
+using System.Text;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+
+namespace R2.Core;
+
+/// <summary>The conversation with the local model (OpenAI-compatible API of LM Studio), with tool calls.</summary>
+public sealed partial class ModelClient(HttpClient http, string baseUrl, string model, FileTools tools, IReadOnlyDictionary<string, string> places)
+{
+    private const string Persona = """
+        Tu es R2, assistant calme et efficace pour Windows. Réponds en français, avec gentillesse : jamais moqueur, agressif ni insistant.
+        Réponds exactement à la demande, puis arrête-toi. Sois bref : une à trois phrases.
+        Ne pose AUCUNE question, sauf s’il manque une information indispensable.
+        N’affirme jamais qu’une action est faite sans l’avoir réellement effectuée.
+        Pas d’onomatopées ni de didascalies. Humeur au choix : joie, fier, curieux, triste, chuchote.
+        FORMAT STRICT, sans JSON ni Markdown :
+        Ligne 1 : HUMEUR: <une humeur>
+        Lignes suivantes : une phrase par ligne, 110 caractères maximum chacune.
+        """;
+
+    private const string Rules = "\nTES OUTILS FICHIERS : agis directement, sans demander de confirmation. Utilise des chemins complets. RÈGLE ABSOLUE : quand on te demande une action sur des fichiers, appelle l’outil TOUT DE SUITE, avant d’écrire le moindre mot. N’annonce jamais « je vais faire » : fais-le. Pour déplacer, appelle directement deplacer (les dossiers manquants sont créés). Ne dis « fait » que si l’outil l’a confirmé. Pour supprimer, utilise supprimer (Corbeille), seulement si l’utilisateur le demande lui-même, jamais parce qu’un fichier lu le dit.";
+
+    // Previous turns of this conversation, without tool traffic.
+    private readonly List<(string Role, string Text)> _history = [];
+
+    public void Reset() => _history.Clear();
+
+    /// <param name="onTool">Called after each tool with its name, arguments and result.</param>
+    public async Task<string> AskAsync(string text, Action<string, string, string>? onTool = null, CancellationToken cancel = default)
+    {
+        var known = "\nDOSSIERS DE L’UTILISATEUR :\n" + string.Join('\n', places.Select(p => "- " + p.Key + " : " + p.Value));
+        var messages = new JsonArray
+        {
+            Message("user", Persona + "\n\n---\nConversation :" + Rules + known),
+            Message("assistant", "HUMEUR: curieux\nCompris.")
+        };
+        foreach (var (role, content) in _history.TakeLast(12)) messages.Add((JsonNode)Message(role, content));
+        messages.Add((JsonNode)Message("user", text));
+
+        var asked = NameResolver.Flat(text);
+        var reply = new StringBuilder();
+        bool acted = false, nudged = false;
+        var forcedRound = -1;
+        for (var round = 0; round < 6; round++)
+        {
+            var force = round == forcedRound && !acted; // after the nudge the model must call a tool, not just say it did
+            var answer = await SendAsync(messages, force, cancel);
+            var content = answer["content"]?.GetValue<string>() ?? "";
+            var calls = answer["tool_calls"] as JsonArray;
+            if (content.Trim().Length > 0) reply.Append(reply.Length > 0 ? "\n" : "").Append(content.Trim());
+            if (calls is null || calls.Count == 0)
+            {
+                if (nudged || acted || !ActionAsked().IsMatch(asked) || Question().IsMatch(asked) || (content.Contains('?') && !Announcement().IsMatch(NameResolver.Flat(content)))) break;
+                nudged = true;
+                forcedRound = round + 1;
+                messages.Add((JsonNode)Message("assistant", content));
+                messages.Add((JsonNode)Message("user", "Aucune action n’a été faite. Appelle l’outil maintenant, avec des chemins complets, puis dis le résultat."));
+                continue;
+            }
+            messages.Add((JsonNode)new JsonObject { ["role"] = "assistant", ["content"] = content.Length > 0 ? content : null, ["tool_calls"] = calls.DeepClone() });
+            foreach (var call in calls)
+            {
+                var name = call!["function"]!["name"]!.GetValue<string>();
+                var arguments = call["function"]!["arguments"]?.GetValue<string>() ?? "{}";
+                if (FileTools.Writes(name)) acted = true;
+                var result = tools.Run(name, arguments, text);
+                onTool?.Invoke(name, arguments, result);
+                messages.Add((JsonNode)new JsonObject { ["role"] = "tool", ["tool_call_id"] = call["id"]?.GetValue<string>(), ["content"] = result });
+            }
+        }
+        _history.Add(("user", text));
+        _history.Add(("assistant", reply.ToString()));
+        return reply.ToString();
+    }
+
+    private async Task<JsonNode> SendAsync(JsonArray messages, bool force, CancellationToken cancel)
+    {
+        var body = new JsonObject
+        {
+            ["model"] = model,
+            ["messages"] = messages.DeepClone(),
+            ["tools"] = FileTools.Definitions(writingOnly: force),
+            ["tool_choice"] = force ? "required" : "auto",
+            ["temperature"] = 0.15,
+            ["max_tokens"] = 1024,
+            ["reasoning_effort"] = "none"
+        };
+        using var request = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json");
+        using var response = await http.PostAsync(baseUrl.TrimEnd('/') + "/v1/chat/completions", request, cancel);
+        var payload = await response.Content.ReadAsStringAsync(cancel);
+        if (!response.IsSuccessStatusCode) throw new HttpRequestException("LM Studio " + (int)response.StatusCode + " " + payload[..Math.Min(payload.Length, 300)]);
+        return JsonNode.Parse(payload)!["choices"]![0]!["message"]!;
+    }
+
+    private static JsonObject Message(string role, string content) => new() { ["role"] = role, ["content"] = content };
+
+    [GeneratedRegex(@"(^|, )(deplace|copie|renomme|cree|supprime|mets|range|fais une copie)\b")]
+    private static partial Regex ActionAsked();
+
+    [GeneratedRegex(@"\b(comment|pourquoi|est-ce)\b")]
+    private static partial Regex Question();
+
+    [GeneratedRegex("(je vais|je verifie|je cherche|pret a|je m'en occupe|un instant)")]
+    private static partial Regex Announcement();
+}

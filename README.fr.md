@@ -35,7 +35,7 @@
 
 Une **application Windows 11 en C#** où un petit droïde **gère tes fichiers** : tu demandes, il copie, déplace, renomme et met à la Corbeille. Tout reste sur ton PC.
 
-> **Statut : commencé.** Le moteur de fichiers existe ([app/](app/README.md)) ; pas encore de fenêtre ni de connexion au modèle. Le dépôt contient aussi un [brouillon](#-le-brouillon-actuel) fonctionnel en JavaScript.
+> **Statut : commencé.** Le moteur de fichiers existe ([app/](app/README.md)) ; la connexion au modèle fonctionne en console ; pas encore de fenêtre. Le dépôt contient aussi un [brouillon](#-le-brouillon-actuel) fonctionnel en JavaScript.
 
 - 🗂️ **Fichiers** — le modèle te comprend ; l’application trouve les vrais fichiers et agit. La suppression va à la Corbeille après ton OK, et les changements sont journalisés.
 - 🔊 **Toujours R2** — bips synthétisés, sous-titres en français, jaune et bleu holo, comportement calme.
@@ -52,7 +52,7 @@ Une **application Windows 11 en C#** où un petit droïde **gère tes fichiers**
 | 4 | Transcription vocale locale |
 | 5 | Installeur pour un PC neuf |
 
-L’étape 1 est faite. Détails : [plan](docs/PLAN-windows-app.md) (en anglais) · [roadmap](ROADMAP.fr.md) · [cahier des charges](SPECIFICATIONS.fr.md).
+Les étapes 1 et 2 sont faites. Détails : [plan](docs/PLAN-windows-app.md) (en anglais) · [roadmap](ROADMAP.fr.md) · [cahier des charges](SPECIFICATIONS.fr.md).
 
 ## ✦ Le brouillon actuel
 

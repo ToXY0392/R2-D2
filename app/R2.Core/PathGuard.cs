@@ -1,7 +1,7 @@
 namespace R2.Core;
 
 /// <summary>A refused or impossible operation. The message is safe to show to the user (French).</summary>
-public sealed class FileRefusedException(string message) : Exception(message);
+public class FileRefusedException(string message) : Exception(message);
 
 /// <summary>Where R2 may write. Every path that is changed goes through <see cref="Writable"/>.</summary>
 public sealed class PathGuard

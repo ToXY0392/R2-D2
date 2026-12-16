@@ -1,14 +1,17 @@
 # R2 for Windows 11 (C#)
 
-Step 1 of the [plan](../docs/PLAN-windows-app.md): the file engine, with no AI and no window yet.
+Steps 1 and 2 of the [plan](../docs/PLAN-windows-app.md): the file engine and the model connection, with no window yet.
 
 | Project | Content |
 |---|---|
-| `R2.Core` | `FileEngine` (list, search, create folder, copy, move/rename, recycle, undo), `PathGuard` (allowed folders), `Journal`, Windows Recycle Bin |
+| `R2.Core` | `FileEngine` (list, search, create folder, copy, move/rename, recycle, undo), `PathGuard` (allowed folders), `Journal`, Windows Recycle Bin; `NameResolver` (real paths from names), `FileTools` and `ModelClient` (tool calls) |
+| `R2.Cli` | Talk to R2 in a console, or run the sentence bench |
 | `R2.Core.Tests` | xUnit tests in a temporary folder, with a fake Recycle Bin (`R2_REAL_BIN=1` also tries the real one) |
 
 ```powershell
 dotnet test app/R2.slnx
+dotnet run --project app/R2.Cli            # needs LM Studio with the model loaded
+dotnet run --project app/R2.Cli -- bench   # works only inside Desktop\R2 bench, recreated and removed
 ```
 
 Rules: nothing is overwritten; deletion goes to the Recycle Bin after confirmation and is refused on drives without one; recycled items are restored from Windows, not by `Undo`.

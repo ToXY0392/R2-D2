@@ -35,7 +35,7 @@
 
 A **Windows 11 application in C#** where a small droid **manages your files**: you ask, he copies, moves, renames and recycles. Everything runs on your PC.
 
-> **Status: started.** The file engine exists ([app/](app/README.md)); there is no window or model connection yet. The repository also holds a working [draft](#-the-current-draft) in JavaScript.
+> **Status: started.** The file engine exists ([app/](app/README.md)); the model connection works in a console; there is no window yet. The repository also holds a working [draft](#-the-current-draft) in JavaScript.
 
 - 🗂️ **Files** — the model understands you; the application finds the real files and acts. Deleting goes to the Recycle Bin after your OK, and changes are journaled.
 - 🔊 **Still R2** — synthesized beeps, French subtitles, yellow and holo blue, calm behaviour.
@@ -52,7 +52,7 @@ A **Windows 11 application in C#** where a small droid **manages your files**: y
 | 4 | Local speech-to-text |
 | 5 | Installer for a clean PC |
 
-Step 1 is done. Details: [plan](docs/PLAN-windows-app.md) · [roadmap](ROADMAP.md) · [specifications](SPECIFICATIONS.md).
+Steps 1 and 2 are done. Details: [plan](docs/PLAN-windows-app.md) · [roadmap](ROADMAP.md) · [specifications](SPECIFICATIONS.md).
 
 ## ✦ The current draft
 

@@ -52,6 +52,17 @@ public sealed class FileEngine(PathGuard guard, Journal journal, IRecycleBin bin
         return target;
     }
 
+    /// <summary>Writes a new text file. An existing file is never replaced.</summary>
+    public string CreateFile(string path, string content)
+    {
+        var target = guard.Writable(path);
+        if (Path.Exists(target)) throw new FileRefusedException("Existe déjà : " + path);
+        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+        using (var writer = new StreamWriter(new FileStream(target, FileMode.CreateNew))) writer.Write(content);
+        journal.Add(ChangeKind.CreateFile, target, target);
+        return target;
+    }
+
     /// <summary>Copies a file or folder. An existing folder as destination receives it under its own name.</summary>
     public string Copy(string source, string destination)
     {
@@ -107,11 +118,12 @@ public sealed class FileEngine(PathGuard guard, Journal journal, IRecycleBin bin
                 done = "Remis à sa place : " + back;
                 break;
             case ChangeKind.Copy:
+            case ChangeKind.CreateFile:
                 var copy = guard.Movable(last.Destination!);
                 RequireExisting(copy);
                 if (!confirm(copy)) return "Annulation refusée.";
                 bin.Send(copy);
-                done = "Copie mise à la Corbeille : " + copy;
+                done = "Mis à la Corbeille : " + copy;
                 break;
             default:
                 var folder = guard.Movable(last.Source);
