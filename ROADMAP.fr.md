@@ -14,6 +14,7 @@
 - [x] Étape 3 — Fenêtre Windows 11 avec le visuel, les bips et les sous-titres de R2 ; lecture des PDF, DOCX et XLSX
 - [x] Étape 4 — Transcription vocale locale en écoute continue
 - [x] Étape 5 — Permissions et écran de première utilisation
+- [x] Interface — panneaux de console, menu coulissant avec les réglages, animation de démarrage
 - [ ] Étape 6 — Installeur, lancement avec Windows, téléchargement des modèles (écrit ; pas essayé sur un PC neuf)
 - [ ] Étude — Bases de sons de R2 : les licences d'abord, aucun téléchargement pour l'instant
 

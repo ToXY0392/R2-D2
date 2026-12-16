@@ -1,6 +1,6 @@
 # R2 for Windows 11 — project plan
 
-> Date: 2026-12-16 · Status: steps 0 to 5 done: the first viable base ([app/](../app/README.md)). Next: the installer (step 6). Ministral 3 14B kept.
+> Date: 2026-12-16 · Status: steps 0 to 5 and the console interface done ([app/](../app/README.md)). Step 6 (installer) is built; still to succeed on a clean PC. Ministral 3 14B kept.
 
 ## Goal
 
@@ -30,6 +30,13 @@ A stable Windows 11 application: R2 manages your files. The current JavaScript a
 | 4 | Local speech-to-text, continuous listening, microphone settings | Done: the owner confirmed it works |
 | 5 | Permissions and first-run screen | Done: an unticked power is neither offered to the model nor executed |
 | 6 | Installer ([installer/](../installer/R2.iss)), start with Windows (unticked), model downloads inside R2 | Built and tried on the development PC; still to succeed on a clean PC |
+
+## Interface — the console
+
+- One shape everywhere: cut corners, a blue line doubled by a yellow one (panels, keys, cards).
+- A card on the right holds the wave and says what R2 is doing: EN VEILLE, RÉCEPTION, CALCUL EN COURS, TRANSMISSION.
+- The menu is a drawer sliding from the left; the settings are its second page.
+- R2 starts on his own with a short animation; a click or a key skips it. Windows' "show animations" setting turns the motion off.
 
 ## Step 5 — Permissions and first-run screen
 
