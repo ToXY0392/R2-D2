@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -5,7 +6,7 @@ using R2.Core;
 
 namespace R2.App;
 
-/// <summary>The microphone settings, shown as a card in the chat: device, level, trial sentence, sensitivity.</summary>
+/// <summary>The first-run and settings card in the chat: permissions, then the microphone (device, level, trial, sensitivity).</summary>
 public sealed class MicSetup : StackPanel, IDisposable
 {
     private readonly Func<Task<Transcriber>> _transcriber;
@@ -14,6 +15,9 @@ public sealed class MicSetup : StackPanel, IDisposable
     private readonly Slider _threshold = new() { Minimum = Settings.MinThreshold, Maximum = Settings.MaxThreshold, IsDirectionReversed = true };
     private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) };
     private readonly List<double> _levels = [];
+    private readonly CheckBox _read = Box("Lire et chercher dans les fichiers");
+    private readonly CheckBox _write = Box("Créer, déplacer, renommer, copier");
+    private readonly CheckBox _recycle = Box("Mettre à la Corbeille (avec confirmation)");
     private Microphone? _microphone;
 
     public event Action<Settings>? Saved;
@@ -31,8 +35,21 @@ public sealed class MicSetup : StackPanel, IDisposable
         {
             Dispose();
             IsEnabled = false;
-            Saved?.Invoke(new Settings(_devices.SelectedItem as string, _threshold.Value));
+            Saved?.Invoke(new Settings(_devices.SelectedItem as string, _threshold.Value,
+                _read.IsChecked == true, _write.IsChecked == true, _recycle.IsChecked == true, Confirmed: true));
         };
+        _read.IsChecked = current.Read;
+        _write.IsChecked = current.Write;
+        _recycle.IsChecked = current.Recycle;
+        var all = new Button { Content = "Tout cocher", Margin = new Thickness(0, 6, 0, 14), HorizontalAlignment = HorizontalAlignment.Left };
+        all.Click += (_, _) => _read.IsChecked = _write.IsChecked = _recycle.IsChecked = true;
+        var privacy = new Button { Content = "Confidentialité du micro (Windows)", Margin = new Thickness(0, 8, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
+        privacy.Click += (_, _) => Process.Start(new ProcessStartInfo("ms-settings:privacy-microphone") { UseShellExecute = true });
+        Children.Add(Text("Ce que R2 a le droit de faire"));
+        Children.Add(_read);
+        Children.Add(_write);
+        Children.Add(_recycle);
+        Children.Add(all);
         Children.Add(Text("Réglage du micro"));
         Children.Add(_devices);
         Children.Add(Text("Parle : la barre doit bouger."));
@@ -40,6 +57,7 @@ public sealed class MicSetup : StackPanel, IDisposable
         Children.Add(_status);
         Children.Add(Text("Sensibilité (vers la droite : plus sensible)"));
         Children.Add(_threshold);
+        Children.Add(privacy);
         Children.Add(save);
         Start();
     }
@@ -94,6 +112,8 @@ public sealed class MicSetup : StackPanel, IDisposable
             microphone.Deaf = false;
         }
     }
+
+    private static CheckBox Box(string label) => new() { Content = label, Foreground = Brushes.White };
 
     private static TextBlock Text(string text) => new() { Text = text, TextWrapping = TextWrapping.Wrap, Foreground = Brushes.White };
 

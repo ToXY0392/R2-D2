@@ -32,7 +32,7 @@ var engine = new FileEngine(PathGuard.ForCurrentUser(), new Journal(Path.Combine
     Console.Write($"Mettre à la Corbeille « {path} » ? [o/N] ");
     return Console.ReadLine()?.Trim().ToLowerInvariant() is "o" or "oui";
 });
-var client = new ModelClient(http, url, model, new FileTools(engine, roots), places);
+var client = new ModelClient(http, url, model, new FileTools(engine, roots) { Permissions = Settings.Load(Settings.DefaultFile) ?? new Settings() }, places);
 
 Console.WriteLine($"R2 ({model}) — « annuler », « nouveau », « quitter ».");
 while (true)

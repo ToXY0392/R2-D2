@@ -16,6 +16,9 @@ public sealed class SettingsTests : IDisposable
         Assert.Null(Settings.Load(file));
         new Settings("Casque", .01).Save(file);
         Assert.Equal(new Settings("Casque", .01), Settings.Load(file));
+        File.WriteAllText(file, """{"Microphone":"Casque","Threshold":0.01}""");
+        var old = Settings.Load(file)!;
+        Assert.True(old is { Read: true, Write: false, Recycle: false, Confirmed: false });
         File.WriteAllText(file, "abîmé");
         Assert.Null(Settings.Load(file));
     }

@@ -31,7 +31,7 @@ public sealed partial class ModelClient(HttpClient http, string baseUrl, string 
         var known = "\nDOSSIERS DE L’UTILISATEUR :\n" + string.Join('\n', places.Select(p => "- " + p.Key + " : " + p.Value));
         var messages = new JsonArray
         {
-            Message("user", Persona + "\n\n---\nConversation :" + Rules + known),
+            Message("user", Persona + "\n\n---\nConversation :" + Rules + Forbidden() + known),
             Message("assistant", "HUMEUR: curieux\nCompris.")
         };
         foreach (var (role, content) in _history.TakeLast(12)) messages.Add((JsonNode)Message(role, content));
@@ -50,6 +50,8 @@ public sealed partial class ModelClient(HttpClient http, string baseUrl, string 
             if (content.Trim().Length > 0) reply.Append(reply.Length > 0 ? "\n" : "").Append(content.Trim());
             if (calls is null || calls.Count == 0)
             {
+                // Never force a tool when the one asked for is not allowed: another one would be picked.
+                if (!tools.Allows(Recycling().IsMatch(asked) ? "supprimer" : "deplacer")) break;
                 if (nudged || acted || !ActionAsked().IsMatch(asked) || Question().IsMatch(asked) || (content.Contains('?') && !Announcement().IsMatch(NameResolver.Flat(content)))) break;
                 nudged = true;
                 forcedRound = round + 1;
@@ -73,18 +75,31 @@ public sealed partial class ModelClient(HttpClient http, string baseUrl, string 
         return reply.ToString();
     }
 
+    private string Forbidden()
+    {
+        var off = new List<string>();
+        if (!tools.Allows("lire_fichier")) off.Add("lire les fichiers");
+        if (!tools.Allows("deplacer")) off.Add("créer, déplacer, renommer ou copier");
+        if (!tools.Allows("supprimer")) off.Add("mettre à la Corbeille");
+        return off.Count == 0 ? "" : "\nNON AUTORISÉ par l’utilisateur : " + string.Join(" ; ", off) + ". Si on te le demande, dis qu’il faut cocher la permission dans « Réglages ».";
+    }
+
     private async Task<JsonNode> SendAsync(JsonArray messages, bool force, CancellationToken cancel)
     {
         var body = new JsonObject
         {
             ["model"] = model,
             ["messages"] = messages.DeepClone(),
-            ["tools"] = FileTools.Definitions(writingOnly: force),
-            ["tool_choice"] = force ? "required" : "auto",
             ["temperature"] = 0.15,
             ["max_tokens"] = 1024,
             ["reasoning_effort"] = "none"
         };
+        var offered = tools.Definitions(writingOnly: force);
+        if (offered.Count > 0)
+        {
+            body["tools"] = offered;
+            body["tool_choice"] = force ? "required" : "auto";
+        }
         using var request = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json");
         using var response = await http.PostAsync(baseUrl.TrimEnd('/') + "/v1/chat/completions", request, cancel);
         var payload = await response.Content.ReadAsStringAsync(cancel);
@@ -96,6 +111,9 @@ public sealed partial class ModelClient(HttpClient http, string baseUrl, string 
 
     [GeneratedRegex(@"(^|, )(deplace|copie|renomme|cree|supprime|mets|range|fais une copie)\b")]
     private static partial Regex ActionAsked();
+
+    [GeneratedRegex(@"\b(supprime|corbeille|jette)")]
+    private static partial Regex Recycling();
 
     [GeneratedRegex(@"\b(comment|pourquoi|est-ce)\b")]
     private static partial Regex Question();

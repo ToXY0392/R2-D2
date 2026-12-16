@@ -20,11 +20,21 @@ public sealed class FileTools(FileEngine engine, IReadOnlyList<string> roots)
         ("supprimer", "Envoie un fichier ou un dossier à la Corbeille Windows, après validation par l’utilisateur.", ["chemin"])
     ];
 
+    /// <summary>What the user ticked. Only reading until told otherwise.</summary>
+    public Settings Permissions { get; set; } = new();
+
+    public bool Allows(string name) => name switch
+    {
+        "supprimer" => Permissions.Recycle,
+        _ => Writes(name) ? Permissions.Write : Permissions.Read
+    };
+
     private static readonly HashSet<string> Writing = ["creer_dossier", "ecrire_fichier", "deplacer", "copier", "supprimer"];
 
     public static bool Writes(string name) => Writing.Contains(name);
 
-    public static JsonArray Definitions(bool writingOnly = false) => new(All.Where(t => !writingOnly || Writes(t.Name)).Select(t => (JsonNode)new JsonObject
+    /// <summary>The allowed tools only: the model never sees the others.</summary>
+    public JsonArray Definitions(bool writingOnly = false) => new(All.Where(t => Allows(t.Name) && (!writingOnly || Writes(t.Name))).Select(t => (JsonNode)new JsonObject
     {
         ["type"] = "function",
         ["function"] = new JsonObject
@@ -45,6 +55,7 @@ public sealed class FileTools(FileEngine engine, IReadOnlyList<string> roots)
     {
         try
         {
+            if (All.Any(t => t.Name == name) && !Allows(name)) return "REFUS : l’utilisateur n’a pas coché cette permission. Dis-lui qu’il peut la cocher dans « Réglages ».";
             using var json = JsonDocument.Parse(arguments.Length == 0 ? "{}" : arguments);
             string Arg(string key) => json.RootElement.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString()! : "";
             var names = new NameResolver(roots, asked);

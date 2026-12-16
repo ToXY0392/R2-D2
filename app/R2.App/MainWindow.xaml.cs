@@ -14,6 +14,7 @@ public partial class MainWindow : Window
 {
     private readonly FileEngine _engine;
     private readonly ModelClient _client;
+    private readonly FileTools _tools;
     private readonly Journal _journal;
     private readonly LmStudio _studio;
     private readonly DroidVoice _voice = new();
@@ -38,7 +39,8 @@ public partial class MainWindow : Window
         var http = new HttpClient { Timeout = TimeSpan.FromMinutes(3) };
         var url = Environment.GetEnvironmentVariable("R2_LMS") ?? "http://127.0.0.1:1234";
         var model = Environment.GetEnvironmentVariable("R2_MODEL") ?? "ministral-3-14b";
-        _client = new ModelClient(http, url, model, new FileTools(_engine, UserFolders.SearchRoots), UserFolders.Places);
+        _tools = new FileTools(_engine, UserFolders.SearchRoots) { Permissions = _settings ?? new Settings() };
+        _client = new ModelClient(http, url, model, _tools, UserFolders.Places);
         _studio = new LmStudio(http, url, model, Environment.GetEnvironmentVariable("R2_LMS_KEY") ?? "ministral-3-14b-instruct-2512");
         Closing += (_, _) =>
         {
@@ -49,8 +51,8 @@ public partial class MainWindow : Window
         // The model is loaded as soon as the window opens, so the first request does not wait.
         Loaded += async (_, _) =>
         {
-            // First launch: the microphone is set up first.
-            if (_settings is null) ShowMicSetup();
+            // First launch: permissions and microphone come first.
+            if (_settings is not { Confirmed: true }) ShowMicSetup();
             await RunAsync(async () => await EnsureModelAsync() ? "" : ModelMissing);
         };
     }
@@ -176,7 +178,7 @@ public partial class MainWindow : Window
     {
         await Task.Delay(TimeSpan.FromSeconds(10));
         if (microphone != _microphone || loudest() >= (_settings ?? new Settings()).Threshold) return;
-        Add(Line("Je n’entends presque rien. Ouvre « Micro » pour choisir l’entrée et régler la sensibilité."), "R2Bubble", HorizontalAlignment.Left, "Yellow");
+        Add(Line("Je n’entends presque rien. Ouvre « Réglages » pour choisir l’entrée et régler la sensibilité."), "R2Bubble", HorizontalAlignment.Left, "Yellow");
     }
 
     private async Task OnHeardAsync(Microphone microphone, float[] samples)
@@ -236,6 +238,7 @@ public partial class MainWindow : Window
         setup.Saved += settings =>
         {
             _settings = settings;
+            _tools.Permissions = settings;
             try
             {
                 settings.Save(Settings.DefaultFile);
