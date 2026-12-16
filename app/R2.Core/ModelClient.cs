@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
@@ -31,7 +32,7 @@ public sealed partial class ModelClient(HttpClient http, string baseUrl, string 
         var known = "\nDOSSIERS DE L’UTILISATEUR :\n" + string.Join('\n', places.Select(p => "- " + p.Key + " : " + p.Value));
         var messages = new JsonArray
         {
-            Message("user", Persona + "\n\n---\nConversation :" + Rules + Forbidden() + known),
+            Message("user", Persona + "\n\n---\nConversation :" + Rules + Forbidden() + known + Today()),
             Message("assistant", "HUMEUR: curieux\nCompris.")
         };
         foreach (var (role, content) in _history.TakeLast(12)) messages.Add((JsonNode)Message(role, content));
@@ -74,6 +75,9 @@ public sealed partial class ModelClient(HttpClient http, string baseUrl, string 
         _history.Add(("assistant", reply.ToString()));
         return reply.ToString();
     }
+
+    // The model has no clock: without this it answers with the year of its training.
+    private static string Today() => "\nNOUS SOMMES LE " + DateTime.Now.ToString("dddd d MMMM yyyy, HH:mm", CultureInfo.GetCultureInfo("fr-FR")) + ".";
 
     private string Forbidden()
     {

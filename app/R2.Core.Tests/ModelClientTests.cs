@@ -73,6 +73,14 @@ public sealed class ModelClientTests : IDisposable
     }
 
     [Fact]
+    public async Task The_model_is_told_the_date()
+    {
+        var fake = new FakeModel(Text("Bonjour."));
+        await Client(fake).AskAsync("Quelle année sommes-nous ?");
+        Assert.Contains(DateTime.Now.Year.ToString(), fake.Requests[0]["messages"]![0]!["content"]!.GetValue<string>());
+    }
+
+    [Fact]
     public async Task A_question_is_not_forced_into_an_action()
     {
         var fake = new FakeModel(Text("Il suffit d’un clic droit."));
