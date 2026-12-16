@@ -12,7 +12,7 @@ A stable Windows 11 application: R2 manages your files. The current JavaScript a
 |---|---|
 | Language | C# on .NET 10 (long-term support) |
 | Interface | WPF with the Windows 11 style |
-| Model | Qwen 3.5 9B (Q4_K_M, about 6.2 GB, to confirm), in LM Studio at first. Fallback: Granite 4.2 8B. Model file under 10 GB |
+| Model | Ministral 3 14B (9.6 GB), in LM Studio at first. Model file under 10 GB |
 | R2 | Keep the look (yellow and holo blue, waveform, droid glyphs), the synthesized beeps, the subtitles and the calm behaviour |
 
 ## Design rule
@@ -23,7 +23,7 @@ A stable Windows 11 application: R2 manages your files. The current JavaScript a
 
 | Step | Content | Done when |
 |---|---|---|
-| 0 | Try Qwen on the current app | Bench result compared with 7/10 |
+| 0 | Try Qwen on the current app | Done: Ministral 20/20, Qwen 3.5 9B 19/20 on the file sentence bench. Ministral kept |
 | 1 | C# file engine, no AI: list, search, copy, move, rename, recycle, journal, undo, allowed folders | All tests pass, including the path safety cases of the current app |
 | 2 | Model connection and tool calls | At least 9 sentences out of 10, over repeated runs |
 | 3 | Windows 11 window with R2's look, beeps and subtitles; new conversation, confirmation, journal | Daily use without blocking |
@@ -45,6 +45,6 @@ Automations, Spotify, web use, encyclopedia, quiz, themes. They stay in the road
 
 ## Risks
 
-- Qwen is not tested yet.
+- Qwen 3.5 9B was tested on 10 file sentences only; Granite 4.2 was not tested.
 - A rewrite takes longer than a fix; the current app gets only blocking fixes meanwhile.
 - WPF has no built-in web speech: voice depends on step 4.
