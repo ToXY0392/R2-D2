@@ -33,6 +33,8 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        // The wave keeps the same place on a small window and on a full screen.
+        SizeChanged += (_, _) => Holo.WaveY = Math.Max(120, ActualHeight * .18);
         var data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "R2");
         Directory.CreateDirectory(data);
         _journal = new Journal(Path.Combine(data, "journal.json"));
@@ -117,9 +119,9 @@ public partial class MainWindow : Window
     private async Task<bool> EnsureModelAsync()
     {
         if (await _studio.IsReadyAsync()) return true;
-        await Dispatcher.InvokeAsync(() => Busy.Text = "R2 démarre LM Studio et charge le modèle, patiente…");
+        await Dispatcher.InvokeAsync(() => Busy.Text = "R2-D2 démarre LM Studio et charge le modèle, patiente…");
         var ready = await _studio.EnsureAsync();
-        await Dispatcher.InvokeAsync(() => Busy.Text = "R2 réfléchit…");
+        await Dispatcher.InvokeAsync(() => Busy.Text = "R2-D2 réfléchit…");
         return ready;
     }
 
@@ -148,7 +150,7 @@ public partial class MainWindow : Window
         }
         CloseMicSetup();
         ListenButton.IsEnabled = false;
-        ListenButton.Content = "Préparation…";
+        ShowListening("Préparation…");
         try
         {
             await LoadTranscriberAsync();
@@ -156,7 +158,7 @@ public partial class MainWindow : Window
             var device = Math.Max(0, Microphone.Devices().ToList().IndexOf(settings.Microphone ?? ""));
             var microphone = new Microphone(device, settings.Threshold) { Deaf = _working || _speaking };
             microphone.Heard += samples => Dispatcher.InvokeAsync(() => OnHeardAsync(microphone, samples));
-            microphone.Hearing += hearing => Dispatcher.InvokeAsync(() => ListenButton.Content = hearing ? "Je t’entends…" : Listening);
+            microphone.Hearing += hearing => Dispatcher.InvokeAsync(() => ShowListening(hearing ? "Je t’entends…" : Listening));
             var loudest = 0.0;
             microphone.Level += level =>
             {
@@ -170,12 +172,12 @@ public partial class MainWindow : Window
             var mood = DroidVoice.Of("curieux");
             if (!_speaking) Holo.Play(_voice.Speak(mood, "oui", opening: false), mood);
             _ = WarnIfSilentAsync(microphone, () => loudest);
-            ListenButton.Content = Listening;
+            ShowListening(Listening);
         }
         // The audio and speech libraries raise their own exception types: any failure is shown.
         catch (Exception error)
         {
-            ListenButton.Content = "Écouter";
+            ShowListening("Écouter");
             Add(Line("Écoute impossible : " + error.Message), "R2Bubble", HorizontalAlignment.Left, "Yellow");
         }
         finally
@@ -197,9 +199,9 @@ public partial class MainWindow : Window
         microphone.Deaf = true;
         try
         {
-            ListenButton.Content = "Je transcris…";
+            ShowListening("Je transcris…");
             var text = await Task.Run(() => _transcriber!.TranscribeAsync(samples));
-            if (microphone == _microphone) ListenButton.Content = Listening;
+            if (microphone == _microphone) ShowListening(Listening);
             if (text.Length == 0) Add(Line("Je n’ai pas compris."), "R2Bubble", HorizontalAlignment.Left);
             if (text.Length == 0 || microphone != _microphone || _working) return;
             Add(Line(text), "UserBubble", HorizontalAlignment.Right);
@@ -217,6 +219,16 @@ public partial class MainWindow : Window
 
     private const string Listening = "J’écoute (arrêter)";
 
+    // The microphone turns yellow while R2 listens, and the empty field says what it is doing.
+    private void ShowListening(string state)
+    {
+        var off = state == "Écouter";
+        ListenButton.Foreground = (Brush)FindResource(off ? "Holo" : "Yellow");
+        ListenButton.ToolTip = state;
+        AutomationProperties.SetName(ListenButton, state);
+        Hint.Text = off ? "Écris à R2-D2…" : state;
+    }
+
     // R2 does not listen to itself.
     private void Hearing()
     {
@@ -227,7 +239,7 @@ public partial class MainWindow : Window
     {
         _microphone?.Dispose();
         _microphone = null;
-        ListenButton.Content = "Écouter";
+        ShowListening("Écouter");
         Level.Visibility = Visibility.Collapsed;
     }
 
@@ -252,7 +264,7 @@ public partial class MainWindow : Window
             try
             {
                 settings.Save(Settings.DefaultFile);
-                Add(Line("Réglage enregistré. Clique sur « Écouter » pour me parler."), "R2Bubble", HorizontalAlignment.Left);
+                Add(Line("Réglage enregistré. Clique sur le micro pour me parler."), "R2Bubble", HorizontalAlignment.Left);
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException)
             {
@@ -354,8 +366,8 @@ public partial class MainWindow : Window
             BorderThickness = new Thickness(border is null ? 0 : 1),
             CornerRadius = new CornerRadius(8),
             Padding = new Thickness(12, 8, 12, 8),
-            Margin = new Thickness(side == HorizontalAlignment.Left ? 0 : 48, 0, side == HorizontalAlignment.Left ? 48 : 0, 8),
-            HorizontalAlignment = side
+            Margin = new Thickness(0, 0, 0, 10),
+            HorizontalAlignment = HorizontalAlignment.Center
         });
         Scroll.ScrollToEnd();
     }
@@ -368,8 +380,7 @@ public partial class MainWindow : Window
         Hearing();
         var found = Regex.Match(reply, @"HUMEUR\s*:\s*(\w+)");
         var mood = DroidVoice.Of(found.Success ? NameResolver.Flat(found.Groups[1].Value) : "curieux");
-        // Markdown marks are not rendered.
-        var lines = Regex.Replace(reply.Replace("*", "").Replace("`", ""), @"(?m)^\s*HUMEUR\s*:.*$", "")
+        var lines = Subtitle.Clean(Regex.Replace(reply, @"(?m)^\W*HUMEUR\s*:.*$", ""))
             .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         for (var i = 0; i < lines.Length && speech == _speech; i++)
         {
