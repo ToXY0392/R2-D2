@@ -16,6 +16,19 @@
                 </DataTrigger>
             </Style.Triggers>
         </Style>
+        <ContextMenu x:Key="ItemMenu" Opened="OnMenuOpened">
+            <MenuItem Header="Ouvrir" InputGestureText="Entrée" Click="OnOpen" Tag="one" />
+            <Separator />
+            <MenuItem Header="Couper" InputGestureText="Ctrl+X" Click="OnCut" Tag="some" />
+            <MenuItem Header="Copier" InputGestureText="Ctrl+C" Click="OnCopy" Tag="some" />
+            <MenuItem Header="Coller" InputGestureText="Ctrl+V" Click="OnPaste" Tag="paste" />
+            <Separator />
+            <MenuItem Header="Nouveau dossier" InputGestureText="Ctrl+Maj+N" Click="OnNewFolder" />
+            <MenuItem Header="Renommer" InputGestureText="F2" Click="OnRename" Tag="one" />
+            <MenuItem Header="Mettre à la Corbeille" InputGestureText="Suppr" Click="OnRecycle" Tag="some" />
+            <Separator />
+            <MenuItem Header="Annuler la dernière action" InputGestureText="Ctrl+Z" Click="OnUndo" />
+        </ContextMenu>
     </UserControl.Resources>
         <DockPanel>
             <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
@@ -26,6 +39,18 @@
                 <ComboBox x:Name="SortBox" DockPanel.Dock="Right" Width="130" Margin="8,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="Trier par" />
                 <TextBox x:Name="Address" Margin="10,0,0,0" VerticalAlignment="Center" FontSize="15" KeyDown="OnAddress" AutomationProperties.Name="Adresse" />
             </DockPanel>
+            <!-- Questions are asked here: the chat is hidden behind the drawer. -->
+            <r2:HoloFrame x:Name="Prompt" DockPanel.Dock="Bottom" Margin="0,8,0,0" Visibility="Collapsed">
+                <StackPanel Margin="12">
+                    <TextBlock x:Name="Question" TextWrapping="Wrap" />
+                    <TextBox x:Name="Answer" Margin="0,8,0,0" AutomationProperties.Name="Nom" />
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <Button x:Name="YesButton" Click="OnYes" Margin="0,0,8,0" />
+                        <Button Content="Annuler" Click="OnNo" />
+                    </StackPanel>
+                </StackPanel>
+            </r2:HoloFrame>
+            <TextBlock x:Name="Notice" DockPanel.Dock="Bottom" Margin="2,6,0,0" Foreground="{StaticResource Yellow}" TextWrapping="Wrap" Visibility="Collapsed" />
             <TextBlock x:Name="Status" DockPanel.Dock="Bottom" Margin="2,8,0,0" Foreground="{StaticResource Holo}" TextTrimming="CharacterEllipsis" />
 
             <Grid>
@@ -40,7 +65,7 @@
                 <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Background="Transparent" />
                 <r2:HoloFrame Grid.Column="2">
                     <Grid Margin="8">
-                        <ListView x:Name="Details" Background="Transparent" MouseDoubleClick="OnOpen" GridViewColumnHeader.Click="OnHeader" AutomationProperties.Name="Contenu">
+                        <ListView x:Name="Details" SelectionMode="Extended" ContextMenu="{StaticResource ItemMenu}" PreviewMouseDown="OnListPressed" Background="Transparent" MouseDoubleClick="OnOpen" GridViewColumnHeader.Click="OnHeader" AutomationProperties.Name="Contenu">
                             <ListView.View>
                                 <GridView>
                                     <GridViewColumn Header="Nom" Width="210">
@@ -59,7 +84,7 @@
                                 </GridView>
                             </ListView.View>
                         </ListView>
-                        <ListBox x:Name="Icons" Visibility="Collapsed" Background="Transparent" MouseDoubleClick="OnOpen" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Contenu">
+                        <ListBox x:Name="Icons" SelectionMode="Extended" ContextMenu="{StaticResource ItemMenu}" PreviewMouseDown="OnListPressed" Visibility="Collapsed" Background="Transparent" MouseDoubleClick="OnOpen" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Contenu">
                             <ListBox.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <WrapPanel />

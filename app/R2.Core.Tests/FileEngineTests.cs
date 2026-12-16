@@ -32,6 +32,29 @@ public sealed class FileEngineTests : IDisposable
         _engine = new FileEngine(guard, _journal, new FakeBin(store), _ => _accept);
     }
 
+    [Fact]
+    public void A_taken_name_gets_a_number()
+    {
+        File.WriteAllText(Path.Combine(_zone, "a.txt"), "1");
+        Directory.CreateDirectory(Path.Combine(_zone, "v1.2"));
+        Assert.Equal(Path.Combine(_zone, "a (2).txt"), FileEngine.FreeName(_zone, "a.txt", isFolder: false));
+        Assert.Equal(Path.Combine(_zone, "v1.2 (2)"), FileEngine.FreeName(_zone, "v1.2", isFolder: true));
+        Assert.Equal(Path.Combine(_zone, "b.txt"), FileEngine.FreeName(_zone, "b.txt", isFolder: false));
+    }
+
+    [Fact]
+    public void Rename_may_drop_the_extension_never_overwrites_and_can_be_undone()
+    {
+        var a = Path.Combine(_zone, "a.txt");
+        File.WriteAllText(a, "1");
+        File.WriteAllText(Path.Combine(_zone, "b.txt"), "2");
+        Assert.Throws<FileRefusedException>(() => _engine.Rename(a, "b.txt"));
+        Assert.Throws<FileRefusedException>(() => _engine.Rename(a, @"..\a.txt"));
+        Assert.Equal(Path.Combine(_zone, "notes"), _engine.Rename(a, "notes"));
+        _engine.Undo();
+        Assert.True(File.Exists(a));
+    }
+
     public void Dispose()
     {
         // Junctions first, so that the cleanup never follows them.
