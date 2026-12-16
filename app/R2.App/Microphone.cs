@@ -12,6 +12,9 @@ public sealed class Microphone : IDisposable
 
     public event Action<float[]>? Heard;
 
+    /// <summary>Loudness of the latest 50 ms, from 0 to 1.</summary>
+    public event Action<double>? Level;
+
     /// <summary>Raised when a voice starts or stops being picked up.</summary>
     public event Action<bool>? Hearing;
 
@@ -24,6 +27,9 @@ public sealed class Microphone : IDisposable
         {
             if (Deaf) { _segmenter.Reset(); return; }
             var samples = MemoryMarshal.Cast<byte, short>(e.Buffer.AsSpan(0, e.BytesRecorded));
+            double sum = 0;
+            foreach (var sample in samples) sum += sample / 32768.0 * (sample / 32768.0);
+            Level?.Invoke(Math.Sqrt(sum / Math.Max(1, samples.Length)));
             var before = _segmenter.Hearing;
             foreach (var utterance in _segmenter.Feed(samples)) Heard?.Invoke(utterance);
             if (_segmenter.Hearing != before) Hearing?.Invoke(_segmenter.Hearing);

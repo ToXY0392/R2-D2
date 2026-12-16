@@ -125,6 +125,7 @@ public partial class MainWindow : Window
             _microphone.Dispose();
             _microphone = null;
             ListenButton.Content = "Écouter";
+            Level.Visibility = Visibility.Collapsed;
             return;
         }
         ListenButton.IsEnabled = false;
@@ -135,8 +136,19 @@ public partial class MainWindow : Window
             var microphone = new Microphone { Deaf = _working || _speaking };
             microphone.Heard += samples => Dispatcher.InvokeAsync(() => OnHeardAsync(microphone, samples));
             microphone.Hearing += hearing => Dispatcher.InvokeAsync(() => ListenButton.Content = hearing ? "Je t’entends…" : Listening);
+            var loudest = 0.0;
+            microphone.Level += level =>
+            {
+                loudest = Math.Max(loudest, level);
+                // The square root makes a quiet voice visible.
+                Dispatcher.InvokeAsync(() => Level.Value = Math.Min(1, Math.Sqrt(level * 10)));
+            };
             microphone.Start();
             _microphone = microphone;
+            Level.Visibility = Visibility.Visible;
+            var mood = DroidVoice.Of("curieux");
+            if (!_speaking) Holo.Play(_voice.Speak(mood, "oui", opening: false), mood);
+            _ = WarnIfSilentAsync(microphone, () => loudest);
             ListenButton.Content = Listening;
         }
         // The audio and speech libraries raise their own exception types: any failure is shown.
@@ -149,6 +161,13 @@ public partial class MainWindow : Window
         {
             ListenButton.IsEnabled = true;
         }
+    }
+
+    private async Task WarnIfSilentAsync(Microphone microphone, Func<double> loudest)
+    {
+        await Task.Delay(TimeSpan.FromSeconds(10));
+        if (microphone != _microphone || loudest() >= .006) return;
+        Add(Line("Je n’entends presque rien. Dans Windows : Paramètres, Son, Entrée : choisis le bon micro et monte son volume."), "R2Bubble", HorizontalAlignment.Left, "Yellow");
     }
 
     private async Task OnHeardAsync(Microphone microphone, float[] samples)
@@ -206,6 +225,7 @@ public partial class MainWindow : Window
     {
         SetBusy(true);
         _speech++;
+        _speaking = false;
         try
         {
             var reply = await Task.Run(work);
