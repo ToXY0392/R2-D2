@@ -28,3 +28,5 @@ Thumbs.db
 # .NET
 app/**/bin/
 app/**/obj/
+
+installer/out/

@@ -14,7 +14,8 @@
 - [x] Step 3 — Windows 11 window with R2's look, beeps and subtitles; PDF, DOCX and XLSX reading
 - [x] Step 4 — Local speech-to-text with continuous listening
 - [x] Step 5 — Permissions and first-run screen
-- [ ] **Next:** Step 6 — Installer for a clean PC, start with Windows
+- [x] Interface — console panels, menu drawer with the settings, start-up animation
+- [ ] Step 6 — Installer, start with Windows, model downloads (built; not tried on a clean PC)
 - [ ] Study — R2 sound databases: licences first, no download yet
 
 ## Draft app (JavaScript) — blocking fixes only

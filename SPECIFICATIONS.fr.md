@@ -32,6 +32,7 @@ Une **application Windows 11 stable** où R2 gère tes fichiers, au clavier ou �
 | R4 | Bouton d’écoute continue ; transcription sur le PC, hors ligne | ⏳ (le brouillon utilise le service en ligne du navigateur) | ✅ |
 | R5 | Bouton nouvelle conversation | ✅ | ✅ |
 | R6 | Langage de R2 plus riche : bases de sons à étudier, licences d’abord | ⏳ étude | ⏳ étude |
+| R7 | Interface console : une seule forme à coins coupés, menu coulissant, carte d’état, démarrage automatique ; aucun mouvement si les animations de Windows sont désactivées | — | ✅ |
 
 ## 4. Cible technique
 
