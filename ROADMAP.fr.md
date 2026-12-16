@@ -22,6 +22,7 @@
 - [x] Assistant calme : pas de questions spontanées, pas de Star Wars sans demande
 - [x] `R2.exe` ouvre R2 dans sa propre fenêtre Chrome
 - [x] Copier des fichiers et des dossiers (#74)
+- [x] Bouton « nouvelle conversation »
 - [ ] Comparaison de modèles sous 10 Go : Qwen 3.5 9B et Granite 4.2 8B face au Ministral 3 14B actuel (#87)
 - [ ] Actions fiables : relance quand R2 annonce une action sans la faire
 - [x] Banc d'essai de phrases courantes (7/10 le 2026-12-16, objectif 9/10)

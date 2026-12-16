@@ -30,6 +30,7 @@ main{position:relative;height:100%;display:flex;flex-direction:column;align-item
 @media(prefers-reduced-motion:reduce){#bub,#bub::after{animation:none}}
 #drw{position:fixed;top:14px;left:14px;width:44px;height:44px;border:0;border-radius:10px;background:#0a0d18aa;cursor:pointer;z-index:3;display:grid;place-items:center}
 #drw svg{width:22px;height:22px;fill:none;stroke:#6fd8ff;stroke-width:2;stroke-linecap:round}
+#newc{position:fixed;top:14px;left:118px;width:44px;height:44px;border:0;border-radius:10px;background:#0a0d18aa;cursor:pointer;z-index:3;display:grid;place-items:center}#newc svg{width:22px;height:22px;fill:none;stroke:#6fd8ff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#newc:focus-visible{outline:2px solid #ffe066;outline-offset:2px}
 #mute{position:fixed;top:14px;left:66px;width:44px;height:44px;border:0;border-radius:10px;background:#0a0d18aa;cursor:pointer;z-index:3;display:grid;place-items:center}
 #mute svg{width:22px;height:22px;fill:none;stroke:#6fd8ff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #mute .off,#mute[aria-pressed=true] .on{display:none}#mute[aria-pressed=true] .off{display:inline}#mute[aria-pressed=true] svg{stroke:#ff6a5d}
@@ -120,7 +121,7 @@ main{position:relative;height:100%;display:flex;flex-direction:column;align-item
 /* Interface adaptable */
 #panel{width:clamp(300px,30vw,400px)}
 main{transition:margin .25s}@media(min-width:901px){body.docked #scrim{display:none}body.docked main{margin-left:clamp(380px,34vw,500px);padding-right:calc(240px*var(--ui,1))}body.docked #log{width:min(100%,860px)!important}body.docked #kb{left:calc(clamp(380px,34vw,500px) + 24px)}}
-@media(max-width:900px){#bar{transform:scale(.8);transform-origin:bottom right;right:10px!important;bottom:10px!important}#mute{left:62px}}
+@media(max-width:900px){#bar{transform:scale(.8);transform-origin:bottom right;right:10px!important;bottom:10px!important}#mute{left:62px}#newc{left:110px}}
 @media(max-height:620px){#bar{transform:scale(.75);transform-origin:bottom right}}
 #panel{position:fixed;top:0;left:0;bottom:0;width:min(320px,86vw);background:radial-gradient(ellipse at 50% 30%,#16233a,#060a14 75%);border-right:1px solid #6fd8ff33;box-shadow:8px 0 30px #000a;padding:24px 20px;z-index:5;transform:translateX(-100%);transition:transform .3s ease;display:flex;flex-direction:column;gap:10px}
 #panel{overflow-y:auto}
@@ -277,6 +278,7 @@ body{background:var(--theme-bg);color:var(--theme-text)}
 <div id="st"></div>
 </main>
 <button type="button" id="mute" aria-pressed="false" aria-label="Couper le son"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/><path class="off" d="M16 9l5 6M21 9l-5 6"/></svg></button>
+<button type="button" id="newc" aria-label="Nouvelle conversation" title="Nouvelle conversation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg></button>
 <button type="button" id="drw" aria-label="Paramètres" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9.5a5 5 0 0 1 10 0z"/><circle cx="12" cy="6.6" r="1.1"/><path d="M7.5 9.5v9.5h9V9.5M10 12.5h4M10 15.5h1.5M4.5 10.5h3M16.5 10.5h3M5.5 10.5v9M18.5 10.5v9M4 19.5h3M17 19.5h3M10.5 19v1.5h3V19"/></svg></button>
 <div id="scrim" hidden></div>
 <aside id="panel" aria-label="Centre de contrôle" inert>
@@ -386,7 +388,7 @@ const st=$('st'),cv=$('cv'),cx=cv.getContext('2d'),log=$('log');let sub=null;
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const UI_EN={
  'Écrire à R2':'Write to R2','Message à R2':'Message to R2','Envoyer':'Send',
- 'Affichage':'Display','Encyclopédie Star Wars':'Star Wars encyclopedia','Parler à R2 (écoute en continu)':'Talk to R2 (continuous listening)',
+ 'Affichage':'Display','Encyclopédie Star Wars':'Star Wars encyclopedia','Nouvelle conversation':'New conversation','Parler à R2 (écoute en continu)':'Talk to R2 (continuous listening)',
  'Couper le son':'Mute','Remettre le son':'Unmute','Paramètres':'Settings',
  'Centre de contrôle':'Control center','Fermer le tiroir':'Close panel','Sections':'Sections',
  'Fichiers':'Files','Puce':'Chip','Système':'System',
@@ -604,6 +606,8 @@ function glyph(ch){
  if(c%5===0){const d=document.createElementNS('http://www.w3.org/2000/svg','circle');d.setAttribute('cx',x>10?5:15);d.setAttribute('cy',20);d.setAttribute('r',1.4);s.appendChild(d)}
  s.appendChild(p);return s;
 }
+// New conversation: forget the history (name, settings and achievements are kept).
+document.getElementById('newc').addEventListener('click',()=>{if(busy)return;hist.length=0;ls.set('r2_hist','[]');inQuiz=false;renderLog();st.textContent=''});
 new MutationObserver(()=>{log.scrollTop=log.scrollHeight}).observe(log,{childList:true,subtree:true,characterData:true}); // always show the last line
 function bubble(cls){const d=document.createElement('div');d.className='msg '+cls;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
 // Main emotions: color + label
