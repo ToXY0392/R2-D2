@@ -1,0 +1,48 @@
+using R2.Core;
+using Xunit;
+
+namespace R2.Core.Tests;
+
+public sealed class NameResolverTests : IDisposable
+{
+    private readonly string _zone = Directory.CreateTempSubdirectory("r2names-").FullName;
+    private readonly string _bench;
+
+    public NameResolverTests()
+    {
+        _bench = Path.Combine(_zone, "R2 bench");
+        Directory.CreateDirectory(Path.Combine(_bench, "Archive"));
+        File.WriteAllText(Path.Combine(_bench, "note.txt"), "n");
+    }
+
+    public void Dispose() => Directory.Delete(_zone, recursive: true);
+
+    private NameResolver Names(string asked) => new([_zone], asked);
+
+    [Fact]
+    public void A_wrong_path_is_found_by_its_name() =>
+        Assert.Equal(Path.Combine(_bench, "note.txt"), Names("déplace note.txt").Existing(Path.Combine(_zone, "ailleurs", "note.txt")));
+
+    [Fact]
+    public void The_user_chooses_between_two_items_of_the_same_name()
+    {
+        Directory.CreateDirectory(Path.Combine(_zone, "Autre"));
+        File.WriteAllText(Path.Combine(_zone, "Autre", "note.txt"), "n");
+        Assert.Contains("Plusieurs", Assert.Throws<FileRefusedException>(() => Names("déplace note.txt").Existing("note.txt")).Message);
+        Assert.Equal(Path.Combine(_bench, "note.txt"), Names("déplace note.txt de R2 bench").Existing("note.txt"));
+    }
+
+    [Fact]
+    public void Folders_written_in_the_wrong_order_resolve_to_the_one_the_user_named() =>
+        Assert.Equal(Path.Combine(_bench, "Archive"), Names("Déplace note.txt dans le dossier Archive de R2 bench")
+            .Destination(Path.Combine(_zone, "Archive", "R2 bench", "note.txt"), Path.Combine(_bench, "note.txt")));
+
+    [Fact]
+    public void A_new_name_stays_next_to_its_source() =>
+        Assert.Equal(Path.Combine(_bench, "memo.txt"), Names("renomme note.txt en memo.txt").Destination("memo.txt", Path.Combine(_bench, "note.txt")));
+
+    [Theory]
+    [InlineData(@"\\serveur\partage\a.txt")]
+    [InlineData("//serveur/partage/a.txt")]
+    public void Network_paths_are_not_probed(string path) => Assert.Throws<FileRefusedException>(() => Names("lis a.txt").Existing(path));
+}

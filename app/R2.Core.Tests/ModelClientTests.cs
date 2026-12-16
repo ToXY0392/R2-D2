@@ -1,0 +1,83 @@
+using System.Net;
+using System.Text.Json.Nodes;
+using R2.Core;
+using Xunit;
+
+namespace R2.Core.Tests;
+
+public sealed class ModelClientTests : IDisposable
+{
+    private sealed class FakeModel(params string[] answers) : HttpMessageHandler
+    {
+        public readonly List<JsonNode> Requests = [];
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancel)
+        {
+            Requests.Add(JsonNode.Parse(await request.Content!.ReadAsStringAsync(cancel))!);
+            var message = answers[Math.Min(Requests.Count, answers.Length) - 1];
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{\"choices\":[{\"message\":" + message + "}]}") };
+        }
+    }
+
+    private sealed class NoBin : IRecycleBin
+    {
+        public void Send(string path) => throw new InvalidOperationException("nothing may be recycled here");
+    }
+
+    private readonly string _zone = Directory.CreateTempSubdirectory("r2model-").FullName;
+
+    public void Dispose() => Directory.Delete(_zone, recursive: true);
+
+    private ModelClient Client(FakeModel fake)
+    {
+        var engine = new FileEngine(new PathGuard([_zone]), new Journal(Path.Combine(_zone, "journal.json")), new NoBin(), _ => false);
+        return new ModelClient(new HttpClient(fake), "http://model", "m", new FileTools(engine, [_zone]), new Dictionary<string, string> { ["Bureau"] = _zone });
+    }
+
+    private static string Text(string content) => new JsonObject { ["content"] = content }.ToJsonString();
+
+    private static string Call(string name, JsonObject arguments) => new JsonObject
+    {
+        ["content"] = null,
+        ["tool_calls"] = new JsonArray(new JsonObject { ["id"] = "1", ["type"] = "function", ["function"] = new JsonObject { ["name"] = name, ["arguments"] = arguments.ToJsonString() } })
+    }.ToJsonString();
+
+    [Fact]
+    public async Task An_announced_action_is_forced_with_the_writing_tools_only()
+    {
+        var fake = new FakeModel(Text("Je vais créer le dossier."), Call("creer_dossier", new() { ["chemin"] = Path.Combine(_zone, "Photos") }), Text("C’est fait."));
+        await Client(fake).AskAsync("Crée un dossier Photos.");
+        Assert.True(Directory.Exists(Path.Combine(_zone, "Photos")));
+        Assert.Equal("required", fake.Requests[1]["tool_choice"]!.GetValue<string>());
+        Assert.DoesNotContain(fake.Requests[1]["tools"]!.AsArray(), t => t!["function"]!["name"]!.GetValue<string>() == "chercher");
+        Assert.Equal("auto", fake.Requests[2]["tool_choice"]!.GetValue<string>());
+    }
+
+    [Fact]
+    public async Task A_question_is_not_forced_into_an_action()
+    {
+        var fake = new FakeModel(Text("Il suffit d’un clic droit."));
+        await Client(fake).AskAsync("Comment créer un dossier ?");
+        Assert.Single(fake.Requests);
+    }
+
+    [Fact]
+    public async Task A_refused_deletion_removes_nothing()
+    {
+        File.WriteAllText(Path.Combine(_zone, "note.txt"), "n");
+        var fake = new FakeModel(Call("supprimer", new() { ["chemin"] = "note.txt" }), Text("Rien n’est supprimé."));
+        var results = new List<string>();
+        await Client(fake).AskAsync("Supprime note.txt", (_, _, result) => results.Add(result));
+        Assert.True(File.Exists(Path.Combine(_zone, "note.txt")));
+        Assert.StartsWith("REFUS", Assert.Single(results));
+    }
+
+    [Fact]
+    public async Task Writing_a_file_never_replaces_one()
+    {
+        File.WriteAllText(Path.Combine(_zone, "liste.txt"), "pain");
+        var fake = new FakeModel(Call("ecrire_fichier", new() { ["chemin"] = Path.Combine(_zone, "liste.txt"), ["contenu"] = "lait" }), Text("Il existe déjà."));
+        await Client(fake).AskAsync("Crée liste.txt avec lait");
+        Assert.Equal("pain", File.ReadAllText(Path.Combine(_zone, "liste.txt")));
+    }
+}
