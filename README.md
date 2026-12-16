@@ -91,9 +91,10 @@ dotnet publish app/R2.App -c Release -o "$env:LOCALAPPDATA\R2\app"
 | 3 | Window with R2's look, beeps, document reading | ![DONE](https://img.shields.io/badge/-DONE-6fd8ff?style=flat-square) |
 | 4 | Local speech-to-text | ![DONE](https://img.shields.io/badge/-DONE-6fd8ff?style=flat-square) |
 | 5 | Permissions and first-run screen | ![DONE](https://img.shields.io/badge/-DONE-6fd8ff?style=flat-square) |
-| 6 | Installer and model downloads (built; not tried on a clean PC) | ![TO TRY](https://img.shields.io/badge/-TO%20TRY-ffe066?style=flat-square) |
 | UI | Console interface | ![DONE](https://img.shields.io/badge/-DONE-6fd8ff?style=flat-square) |
+| — | Reliability: no action claimed that was not done | ![NEXT](https://img.shields.io/badge/-NEXT-ffe066?style=flat-square) |
 | 7 | Complete file explorer | ![PLANNED](https://img.shields.io/badge/-PLANNED-ff4a3d?style=flat-square) |
+| 6 | Installer and model downloads (built; not tried on a clean PC) | ![TO TRY](https://img.shields.io/badge/-TO%20TRY-ffe066?style=flat-square) |
 
 On the last run, 24 of 25 test sentences succeeded on the real model; 20 of them were used for tuning. Details: [plan](docs/PLAN-windows-app.md) · [roadmap](ROADMAP.md) · [specifications](SPECIFICATIONS.md) · [app](app/README.md).
 

@@ -8,18 +8,33 @@
 
 <img src="docs/assets/divider.svg" alt="" width="100%">
 
-## Now — Rewrite in C# (.NET 10, WPF)
+## Done — Rewrite in C# (.NET 10, WPF)
 
-- [x] Step 0 — Try Qwen 3.5 9B on the current app (Ministral 3 14B kept)
-- [x] Step 1 — File engine without AI, with journal and undo ([app/](app/README.md))
-- [x] Step 2 — Model connection and tool calls, console only (sentence bench 24/25)
+- [x] Steps 0 to 2 — Model trial (Ministral 3 14B), file engine with journal and undo, model tool calls ([app/](app/README.md))
 - [x] Step 3 — Windows 11 window with R2's look, beeps and subtitles; PDF, DOCX and XLSX reading
 - [x] Step 4 — Local speech-to-text with continuous listening
 - [x] Step 5 — Permissions and first-run screen
 - [x] Interface — console panels, menu drawer with the settings, start-up animation
-- [ ] Step 6 — Installer, start with Windows, model downloads (built; not tried on a clean PC)
-- [ ] Step 7 — Complete file explorer: browse, act, search and preview, work with R2 ([plan](docs/PLAN-windows-app.md#step-7--the-file-explorer))
+
+<img src="docs/assets/divider.svg" alt="" width="100%">
+
+## Next, in this order
+
+1. [ ] Reliability — R2 never announces an action that was not done; bench with the owner's real sentences (#117)
+2. [ ] Step 7a, 7b — File explorer: browse, then act ([plan](docs/PLAN-windows-app.md#step-7--the-file-explorer))
+3. [ ] Step 7c, 7d — File explorer: search and preview, then work with R2
+4. [ ] Everyday speech: context, loose names, the user's words
+5. [ ] R2 and Windows: the bickering couple
+6. [ ] More powers, one box each, unticked by default: open programs, run commands, terminal with an administrator mode (#105, #13)
+7. [ ] Automations (#14, #15, #23, #24), memory (#57)
+
+<img src="docs/assets/divider.svg" alt="" width="100%">
+
+## Much later
+
+- [ ] Step 6 — Installer proven on a clean PC, then offered for download (built; no other PC to try it on for now)
 - [ ] Study — R2 sound databases: licences first, no download yet
+- Light Spotify (#83), web use in your browser (#84)
 
 <img src="docs/assets/divider.svg" alt="" width="100%">
 
@@ -28,14 +43,6 @@
 - [x] File read, create, move, rename, copy; Recycle Bin with confirmation
 - [x] Saved journal, new conversation button, sentence bench
 - [x] File names resolved by the app, forced tool call (bench 10/10 with Ministral 3 14B)
-
-<img src="docs/assets/divider.svg" alt="" width="100%">
-
-## Later
-
-- More powers, one box each, unticked by default: open programs, run commands, terminal with an administrator mode (#105)
-
-Automations (#13, #14, #15, #23, #24), light Spotify (#83), web use in your browser (#84), themes (#59), lore (#7, #35, #37), memory (#57).
 
 ---
 
