@@ -1,6 +1,6 @@
 # R2 for Windows 11 — project plan
 
-> Date: 2026-12-16 · Status: steps 0 to 5 and the console interface done ([app/](../app/README.md)). Step 6 (installer) is built; still to succeed on a clean PC. Ministral 3 14B kept.
+> Date: 2026-12-16 · Status: steps 0 to 5 and the console interface done ([app/](../app/README.md)). Next: reliability, then the file explorer (step 7). Step 6 (installer) is built and postponed: no other PC to try it on. Ministral 3 14B kept.
 
 ## Goal
 
@@ -38,6 +38,16 @@ A stable Windows 11 application: R2 manages your files. The current JavaScript a
 - A card on the right holds the wave and says what R2 is doing: EN VEILLE, RÉCEPTION, CALCUL EN COURS, TRANSMISSION.
 - The menu is a drawer sliding from the left; the settings are its second page.
 - R2 starts on his own with a short animation; a click or a key skips it. Windows' "show animations" setting turns the motion off.
+
+## Order from now on
+
+Step numbers are names, not the order.
+
+1. **Reliability.** The application compares the reply with the actions really done, so R2 cannot claim one that did not happen. Bench with the owner's real sentences (#117).
+2. **Step 7**, the file explorer: 7a, 7b, then 7c, 7d.
+3. Everyday speech, then R2 and Windows.
+4. More powers, then automations and memory.
+5. **Step 6**, much later: try the installer on a clean PC, then publish it.
 
 ## Step 5 — Permissions and first-run screen
 
