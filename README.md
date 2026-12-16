@@ -36,7 +36,7 @@ Luckily, his translation module prints every word in **yellow subtitles**.
 | 🌌 **Knows the galaxy** | A local copy of the French Star Wars Wiki (~35 000 pages), searched for every question, with a VF/VO alias table (*Darth Vader* = *Dark Vador*). If it's not in the archives, R2 says *« Rien dans la base de données »* instead of making things up. |
 | 🗂️ **Handles your files** | Lists, reads and searches every drive (USB sticks announced when plugged in). Reads **PDF, Word and Excel**. Finds duplicates. Writes **only** inside one allowed folder; deletes **only** to the Recycle Bin, **after you click OK**. |
 | 🛰️ **Watches the PC** | CPU, memory and disks in the Chip tab. Windows notifications signed R2. |
-| 🎙️ **Listens** | Click the headset, speak; listening stops by itself after 15 s. |
+| 🎙️ **Listens** | Click the headset, speak; each sentence is sent after a pause, and listening stays on until you click again. |
 | 🧠 **Remembers** | Your conversation survives a reload. |
 | 🔁 **Never stays down** | If LM Studio stops, R2 restarts it and answers anyway. |
 | 🏆 **Hides secrets** | Achievements, a reflex mini-game, a 10-question quiz… and the name of his creator, written in droid glyphs until you earn it. |
@@ -87,8 +87,8 @@ Nothing happens without a ticked box in **System → Permissions**:
 | Permission | Default | What it allows |
 |---|---|---|
 | Read | ✅ | List, read, search all drives; read documents; find duplicates |
-| Write | ✅ | Create / write / move, only in the write zone |
-| Recycle Bin | ⬜ | Send to Recycle Bin, **confirmed on screen every time** |
+| Write | ✅ | Create / write / move in your user folders, `C:\Dev` and other drives |
+| Recycle Bin | ⬜ | Send to Recycle Bin (confirmed on screen every time) |
 | Restart AI | ✅ | Restart LM Studio when it stops |
 | Notifications | ✅ | Show Windows notifications |
 | Encyclopedia | ✅ | Weekly read-only update from the wiki |

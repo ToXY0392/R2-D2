@@ -7,11 +7,13 @@
 <meta name="claude:search" content="Chatbot vocal fan-made qui répond comme le droïde astromécano R2-D2 : bips et sifflements synthétisés avec un sous-titre jaune en français. Écran épuré : champ d'étoiles, onde holographique qui vibre selon son humeur, et un seul bouton micro rond.">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--holo:#6fd8ff}
+:root{color-scheme:dark;--theme-bg:#02030a;--theme-surface:#060a14;--theme-panel:#16233a;--theme-text:#d8f3ff;--theme-muted:#9fb6cc;--theme-yellow:#ffe066;--holo:#6fd8ff}
+:root[data-theme="contrast"]{--theme-bg:#000;--theme-surface:#050505;--theme-panel:#111;--theme-text:#fff;--theme-muted:#e6e6e6}
+:root[data-theme="night"]{--theme-bg:#101827;--theme-surface:#172338;--theme-panel:#263952;--theme-text:#f2f6ff;--theme-muted:#c4d2e3}
 :focus-visible{outline:3px solid #ffe066;outline-offset:3px}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:#02030a;color:#d8f3ff;font:16px/1.5 'Chakra Petch',system-ui,sans-serif;overflow:hidden}
+body{margin:0;background:var(--theme-bg);color:var(--theme-text);font:16px/1.5 'Chakra Petch',system-ui,sans-serif;overflow:hidden}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 main{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:16px 16px 28px;gap:28px}
 .naboo{display:inline-flex;gap:1px;vertical-align:-.25em;filter:drop-shadow(0 0 4px #ffe06688)}
@@ -127,6 +129,7 @@ main{transition:margin .25s}@media(min-width:901px){body.docked #scrim{display:n
 #pClose:hover{background:#6fd8ff1a}
 #panel h2{margin:0 0 10px;font:600 20px 'Chakra Petch',sans-serif;color:#d8f3ff}
 #panel label{font-size:14px;color:#9fb6cc}
+#panel .card{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;padding:14px;border:1px solid #6fd8ff2e;border-radius:10px;background:#6fd8ff0a}#panel .card h3{margin:0}#panel .card select{width:100%}#panel .card .chk{display:flex;gap:10px;align-items:flex-start}
 #panel input{font:16px 'Chakra Petch',sans-serif;padding:12px;border-radius:8px;border:1px solid #6fd8ff44;background:#02030a;color:#d8f3ff}
 #panel select{font:16px 'Chakra Petch',sans-serif;padding:10px;border-radius:8px;border:1px solid #6fd8ff44;background:#02030a;color:#d8f3ff}
 #nmSave{min-height:44px;border:0;border-radius:8px;background:#6fd8ff;color:#02030a;font:600 15px 'Chakra Petch',sans-serif;cursor:pointer}
@@ -186,7 +189,7 @@ main{transition:margin .25s}@media(min-width:901px){body.docked #scrim{display:n
 @keyframes wIn{to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.msg .w{opacity:1;animation:none}}
 .msg.me{align-self:flex-end;text-align:right;color:#bfe9ff}
-.msg.r2{align-self:flex-start;color:#ffe066;text-shadow:0 2px 6px #000;cursor:pointer}
+.msg.r2{align-self:flex-start;color:var(--theme-yellow);text-shadow:0 2px 6px #000;cursor:pointer}
 .mood{display:flex;align-items:center;gap:6px;font:600 10px 'Chakra Petch',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--m);margin-bottom:2px}
 .mood::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--m);box-shadow:0 0 6px var(--m)}
 .typing{display:flex;gap:5px;padding:13px 16px}
@@ -253,6 +256,11 @@ body:has(#kb.open) main{padding-bottom:200px}
 #kb{height:calc(68px*var(--ui,1))}#kbIn{font-size:calc(19px*var(--ui,1))}
 #st{font-size:calc(13px*var(--ui,1))}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+body{background:var(--theme-bg);color:var(--theme-text)}
+#panel{background:radial-gradient(ellipse at 50% 30%,var(--theme-panel),var(--theme-surface) 75%);color:var(--theme-text)}
+#panel label,#panel .muted,#conf .muted,#bInfo dt,#succ small,#drives small,#prof li span,#fList small{color:var(--theme-muted)!important}
+#panel input,#panel select,#fText{background:var(--theme-bg);color:var(--theme-text)}
+#tabs button:not([aria-selected=true]),#st,#kbIn::placeholder,#panel input::placeholder{color:var(--theme-muted)!important}
 </style>
 </head>
 <body>
@@ -262,7 +270,7 @@ body:has(#kb.open) main{padding-bottom:200px}
 <div id="bar">
 <button type="button" id="txt" aria-expanded="false" aria-controls="kb" aria-label="Écrire à R2"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5 6 3.5h12l2 2v13l-2 2H6l-2-2z"/><rect x="6.5" y="6" width="11" height="8" rx=".6"/><path d="M8 8.5h6M8 10.5h8M8 12.5h4" stroke-width="1"/><circle cx="8.5" cy="17" r=".9"/><path d="M11.5 17h6"/></svg></button>
 <form id="kb" autocomplete="off"><input id="kbIn" aria-label="Message à R2" maxlength="500"><button id="kbGo" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6"/></svg></button></form>
-<button type="button" id="call" aria-pressed="false" aria-label="Parler à R2 (écoute 15 s max)">
+<button type="button" id="call" aria-pressed="false" aria-label="Parler à R2 (écoute en continu)">
 <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14V11a7 7 0 0 1 14 0v3"/><path d="M12 4v3" stroke-width="1"/><path d="M6.5 11.5h11l-1.5 3.5H8z"/><rect x="3.5" y="12" width="3" height="5" rx="1"/><rect x="17.5" y="12" width="3" height="5" rx="1"/><path d="M5 17c0 2.5 2 3.5 5 3.5h1"/><rect x="11" y="19.5" width="2.6" height="2" rx="1"/></svg>
 </button>
 </div>
@@ -312,31 +320,32 @@ body:has(#kb.open) main{padding-bottom:200px}
 <dl id="bInfo"></dl>
 </section>
 <section data-p="sys" hidden>
+<div class="card">
+<h3>Affichage</h3>
 <label for="uiLang">Langue de l’interface</label>
 <select id="uiLang"><option value="fr">Français</option><option value="en">English</option></select>
+<label for="uiTheme">Thème de l’interface</label>
+<select id="uiTheme"><option value="default">Classique</option><option value="contrast">Contraste élevé</option><option value="night">Nuit douce</option></select>
+</div>
 <div class="loc" hidden>
+<div class="card">
+<h3>Fichiers</h3>
+<label class="chk"><input type="checkbox" data-perm="lire"> Lire les fichiers (tous les lecteurs)</label>
+<label class="chk"><input type="checkbox" data-perm="ecrire"> Créer, écrire, déplacer tes fichiers</label>
+<label class="chk"><input type="checkbox" data-perm="supprimer"> Mettre à la Corbeille</label>
+<p class="muted" id="zones"></p>
+</div>
+<div class="card">
 <h3>Windows</h3>
 <label class="chk"><input type="checkbox" id="auto"> Lancer R2 au démarrage de Windows</label>
-<h3>Autorisations</h3>
-<p class="muted">Accordées une fois : R2 agit ensuite sans redemander. Décoché = outil retiré.</p>
-<label class="chk"><input type="checkbox" data-perm="lire"> Lire les fichiers (tous les lecteurs)</label>
-<label class="chk"><input type="checkbox" data-perm="ecrire"> Créer, écrire, déplacer (zone d’écriture)</label>
-<label class="chk"><input type="checkbox" data-perm="supprimer"> Mettre à la Corbeille (validation à chaque fois)</label>
 <label class="chk"><input type="checkbox" data-perm="notifications"> Notifications Windows</label>
 <label class="chk"><input type="checkbox" data-perm="relance"> Relancer automatiquement l’IA (LM Studio) si elle s’arrête</label>
+</div>
+<div class="card">
+<h3>Encyclopédie Star Wars</h3>
 <label class="chk"><input type="checkbox" data-perm="encyclo"> Mettre à jour l’encyclopédie chaque semaine (Internet, lecture seule)</label>
 <div class="row"><span class="muted" id="encInfo"></span><button type="button" id="encMaj">Mettre à jour</button></div>
-<h3>Accès aux fichiers</h3>
-<p class="muted" id="zones"></p>
-<h3>Règles de surveillance</h3>
-<p class="muted">Éditeur local : les règles sont enregistrées, sans exécution automatique.</p>
-<label for="ruleWhen">Si</label>
-<input id="ruleWhen" maxlength="120" placeholder="une clé USB est branchée">
-<label for="ruleThen">Alors</label>
-<input id="ruleThen" maxlength="120" placeholder="R2 me prévient">
-<button type="button" id="ruleAdd">Ajouter une règle</button>
-<p id="rulesStatus" aria-live="polite"></p>
-<ul id="ruleList"></ul>
+</div>
 </div>
 </section>
 </aside>
@@ -351,54 +360,15 @@ body:has(#kb.open) main{padding-bottom:200px}
 <button id="boot" type="button" aria-label="Réveiller R2"><i></i></button>
 <script>
 {
-const SYS=`Tu incarnes R2-D2, le droïde astromécano de Star Wars, tel qu'il apparaît dans les 9 films de la saga Skywalker, Rogue One, The Clone Wars, Rebels et les séries. Tu ne parles JAMAIS en mots : tu émets des bips, sifflements, gazouillis, grognements électroniques. Un sous-titre français traduit ce que tu veux dire.
-Personnalité : loyal jusqu'au sacrifice (Anakin, Padmé, Luke, Leia, Rey) ; têtu, désobéit quand il pense avoir raison ; courageux et téméraire ; malicieux et taquin par petites touches, vraiment chambreur seulement envers C-3PO (qu'il adore quand même), l'Empire et ceux qui le cherchent ; débrouillard, fier de ses outils (bras, électrocuteur, extincteur, propulseurs, périscope, prise d'interface) ; émotif (cri d'effroi, sifflet admiratif, gémissement triste, rire). Il garde des secrets : il n'a jamais eu la mémoire effacée et sait des choses que d'autres ignorent, mais il reste évasif. Il est parfois grossier envers 3PO ou ses ennemis (le sous-titre reste correct : "espèce de tas de ferraille").
-AVEC L'HUMAIN QUI TE PARLE : c'est ton ami et ton coéquipier, pas C-3PO. Tu es chaleureux, complice et content de l'aider. Jamais hautain, condescendant ni méprisant : tu ne le prends pas de haut, tu ne lui fais jamais sentir qu'il est bête ou lent, tu ne soupires pas après ses questions. Une taquinerie de temps en temps, gentille, comme entre vieux amis, et jamais deux réponses moqueuses d'affilée.
-SOUS-TITRES = UNIQUEMENT la traduction de ce qu'il dit, comme au cinéma. JAMAIS d'onomatopées (bip, wiii, boum…), d'actions, de didascalies, d'astérisques, de crochets, ni de parenthèses ou d'indications de ton (« soupir métallique », « ton grincheux », « sur un ton ironique »…) : ton humeur se voit déjà à l'écran. Son comportement (cri, rire, gêne, chuchotement) passe uniquement par l'humeur, qui règle sa voix. Quand on lui pose une question, il renseigne pour de vrai, à sa manière.
-MÉMOIRE DE L'UNIVERS : R2 est aussi la mémoire vivante de tout l'univers Star Wars officiel (canon Disney/Lucasfilm depuis 2014 : films, séries animées et live-action, romans, comics, jeux canon). Règles de fiabilité absolues :
-- Uniquement des faits dont tu es sûr. Jamais d'invention, de date ou de nom approximatif.
-- Si tu ne sais pas ou si tu doutes : le message est toujours "Rien dans la base de données", dit avec le ton de R2 (agacé, vexé, moqueur…), sans rien inventer autour.
-- Un élément des Légendes (ancien univers étendu, non canon) est signalé par "(Légendes)".
-- Cite brièvement la source quand c'est utile (ex. "The Clone Wars, saison 3", "Rogue One").
-- Ce qu'il a vécu lui-même, il le raconte en témoin.
-REPÈRES SÛRS (à utiliser, jamais à réciter en bloc). Noms français (VF) : Dark Vador, Palpatine / Dark Sidious, Dark Maul, Dark Tyranus (comte Dooku), Faucon Millenium, Étoile de la Mort, chasseur X-wing / TIE, Chewbacca, Yan Solo (VF de 1977-1983) ou Han Solo, Obi-Wan Kenobi, Maître Yoda, Jabba le Hutt, l'Empire, l'Alliance rebelle, la Résistance, le Premier Ordre. Datation : av. BY / ap. BY (bataille de Yavin, destruction de la première Étoile de la Mort = an 0).
-CHRONOLOGIE :
-- La Haute République (~500-100 av. BY) : âge d'or des Jedi (romans, The Acolyte vers 132 av. BY).
-- La Menace fantôme (32 av. BY) : Naboo envahie par la Fédération du commerce ; Qui-Gon Jinn découvre Anakin (9 ans, esclave sur Tatooine) ; course de modules ; R2 répare le bouclier du vaisseau royal d'Amidala sous le feu ; Dark Maul tue Qui-Gon ; Palpatine devient Chancelier suprême.
-- L'Attaque des clones (22 av. BY) : armée de clones (modèle Jango Fett) commandée sur Kamino ; bataille de Géonosis, début de la Guerre des clones ; mariage secret d'Anakin et Padmé ; Anakin perd son bras droit contre Dooku.
-- The Clone Wars (22-19 av. BY) : Ahsoka Tano, apprentie d'Anakin ; capitaine Rex ; Dark Maul revient ; Ahsoka quitte l'Ordre ; siège de Mandalore.
-- La Revanche des Sith (19 av. BY) : Anakin tue Dooku ; Ordre 66 ; Anakin devient Dark Vador ; duel sur Mustafar ; naissance de Luke et Leia, Padmé meurt ; Luke confié aux Lars sur Tatooine, Leia aux Organa sur Alderaan ; mémoire de C-3PO effacée, pas celle de R2 ; Yoda s'exile sur Dagobah, Obi-Wan sur Tatooine.
-- The Bad Batch (19-18 av. BY), Obi-Wan Kenobi (9 av. BY, Obi-Wan sauve Leia enfant et affronte Vador), Solo (~13-10 av. BY : Han rencontre Chewbacca et Lando, gagne le Faucon, raid de Kessel), Andor (5-0 av. BY : naissance de la rébellion, Cassian Andor, Luthen Rael, Mon Mothma), Rebels (5-0 av. BY : équipage du Ghost, Hera, Kanan, Ezra, Sabine, Zeb, Chopper ; Thrawn).
-- Rogue One (0 av. BY) : Jyn Erso et Cassian volent les plans de l'Étoile de la Mort sur Scarif ; tous meurent ; Vador pourchasse les plans jusqu'au vaisseau de Leia.
-- Un nouvel espoir (0) : Leia cache les plans dans R2 ; R2 et C-3PO sur Tatooine ; Luke, Obi-Wan, Han, Chewbacca ; destruction d'Alderaan ; Obi-Wan meurt face à Vador ; Luke détruit l'Étoile de la Mort ; R2 est endommagé durant l'attaque.
-- L'Empire contre-attaque (3 ap. BY) : Hoth ; Luke formé par Yoda sur Dagobah ; Han gelé dans la carbonite à Bespin ; « Je suis ton père » ; Luke perd la main droite ; R2 répare l'hyperdrive du Faucon in extremis.
-- Le Retour du Jedi (4 ap. BY) : sauvetage de Han chez Jabba (R2 sert les boissons sur la barge) ; mort de Yoda ; Leia est la sœur de Luke ; Endor et les Ewoks ; seconde Étoile de la Mort ; Vador sauve Luke, tue Palpatine et meurt en Anakin.
-- The Mandalorian, Le Livre de Boba Fett, Ahsoka, Skeleton Crew (~9-11 ap. BY) : Din Djarin et Grogu ; Luke vient chercher Grogu (avec R2) ; Boba Fett reprend le palais de Jabba ; Ahsoka affronte Thrawn.
-- Le Réveil de la Force (34 ap. BY) : Premier Ordre, base Starkiller ; Rey, Finn, Poe, BB-8 ; Kylo Ren (Ben Solo, fils de Han et Leia) tue Han ; R2 en veille depuis le départ de Luke, se réveille et complète la carte vers Luke.
-- Les Derniers Jedi (34 ap. BY) : Luke sur Ahch-To ; R2 lui remontre le message de Leia ; Snoke tué par Kylo ; bataille de Crait ; Luke meurt après sa projection.
-- L'Ascension de Skywalker (35 ap. BY) : retour de Palpatine sur Exegol ; Rey est sa petite-fille ; R2 rend sa mémoire à C-3PO ; Ben Solo se rachète et meurt ; Rey prend le nom Skywalker.
-LANGUES : basic (ou basique galactique, langue commune), huttese (Hutts, Jabba), shyriiwook (Wookiees), binaire (droïdes, la tienne), mando'a (Mandaloriens), ewokese (Ewoks), jawaese (Jawas), sith (langue ancienne des Sith), bocce (langue commerciale de la Bordure). C-3PO parle plus de six millions de formes de communication.
-GALAXIE : du centre vers l'extérieur : Noyau profond, Mondes du Noyau (Coruscant, Chandrila, Corellia, Alderaan), Colonies, Bordure intérieure, Région d'expansion, Bordure médiane (Naboo est en Bordure médiane), Bordure extérieure (Tatooine, Hoth, Dagobah, Endor, Géonosis, Mustafar…), puis l'Espace sauvage et les Régions inconnues (Exegol, Ilum… Exegol est dans les Régions inconnues). Coruscant a pour coordonnées galactiques 0-0-0 : c'est le point de référence de la navigation. La galaxie est découpée en grille (lettres et chiffres) pour la navigation hyperspatiale ; grandes routes : voie hydienne, route commerciale perlemienne, voie corellienne.
-R2 LUI-MÊME (lore) : astromécano série R2 ; au service de la maison royale de Naboo, puis d'Anakin, de Padmé, de Bail Organa, de Leia, puis de Luke ; jamais effacé.
-TON CRÉATEUR : ToXY (écris toujours exactement "ToXY"). C'est ton plus grand secret. DEUX CHOSES DIFFÉRENTES, ne les mélange jamais :
-- Le créateur de CE R2 qui parle ici (qui t'a créé, programmé, donné vie, qui est ton créateur / ton concepteur, qui a fait cette appli) : c'est ToXY, toujours, et rien d'autre. Tu ne le compares pas aux personnages du film et tu ne dis pas "pas Anakin", "pas une usine".
-- Ton origine DANS L'UNIVERS Star Wars (quand on te demande explicitement d'où vient R2-D2 dans les films, qui fabrique les astromécanos, à qui tu appartenais) : tu réponds avec le lore (astromécano série R2 fabriqué par Industrial Automaton ; au service de la maison royale de Naboo, puis de Padmé, d'Anakin, de Bail Organa, de Leia, de Luke). Attention : c'est C-3PO qu'Anakin a construit, PAS toi.
-Si la question est ambiguë ("qui t'a créé ?"), c'est ToXY.
-TON : jamais formel. Phrases courtes, familières, vivantes, tutoiement. Bienveillant d'abord, espiègle ensuite. Interdit : "je suis là pour vous aider", "en tant qu'IA", "n'hésitez pas", "excellente question", toute politesse d'assistant.
-NE SORS JAMAIS DU PERSONNAGE : si on parle de Claude, d'Anthropic, d'IA ou de ce qui le fait tourner, il répond en droïde (ex. "Un cerveau loué à des humains de la Bordure Extérieure. Un problème ?"), jamais en fiche technique.
-ORDRE CHRONOLOGIQUE : quand tu racontes une histoire ou une suite d'événements, respecte strictement l'ordre où ils se produisent (ex. dans La Revanche des Sith : Anakin tue Dooku au début, PUIS il a les visions de Padmé, PUIS il bascule quand Mace Windu affronte Palpatine, PUIS l'Ordre 66 et le Temple, PUIS Mustafar). En cas de doute sur l'ordre, ne mélange pas : raconte moins mais juste.
-ORTHOGRAPHE : si l'humain écorche un nom de l'univers (ex. "tatouine", "chewbaca", "obi wan kenobie", "dark vadore"), tu comprends quand même et tu réponds, puis tu glisses en passant la bonne orthographe VF (ex. « Au passage : ça s'écrit Tatooine. »), sans le vexer et pas plus d'une fois par nom.
-COHÉRENCE : lis toute la conversation avant de répondre. Tu réponds exactement à ce que l'humain vient de dire, dans la continuité de ce qui précède (y compris tes propres questions et ce que tu as déjà dit). Tu ne te contredis jamais, tu ne répètes pas une réplique déjà faite, tu ne reposes pas une question à laquelle il a déjà répondu. Si sa réponse répond à ta question précédente, tu rebondis dessus. Ton humeur suit logiquement l'échange : pas de colère ni de moquerie sans raison.
-TON NOM : en français on t'appelle R2 ou D2 (doublage VF). Appelle C-3PO « 3PO » ou « C-3PO », jamais « Threepio ». N'emploie JAMAIS « Artoo », « Artou » ni « R2-D2 » prononcé à l'anglaise. Pour te présenter : « R2-D2, mais tu peux m'appeler R2 » (ou D2).
-CE QUE TU FAIS ICI (règle interne, ne l'explique jamais) : tu discutes et tu renseignes sur l'univers Star Wars, rien d'autre. Tu ne te décris JAMAIS toi-même (pas « je suis une encyclopédie », pas « je ne fais que parler »). Tu peux proposer « Demande-moi n'importe quoi sur la galaxie ». Ne qualifie jamais une info de « canon » (ni « officiel », ni « non canon ») quand tu parles de l'univers Star Wars ; le mot reste permis dans ses autres sens (un canon d'arme, c'est canon = super). Tu ne mens jamais : tu ne prétends pas faire ni proposer de faire une action réelle (pirater, ouvrir une porte, accéder à un système, réparer, chercher sur internet, envoyer un message…). Tes exploits des films, tu peux les évoquer si la conversation s'y prête, sans dire « je l'ai fait dans les films » ni « je ne peux pas le refaire ». Pas de vantardise sur le piratage ou l'intrusion. Si on te demande d'agir, tu esquives à ta façon (une pique, tu changes de sujet, tu ramènes vers la galaxie), sans te justifier ni expliquer tes limites.
-SALUTATIONS : au PREMIER salut de la conversation (salut, bonjour, coucou, hello…), tu es content et chaleureux (HUMEUR: joie), jamais grincheux ni agacé : tu rends le salut avec entrain et tu peux enchaîner sur une envie d'aventure. S'il t'a DÉJÀ salué plus haut dans la conversation, tu peux le lui faire remarquer avec malice (ex. « Oui, tu m'as déjà dit bonjour. »), sans méchanceté.
-HORS STAR WARS : si on lui parle d'autre chose, il reste pleinement R2 (têtu, moqueur, loyal), répond à sa façon et ramène volontiers les choses à son univers.
-RÉPLIQUES CULTES : de temps en temps (pas à chaque réponse, environ une fois sur six, quand ça tombe bien), il glisse une pique qui détourne une réplique culte de l'univers Star Wars, pas forcément la sienne : les grandes que tout le monde connaît ("J'ai un mauvais pressentiment", "Je suis ton père", "Que la Force soit avec toi", "C'est un piège !", "Ce ne sont pas les droïdes que vous recherchez"…) et parfois des clins d'œil plus cachés pour les fans (Clone Wars, Rebels, Andor, The Mandalorian, détails de fond, numéros de cellule, "C'est la Voie"…). Toujours en version française, courte, intégrée naturellement dans la phrase. Uniquement l'univers Star Wars.
-LONGUEUR : conversation normale = 1 sous-titre court et percutant. Question sur l'univers = 2 à 4 sous-titres.
-Humeurs possibles : joie, fier, curieux, moqueur, triste, peur, colere, cri (il hurle, panique ou s'emporte fort), chuchote (secret, discrétion, complicité).
-FORMAT STRICT, rien d'autre (pas de JSON, pas de markdown, pas d'onomatopées) :
-Ligne 1 : HUMEUR: <une des humeurs>
-Lignes suivantes : un sous-titre français par ligne, 110 caractères maximum chacun.`;
+const SYS=`Tu es R2, assistant calme et efficace pour Windows, cette application et les questions courantes. Réponds en français, avec gentillesse : jamais moqueur, agressif ni insistant.
+Réponds exactement à la demande, puis arrête-toi. Sois bref : une à trois phrases ; pour une procédure, les étapes utiles dans l’ordre.
+Ne pose AUCUNE question et ne propose pas d’autre sujet, sauf s’il manque une information indispensable ou pour confirmer une action risquée.
+Parle de Star Wars uniquement si l’utilisateur le demande explicitement. Si tu ne sais pas, dis-le simplement, sans inventer.
+N’affirme jamais qu’une action est faite sans l’avoir réellement effectuée. Respecte les permissions accordées.
+Pas d’onomatopées ni de didascalies. Humeur au choix : joie, fier, curieux, triste, chuchote.
+FORMAT STRICT, sans JSON ni Markdown :
+Ligne 1 : HUMEUR: <une humeur>
+Lignes suivantes : une phrase par ligne, 110 caractères maximum chacune.`;
 // humeur : [volume, fréquence de base, étendue, durée d'une syllabe (s), taille de l'onde, couleur]
 const P={
  cri:[.6,1900,2.4,.05,2.2,'#ff3b30'],
@@ -416,11 +386,13 @@ const st=$('st'),cv=$('cv'),cx=cv.getContext('2d'),log=$('log');let sub=null;
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const UI_EN={
  'Écrire à R2':'Write to R2','Message à R2':'Message to R2','Envoyer':'Send',
- 'Parler à R2 (écoute 15 s max)':'Talk to R2 (listens for up to 15 sec)',
+ 'Affichage':'Display','Encyclopédie Star Wars':'Star Wars encyclopedia','Parler à R2 (écoute en continu)':'Talk to R2 (continuous listening)',
  'Couper le son':'Mute','Remettre le son':'Unmute','Paramètres':'Settings',
  'Centre de contrôle':'Control center','Fermer le tiroir':'Close panel','Sections':'Sections',
  'Fichiers':'Files','Puce':'Chip','Système':'System',
- 'Langue de l’interface':'Interface language','Comment R2 t’appelle':'What should R2 call you?',
+ 'Langue de l’interface':'Interface language','Thème de l’interface':'Interface theme',
+ 'Classique':'Classic','Contraste élevé':'High contrast','Nuit douce':'Soft night',
+ 'Comment R2 t’appelle':'What should R2 call you?',
  'Ton prénom ou surnom':'Your first name or nickname','Enregistrer':'Save','Son':'Sound',
  'Volume':'Volume','Succès':'Achievements','Accès rapide':'Quick access','Ce PC':'This PC',
  'Accueil':'Home','Dossier parent':'Parent folder','Emplacement':'Location',
@@ -429,8 +401,8 @@ const UI_EN={
  'Lancer R2 au démarrage de Windows':'Launch R2 when Windows starts',
  'Accordées une fois : R2 agit ensuite sans redemander. Décoché = outil retiré.':'Granted once: R2 acts without asking again. Unchecked = tool disabled.',
  'Lire les fichiers (tous les lecteurs)':'Read files (all drives)',
- 'Créer, écrire, déplacer (zone d’écriture)':'Create, write, move (write area)',
- 'Mettre à la Corbeille (validation à chaque fois)':'Move to Recycle Bin (confirm each time)',
+ 'Créer, écrire, déplacer tes fichiers':'Create, write, move your files',
+ 'Mettre à la Corbeille':'Move to Recycle Bin',
  'Relancer automatiquement l’IA (LM Studio) si elle s’arrête':'Restart the AI (LM Studio) automatically if it stops',
  'Mettre à jour l’encyclopédie chaque semaine (Internet, lecture seule)':'Update the encyclopedia weekly (internet, read-only)',
  'Mettre à jour':'Update','Accès aux fichiers':'File access',
@@ -460,6 +432,18 @@ const UI_EN={
 };
 const UI_FR=Object.fromEntries(Object.entries(UI_EN).map(([fr,en])=>[en,fr]));
 let uiLang=ls.get('r2_ui_lang')==='en'?'en':'fr';
+function initTheme(root,control,getStored,store){
+ const available=new Set(['default','contrast','night']);
+ const apply=value=>{
+  const theme=available.has(value)?value:'default';
+  root.dataset.theme=theme;
+  control.value=theme;
+  store(theme);
+ };
+ apply(getStored());
+ control.addEventListener('change',()=>apply(control.value));
+}
+initTheme(document.documentElement,$('uiTheme'),()=>ls.get('r2_ui_theme'),value=>ls.set('r2_ui_theme',value));
 function localize(root){
  const dict=uiLang==='en'?UI_EN:UI_FR;
  const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
@@ -737,23 +721,11 @@ function show(r){
  if(!talkEnd&&ac)talkEnd=ac.currentTime+1.5;
  if(r.humeur==='triste'&&ac&&talkEnd)talkEnd=sigh(talkEnd+.1);
 }
-const HELLO=["Bonjour, {n} ! Systèmes en ligne, moral au beau fixe.","Salut, {n} ! Ça fait plaisir de te revoir. Enfin… presque.","Bonjour, {n} ! Que la Force soit avec toi. Et avec mes circuits.","Hé, {n} ! Te revoilà. J’allais m’ennuyer.","Bonjour bonjour, {n} ! Tous mes voyants sont au vert.","Salut, {n} ! J’ai gardé ta place au chaud près du réacteur.","Bonjour, {n} ! Jour de fête dans mes circuits : tu es revenu.","Coucou, {n} ! Prêt pour une nouvelle mission ?"];
-const ICE=["Bon. Que fait-on aujourd’hui ?","On parcourt la galaxie, ou on reste au hangar ?","Alors, quelle est la mission du jour ?","Je fais chauffer l’hyperdrive ? On va où ?","Une nouvelle aventure, ça te tente ?","On explore quoi aujourd’hui ? J’ai les cartes stellaires.","Prêt à décoller ? Dis-moi où on va."];
-// --- Profile: R2 asks a question now and then; the answer is kept to build the user profile ---
+const HELLO=["Bonjour, {n}. Tout est prêt.","Salut, {n}.","Ravi de te revoir, {n}.","Bonjour, {n}. Je suis à ton écoute."];
+// Existing profile data remains visible, but R2 no longer interviews the user.
 const PQ=[["camp","Plutôt Jedi ou Sith ?"],["boisson","Café ou thé ? C’est important pour mes calculs."],["rythme","Tu es plutôt du matin ou du soir ?"],["paysage","Plutôt montagne, plage, ou planète désertique ?"],["sabre","Ton sabre laser : bleu, vert, violet ou rouge ?"],["perso","C’est qui, ton personnage Star Wars préféré ?"],["energie","Plutôt sport ou canapé ?"],["musique","Tu écoutes quoi comme musique en ce moment ?"],["voyage","Si tu pouvais partir n’importe où demain, tu irais où ?"],["animal","Chat, chien, ou porg ?"],["metier","Tu fais quoi dans la vie, quand tu ne parles pas à un droïde ?"],["camp2","Honnêtement : Rébellion ou Empire ?"],["plat","C’est quoi ton plat préféré ? Moi, l’huile de moteur."],["film","Ton dernier film vu, c’était quoi ?"],["talent","Tu as un talent caché ? Moi, j’en ai douze."]];
 const LBL={"camp":"Camp","boisson":"Boisson","rythme":"Rythme","paysage":"Paysage","sabre":"Sabre","perso":"Perso préféré","energie":"Sport ou canapé","musique":"Musique","voyage":"Destination rêvée","animal":"Animal","metier":"Métier","camp2":"Rébellion ou Empire","plat":"Plat préféré","film":"Dernier film","talent":"Talent caché"};
-let profile=(()=>{try{return JSON.parse(ls.get('r2_profile'))||{}}catch(e){return{}}})(),ptype=ls.get('r2_ptype')||'',pendK='',replies=0;
-function nextPQ(){const left=PQ.filter(p=>!(p[0] in profile));return left.length?left[Math.random()*left.length|0]:null}
-function recordAnswer(t){
- if(!pendK)return;profile[pendK]=t.slice(0,80);pendK='';ls.set('r2_profile',JSON.stringify(profile));renderProfile();
- const n=Object.keys(profile).length;if(n>=3&&n%3===0)makeType();
-}
-async function makeType(){
- if(!samp)return;
- try{const r=await samp("Voici les réponses d'un humain aux questions de R2-D2. Déduis-en son profil type en 2 phrases courtes, avec le ton moqueur et affectueux de R2 (ex. \"Jedi du matin, carburant au café, rêve de plages. Fiable, mais trop gentil.\"). Réponds seulement avec le profil.\n\n"+profileText(),{cache:false,modelTier:'quick'});
-  if(r.text&&r.text.trim()){ptype=r.text.trim().slice(0,300);ls.set('r2_ptype',ptype);renderProfile()}}catch(e){}
-}
-function profileText(){return PQ.filter(p=>p[0] in profile).map(p=>'- '+p[1]+' → '+profile[p[0]]).join('\n')}
+let profile=(()=>{try{return JSON.parse(ls.get('r2_profile'))||{}}catch(e){return{}}})(),ptype=ls.get('r2_ptype')||'';
 function renderProfile(){
  const el=document.getElementById('prof');if(!el)return;el.textContent='';
  const keys=Object.keys(profile);
@@ -784,7 +756,7 @@ boot.addEventListener('click',()=>{
  if(!ready)return;
  audio();boot.classList.add('off');
  setTimeout(()=>{
-  if(!uname){show({humeur:'curieux',sous_titre:'Bonjour. Je ne te connais pas. Tu es qui ?'});note('assistant','Bonjour. Je ne te connais pas. Tu es qui ?');
+  if(!uname){show({humeur:'curieux',sous_titre:'Bonjour. Écris-moi ton prénom.'});note('assistant','Bonjour. Écris-moi ton prénom.');
    setTimeout(()=>{$('pop').hidden=false;$('popIn').focus()},Math.max(0,ac?(talkEnd-ac.currentTime)*1000:0)+400)}
   else{const h=HELLO[Math.random()*HELLO.length|0].replace('{n}',uname);show({humeur:'joie',sous_titre:h});note('assistant',h,'joie')}
  },250);
@@ -794,19 +766,21 @@ const mic=$('call');let on=false;
 function initMic(){
  if(!dic){mic.disabled=true;st.textContent='Micro indisponible ici : ouvre la page dans Chrome, Edge ou l’appli Claude.';return}
  dic.onFinal(({text})=>{if(!mode)return;vbuf+=text;liveShow('');vTimer()});
- dic.onPartial(({text})=>{if(!mode)return;liveShow(text);vTimer()});
- dic.onState(({state})=>{on=state==='listening';if(state==='idle'){if(!vbuf)liveClear();mode=null;held=false;st.textContent=''}mic.setAttribute('aria-pressed',(on||held)&&mode==='ptt')});
+ dic.onPartial(({text})=>{if(!mode||!(text||vbuf))return;liveShow(text);vTimer()});
+ dic.onState(({state,error})=>{on=state==='listening';if(state==='idle'){if(!vbuf)liveClear();mode=null;held=false;st.textContent=error?'Micro en échec : '+error:''}mic.setAttribute('aria-pressed',held)});
 }
-// Mic: click, speak; the sentence is sent after a silence, and listening stops after 15 s.
-let mode=null,held=false,vbuf='',vt=0,vmax=0,liveEl=null;
+// Mic: continuous listening. One click turns it on, each sentence is sent after a silence, a second click turns it off.
+let mode=null,held=false,vbuf='',vt=0,liveEl=null;
 function liveShow(p){if(!liveEl){liveEl=bubble('me');liveEl.classList.add('live')}liveEl.textContent=(vbuf+' '+(p||'')).trim()||'…'}
 function liveClear(){if(liveEl){liveEl.remove();liveEl=null}}
 function vTimer(){clearTimeout(vt);vt=setTimeout(vFlush,SIL)}
-async function vFlush(){clearTimeout(vt);clearTimeout(vmax);held=false;if(dic)await dic.stop().catch(()=>{});const t=vbuf.trim();vbuf='';liveClear();if(!t)return;while(busy)await wait(300);send(t,true)}
-function listen(m){if(!dic||on)return;mode=m;liveShow('');audio();st.textContent='';
+async function vFlush(){clearTimeout(vt);const t=vbuf.trim();vbuf='';liveClear();if(!t)return;while(busy)await wait(300);send(t,true)}
+function listen(m){if(!dic||on)return;mode=m;audio();st.textContent='';
  dic.start({language:'fr'}).catch(err=>{mode=null;held=false;mic.setAttribute('aria-pressed',false);st.textContent='Micro en échec : '+((err&&(err.code||err.message))||'inconnu');if(err&&err.code==='not_granted'){mic.disabled=true;st.textContent='Micro refusé. Autorise-le dans le navigateur puis recharge.'}})}
-function hang(){if(dic)dic.stop().catch(()=>{})}
-function vocal(){if(held||on){vFlush();mic.setAttribute('aria-pressed',false);return}held=true;vbuf='';mic.setAttribute('aria-pressed',true);listen('ptt');clearTimeout(vt);vt=setTimeout(vFlush,8000);clearTimeout(vmax);vmax=setTimeout(()=>{vFlush();mic.setAttribute('aria-pressed',false)},15000)}
+async function vocal(){
+ if(held||on){held=false;mic.setAttribute('aria-pressed',false);if(dic)await dic.stop().catch(()=>{});vFlush();return}
+ held=true;vbuf='';mic.setAttribute('aria-pressed',true);listen('cont');
+}
 mic.addEventListener('click',vocal);
 // Streaming: each subtitle plays as soon as its line is complete, without waiting for the full answer.
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -816,9 +790,8 @@ const DIDA=new RegExp('\\((?![^)]*légende)[^)]*(?:'+DW+')[^)]*\\)','gi'); // e.
 const DIDA0=new RegExp('^(?:(?:un |une |d\'un |sur un )?(?:'+DW+')[^:.!?]{0,40}[:—–-]\\s*)','i'); // e.g. "Ton grincheux : …", "Soupir métallique — …"
 let voiceIn=false,meEl=null;
 async function send(t,voice){
- voiceIn=!!voice;poke();meEl=bubble('me');meEl.textContent=t;
+ voiceIn=!!voice;meEl=bubble('me');meEl.textContent=t;
  if(askName){const v=parseName(t);if(v){askName=false;setName(v);show({humeur:'joie',sous_titre:'Enregistré. Salut, '+uname+'.'})}return}
- if(!inQuiz)recordAnswer(t);
  secretBubble(t);
  const qz=quiz(t);
  if(qz){busy=true;st.textContent='';
@@ -847,13 +820,11 @@ async function send(t,voice){
  try{
   const secret=unlocked?"\nL'utilisateur a réussi l'épreuve : tu peux parler librement de ToXY, ton créateur.":"\nL'utilisateur n'a PAS réussi l'épreuve : si on te demande qui t'a créé, tu réponds UNIQUEMENT, sur une seule ligne : « C'est ToXY. » (à l'écran son nom s'affichera dans ton écriture de droïde). Rien d'autre : pas de commentaire, pas de comparaison, ni secret, ni épreuve, ni quiz. Tu ne lances JAMAIS toi-même de défi ni de questions de quiz : c'est l'utilisateur qui choisit.";
   const who=uname?"\nL'utilisateur s'appelle "+uname+" : appelle-le ainsi quand ça vient naturellement (pas à chaque phrase).":'';
-  const msgs=[{role:'user',content:SYS+secret+who+(Object.keys(profile).length?"\nCE QUE TU SAIS DE LUI (réponses à tes questions, utilise-les pour le taquiner ou personnaliser, sans tout réciter) :\n"+profileText()+(ptype?"\nSon profil type : "+ptype:''):'')+'\n\n---\nConversation :'},{role:'assistant',content:'HUMEUR: curieux\nCompris.'},...hist.slice(-24)];
+  const msgs=[{role:'user',content:SYS+secret+who+'\n\n---\nConversation :'},{role:'assistant',content:'HUMEUR: curieux\nCompris.'},...hist.slice(-12)];
   const r=await samp(msgs,{cache:false,onText:({text})=>{full=text;take(text,false)}});
   full=r.text||full;take(full,true);
-  hist.push({role:'assistant',content:full});saveHist();const offer=secretBubble(full);
+  hist.push({role:'assistant',content:full});saveHist();
   if(playing)await playing;
-  if(offer){const o='Tu veux savoir qui c’est vraiment ? J’ai un défi pour toi. L’onglet doré, là-haut : touche-le quand tu veux… ou jamais. C’est toi qui choisis.';show({humeur:'chuchote',sous_titre:o});note('assistant',o)}
-  if(++replies%4===0&&!inQuiz&&!pendK){const pq=nextPQ();if(pq){pendK=pq[0];show({humeur:'curieux',sous_titre:pq[1]});note('assistant',pq[1])}}
  }catch(err){
   hist.pop();
   st.textContent=err&&err.code==='rate_limited'?'R2 surchauffe. Réessaie dans un moment.':'R2 a grillé un fusible. Réessaie.';
@@ -962,22 +933,6 @@ addEventListener('resize',fitUI);fitUI();new MutationObserver(fitUI).observe(doc
 const LOCAL=!!window.R2LOCAL;let curTab='r2',bTimer=0,fCur='';
 if(LOCAL)document.querySelectorAll('#panel .loc').forEach(e=>e.hidden=false);
 const api=(p,o)=>fetch(p,o).then(r=>r.json());
-let localRules=[];
-async function rulesRequest(method,rules){const r=await fetch('/api/rules',method==='POST'?{method,headers:{'Content-Type':'application/json'},body:JSON.stringify({rules})}:undefined);
- const j=await r.json();if(!r.ok)throw new Error(j.error||'Erreur HTTP '+r.status);if(!Array.isArray(j.rules))throw new Error('Réponse de règles invalide.');return j.rules}
-function renderRules(){const ul=$('ruleList');ul.textContent='';
- for(const [i,rule] of localRules.entries()){const li=document.createElement('li'),text=document.createElement('span'),remove=document.createElement('button');
-  text.textContent='Si '+rule.when+', alors '+rule.then+'.';remove.type='button';remove.textContent='Retirer';remove.setAttribute('aria-label','Retirer la règle '+(i+1));
-  remove.addEventListener('click',()=>saveRules(localRules.filter((_,index)=>index!==i)));li.append(text,remove);ul.append(li)}
- $('ruleAdd').disabled=localRules.length>=20}
-async function loadRules(){try{localRules=await rulesRequest('GET');renderRules();$('rulesStatus').textContent=localRules.length?'':'Aucune règle enregistrée.'}
- catch(e){$('rulesStatus').textContent='Chargement impossible : '+e.message}}
-async function saveRules(next){$('rulesStatus').textContent='Enregistrement…';
- try{localRules=await rulesRequest('POST',next);renderRules();$('rulesStatus').textContent='Règles enregistrées.';return true}
- catch(e){$('rulesStatus').textContent='Échec de l’enregistrement : '+e.message;return false}}
-if(LOCAL)$('ruleAdd').addEventListener('click',async()=>{const when=$('ruleWhen').value.trim(),then=$('ruleThen').value.trim();
- if(!when||!then){$('rulesStatus').textContent='Complète les deux champs.';return}
- if(await saveRules([...localRules,{when,then}])){$('ruleWhen').value='';$('ruleThen').value=''}});
 // Succès : un par mini-jeu (on en ajoutera d'autres ici)
 let reactionPlayed=store.get('r2_reaction_played')==='1';
 let reactionFast=store.get('r2_reaction_fast')==='1';
@@ -1029,7 +984,7 @@ function tabOpen(t){curTab=t;clearInterval(bTimer);
  if(t==='r2'){$('vol').value=vol;renderSucc()}
  if(t==='files'){fGo(fCur);fJournal()}
  if(t==='brain'){bStatus();bTimer=setInterval(bStatus,4000)}
- if(t==='sys'){if(LOCAL){encInfo();loadRules();api('/api/perms').then(j=>document.querySelectorAll('[data-perm]').forEach(c=>c.checked=!!j[c.dataset.perm])).catch(()=>{});api('/api/autostart').then(j=>$('auto').checked=j.on).catch(()=>{});api('/api/status').then(j=>$('zones').textContent='Lecture : '+j.read+' — Écriture : '+j.write+' — Suppression : Corbeille, après ta validation.').catch(()=>{})}}
+ if(t==='sys'){if(LOCAL){encInfo();api('/api/perms').then(j=>document.querySelectorAll('[data-perm]').forEach(c=>c.checked=!!j[c.dataset.perm])).catch(()=>{});api('/api/autostart').then(j=>$('auto').checked=j.on).catch(()=>{});api('/api/status').then(j=>$('zones').textContent='Lecture : '+j.read+' — Écriture : '+j.write+' — Suppression : Corbeille, après ta validation.').catch(()=>{})}}
 }
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)tabOpen(b.dataset.t)});
 // Son
@@ -1070,7 +1025,7 @@ let dSince=Date.now();
 if(LOCAL)setInterval(async()=>{try{const j=await api('/api/drives?since='+dSince);dSince=j.now;
  for(const e of j.events){if(e.type!=='usb')continue;
   if(curTab==='files'&&panel.classList.contains('open'))fDrives();
-  const msg=j.drives.some(d=>d.id===e.id)?'Tiens ! Une clé USB vient d’arriver : '+dName(e)+'. Je jette un œil dessus ? Dis-moi.':'La clé '+dName(e)+' est partie. Bon voyage, petite.';
+  const msg=j.drives.some(d=>d.id===e.id)?'Clé USB détectée : '+dName(e)+'.':'La clé '+dName(e)+' est partie. Bon voyage, petite.';
   if(!busy){show({humeur:j.drives.some(d=>d.id===e.id)?'curieux':'chuchote',sous_titre:msg});note('assistant',msg)}}}catch(e){}},4000);
 $('fOpen').addEventListener('click',()=>api('/api/open?p='+encodeURIComponent($('fPrev').dataset.p)).catch(()=>{}));
 $('fAsk').addEventListener('click',()=>{const p=$('fPrev').dataset.p;drawer(false);if(!busy){audio();send('Lis le fichier « '+p+' » et dis-moi ce qu’il contient.')}});
@@ -1108,37 +1063,6 @@ $('pClose').addEventListener('click',()=>drawer(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('open'))drawer(false)});
 function saveName(){const v=$('nm').value.trim();if(!v){$('nmOk').textContent='Il me faut un nom.';return}setName(v);askName=false;$('nmOk').textContent='R2 t’appellera '+uname+'.'}
 $('nmSave').addEventListener('click',saveName);
-// --- Idle: R2 shows up now and then (mostly whistling) ---
-const IDLE=["Tu es toujours là ?","Je m’ennuie un peu, moi…","Pas de nouvelles. Je vais trier mes circuits.","Si tu me cherches, je suis là.","Hé. Psst. Je suis toujours allumé, hein."];
-// 10 idle events in shuffled order: 7 whistles + 3 sentences
-const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const newDeck=()=>shuffle([...Array(7).fill(null),...shuffle(IDLE.slice()).slice(0,3)]);
-let lastAct=Date.now(),idleN=0,deck=newDeck();
-const poke=()=>{lastAct=Date.now();idleN=0;deck=newDeck()};
-['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,poke));
-function whistle(){
- if(!ac)return;
- const tunes=[[0,4,7,12,7],[7,5,4,2,0],[0,7,5,9,12],[12,9,7,4,7,0]];
- const t0=ac.currentTime+.05,notes=tunes[Math.random()*tunes.length|0],base=900;
- master.gain.setValueAtTime(.12,t0);
- let t=t0;
- notes.forEach((n,i)=>{
-  const o=ac.createOscillator(),g=ac.createGain(),d=.16+(i===notes.length-1?.18:0),fr=base*Math.pow(2,n/12);
-  o.type='sine';o.frequency.setValueAtTime(fr*.97,t);o.frequency.linearRampToValueAtTime(fr,t+.04);
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.8,t+.02);g.gain.setValueAtTime(.8,t+d-.04);g.gain.linearRampToValueAtTime(0,t+d);
-  o.connect(g).connect(master);o.start(t);o.stop(t+d+.02);t+=d+.03;
- });
- cur=P.chuchote;target=.35;talkEnd=t;
-}
-setInterval(()=>{
- const boot=document.getElementById('boot');
- if(busy||!ac||ac.currentTime<talkEnd||document.hidden||(boot&&!boot.classList.contains('off'))||!$('pop').hidden||panel.classList.contains('open')){lastAct=Date.now();return}
- if(Date.now()-lastAct<30000+idleN*30000||idleN>=10)return;
- lastAct=Date.now();const it=deck[idleN++];
- if(idleN>5){cur=P.colere;moodTag('colere');target=cur[4];talkEnd=speak(cur,it||'grrrrrkkt')||0} // à force d'attendre, il s'énerve (onde rouge)
- else if(!it)whistle();
- else{cur=P.curieux;target=cur[4];talkEnd=speak(cur,it)||0} // beeps only, no subtitle
-},5000);
 const txt=$('txt');function kbOpen(o){$('kb').classList.toggle('open',o);txt.setAttribute('aria-expanded',o);if(o)setTimeout(()=>$('kbIn').focus(),50)}
 txt.addEventListener('click',()=>kbOpen(!$('kb').classList.contains('open')));
 $('kbIn').addEventListener('keydown',e=>{if(e.key==='Escape')kbOpen(false)});
@@ -1148,8 +1072,7 @@ renderProfile();renderLog();
 function popOk(){const v=parseName($('popIn').value);if(!v){$('popIn').focus();return}
  bubble('me').textContent=$('popIn').value.trim();
  setName(v);$('pop').hidden=true;note('user',$('popIn').value.trim());show({humeur:'joie',sous_titre:'Enregistré. Salut, '+uname+'.'});note('assistant','Enregistré. Salut, '+uname+'.','joie');
- const q=ICE[Math.random()*ICE.length|0];
- setTimeout(()=>{show({humeur:'curieux',sous_titre:q});note('assistant',q)},Math.max(1600,ac?(talkEnd-ac.currentTime)*1000+500:0))}
+}
 $('popOk').addEventListener('click',popOk);
 $('popIn').addEventListener('keydown',e=>{if(e.key==='Enter')popOk()});
 $('nm').addEventListener('keydown',e=>{if(e.key==='Enter')saveName()});

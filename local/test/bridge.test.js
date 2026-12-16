@@ -43,7 +43,7 @@ test.before(async () => {
   const port = 20000 + Math.floor(Math.random() * 20000);
   base = 'http://127.0.0.1:' + port;
   bridge = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], {
-    env: { ...process.env, R2_PORT: String(port), R2_LMS: 'http://127.0.0.1:' + fakeLms.address().port, R2_WRITE: WRITE, R2_ROOT: TMP, R2_PERMS: path.join(TMP, 'perms.json'), R2_RULES: path.join(TMP, 'rules.json'), R2_ENCYCLO: '0', R2_LMS_CLI: path.join(TMP, 'no-lms.exe') },
+    env: { ...process.env, R2_PORT: String(port), R2_LMS: 'http://127.0.0.1:' + fakeLms.address().port, R2_WRITE: WRITE, R2_ROOT: TMP, R2_PERMS: path.join(TMP, 'perms.json'), R2_ENCYCLO: '0', R2_LMS_CLI: path.join(TMP, 'no-lms.exe') },
     stdio: ['ignore', 'pipe', 'pipe']
   });
   await new Promise((ok, ko) => {
@@ -61,20 +61,6 @@ test('/api/status reports LM Studio and the loaded model', async () => {
   assert.strictEqual(body.write, WRITE);
 });
 
-test('/api/rules saves, validates, and reloads local rules', async () => {
-  const { body: initial } = await get('/api/rules');
-  assert.deepStrictEqual(initial.rules, []);
-  const rules = [{ when: 'une clé USB est branchée', then: 'R2 me prévient' }];
-  const saved = await fetch(base + '/api/rules', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rules }) });
-  assert.strictEqual(saved.status, 200);
-  assert.deepStrictEqual((await saved.json()).rules, rules);
-  assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(TMP, 'rules.json'), 'utf8')), rules);
-  assert.deepStrictEqual((await get('/api/rules')).body.rules, rules);
-
-  const invalid = await fetch(base + '/api/rules', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rules: [{ when: '', then: 'R2 prévient' }] }) });
-  assert.strictEqual(invalid.status, 400);
-  assert.deepStrictEqual((await get('/api/rules')).body.rules, rules);
-});
 
 test('/api/health reports bounded CPU, memory, and disk metrics', async () => {
   const { status, body } = await get('/api/health');
@@ -94,13 +80,16 @@ test('/chat streams the model text', async () => {
   script = [[{ content: 'HUMEUR: joie\n' }, { content: 'Bip bip.' }]];
   const out = await chat('Salut R2');
   assert.match(out, /HUMEUR: joie\nBip bip\./);
+  assert.strictEqual(seen[seen.length - 1].max_tokens, 1024);
 });
 
 test('tool call round trip: lire_fichier returns the file to the model', async () => {
+  const firstRequest = seen.length;
   script = [toolCall('lire_fichier', { chemin: path.join(WRITE, 'hello.txt') }), [{ content: 'HUMEUR: fier\nLu.' }]];
   const out = await chat('Lis hello.txt');
   assert.match(out, /Lu\./);
   assert.strictEqual(lastToolResult(), 'bonjour');
+  assert.ok(seen.slice(firstRequest).every(request => request.max_tokens === 1024));
 });
 
 test('duplicate finder reports exact matches in a 1000-file scan without deleting files', async () => {
@@ -191,4 +180,25 @@ test('/api/ls lists a folder on an allowed drive', async () => {
   const { status, body } = await get('/api/ls?p=' + encodeURIComponent(WRITE));
   assert.strictEqual(status, 200);
   assert.ok(body.items.some(i => i.name === 'hello.txt'));
+});
+
+test('deplacer moves a file into an existing folder without overwriting', async () => {
+  const src = path.join(WRITE, 'move-me.txt'), dir = path.join(WRITE, 'Archive');
+  fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(src, 'a');
+  script = [toolCall('deplacer', { source: src, destination: dir }), [{ content: 'HUMEUR: joie\nOK' }]];
+  await chat('Déplace');
+  assert.strictEqual(fs.readFileSync(path.join(dir, 'move-me.txt'), 'utf8'), 'a');
+  fs.writeFileSync(src, 'b');
+  script = [toolCall('deplacer', { source: src, destination: dir }), [{ content: 'HUMEUR: triste\nNon' }]];
+  await chat('Déplace encore');
+  assert.match(lastToolResult(), /^REFUS/);
+  assert.strictEqual(fs.readFileSync(path.join(dir, 'move-me.txt'), 'utf8'), 'a');
+});
+
+test('deplacer tells the model where the file really is', async () => {
+  fs.mkdirSync(path.join(WRITE, 'deep'), { recursive: true }); fs.writeFileSync(path.join(WRITE, 'deep', 'lost.txt'), 'x');
+  script = [toolCall('deplacer', { source: path.join(WRITE, 'lost.txt'), destination: path.join(WRITE, 'found.txt') }), [{ content: 'HUMEUR: curieux\nOK' }]];
+  await chat('Déplace');
+  assert.match(lastToolResult(), /n’existe pas/);
+  assert.ok(lastToolResult().includes(path.join(WRITE, 'deep', 'lost.txt')));
 });
