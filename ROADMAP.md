@@ -29,6 +29,11 @@
 
 Only once the file manager is stable: folder watch and sorting (#15), scheduled tasks (#14), launching programs (#13), routines and daily report (#23, #24).
 
+## Later — Integrations
+
+- Light Spotify integration (#83)
+- Autonomous web use in the browser you choose, such as Chrome (#84)
+
 ## Later — Everything else
 
 Native Tauri shell and MSI installer (merged, not yet validated), themes (#59), local speech-to-text (#44), lore accuracy (#7, #35, #37), memory (#57), Storybook (#63), Rust core (#45 to #47).
