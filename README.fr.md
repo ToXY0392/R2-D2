@@ -2,11 +2,12 @@
 
 <img src="docs/assets/title.fr.svg" alt="R2-D2 — un droïde astromécano local pour ton PC Windows" width="820">
 
-![Windows](https://img.shields.io/badge/Windows%2011-0a0d18?style=for-the-badge&logoColor=6fd8ff)
-![CSharp](https://img.shields.io/badge/C%23-.NET%2010-0a0d18?style=for-the-badge&logoColor=ffe066)
-![Model](https://img.shields.io/badge/Ministral%203-14B-0a0d18?style=for-the-badge&logoColor=6fd8ff)
-![Status](https://img.shields.io/badge/statut-en%20d%C3%A9veloppement-0a0d18?style=for-the-badge&logoColor=ffe066)
-![License](https://img.shields.io/badge/License-MIT-0a0d18?style=for-the-badge&logoColor=ffe066)
+![Windows](https://img.shields.io/badge/Windows-11-6fd8ff?style=for-the-badge&labelColor=0a0d18)
+![C#](https://img.shields.io/badge/C%23-.NET%2010-ffe066?style=for-the-badge&labelColor=0a0d18)
+![Model](https://img.shields.io/badge/Cerveau-Ministral%2014B-6fd8ff?style=for-the-badge&labelColor=0a0d18)
+![Voice](https://img.shields.io/badge/Voix-Whisper-ff4a3d?style=for-the-badge&labelColor=0a0d18)
+![Local](https://img.shields.io/badge/100%25-local-ffe066?style=for-the-badge&labelColor=0a0d18)
+![License](https://img.shields.io/badge/Licence-MIT-6fd8ff?style=for-the-badge&labelColor=0a0d18)
 
 [🇬🇧 English](README.md) · 🇫🇷 Français
 
@@ -25,13 +26,23 @@
 | **Sécurité** | Dossiers autorisés, aucun écrasement silencieux, suppression confirmée vers la Corbeille, journal avec annulation |
 | **Interface** | Fenêtre Windows 11, voix et clavier, bips synthétisés de R2 |
 
-*Base viable avec son interface console. Pas encore de téléchargement : voir [Essayer depuis le code](#-essayer-depuis-le-code).*
+*Base viable avec son interface console. Pas encore de téléchargement : voir [Essayer depuis le code](#-séquence-dallumage--essayer-depuis-le-code).*
 
 <div align="center"><img src="docs/assets/screenshot.png" alt="La fenêtre de R2 : touche menu, carte console avec l’onde, barre de chat" width="820"></div>
 
+```text
+> ASTROMÉCANO ......... EN LIGNE
+> CŒUR LOGIQUE ........ Ministral 3 14B (local)
+> CAPTEURS AUDIO ...... Whisper (local)
+> LIAISON EXTÉRIEURE .. aucune requise pour travailler
+> PROTOCOLE ........... rien n’est écrasé, Corbeille sur accord
+```
+
+<div align="center"><img src="docs/assets/states.fr.svg" alt="Les quatre états de R2" width="820"></div>
+
 <img src="docs/assets/divider.svg" alt="" width="100%">
 
-## ✦ Ce que R2 fait aujourd’hui
+## ⬢ Capacités · Ce que R2 fait aujourd’hui
 
 Une **application Windows 11 en C#** où un petit droïde **gère tes fichiers**. Tout reste sur ton PC.
 
@@ -41,11 +52,21 @@ Une **application Windows 11 en C#** où un petit droïde **gère tes fichiers**
 - 🔊 **Toujours R2** — bips synthétisés, sous-titres en français, champ d’étoiles et onde holographique.
 - 🖥️ **Interface console** — animation de démarrage, panneaux holographiques à coins coupés, menu coulissant qui contient les réglages, et une carte qui montre ce que fait R2 : en veille, réception, calcul en cours, transmission.
 
-⚠️ Une fois « créer, déplacer, renommer, copier » coché, R2 le fait **sans demander**. Une phrase mal comprise peut placer un fichier au mauvais endroit ; « Annuler l’action » le remet en place.
+> [!WARNING]
+> Une fois « créer, déplacer, renommer, copier » coché, R2 le fait **sans demander**. Une phrase mal comprise peut placer un fichier au mauvais endroit ; « Annuler l’action » le remet en place.
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#060c18","primaryTextColor":"#6fd8ff","primaryBorderColor":"#6fd8ff","lineColor":"#c99a00"}}}%%
+flowchart LR
+  A{{"Ta voix ou ton clavier"}} --> B{{"Whisper<br/>transcrit"}} --> C{{"Ministral<br/>choisit l’outil"}} --> D{{"L’application<br/>trouve les vrais chemins"}} --> E{{"Tes fichiers"}}
+  D -.-> F{{"Journal<br/>annuler"}}
+  classDef gold fill:#060c18,stroke:#ffe066,color:#ffe066,stroke-width:2px
+  class C,E gold
+```
 
 <img src="docs/assets/divider.svg" alt="" width="100%">
 
-## ✦ Essayer depuis le code
+## ⬢ Séquence d’allumage · Essayer depuis le code
 
 Il n’y a **pas encore de téléchargement**. Il faut Windows 11 x64, [Git](https://git-scm.com/), le [SDK .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0) et [LM Studio](https://lmstudio.ai/) (à ouvrir une fois) avec **Ministral 3 14B Instruct 2512** (environ 9,6 Go). Le modèle vocal ci-dessous pèse environ 550 Mo.
 
@@ -62,23 +83,23 @@ dotnet publish app/R2.App -c Release -o "$env:LOCALAPPDATA\R2\app"
 
 <img src="docs/assets/divider.svg" alt="" width="100%">
 
-## ✦ Où on en est
+## ⬢ Journal de mission · Où on en est
 
 | Étape | Contenu | État |
 |---|---|---|
-| 0–2 | Essai du modèle, moteur de fichiers, connexion au modèle | ✅ |
-| 3 | Fenêtre avec le visuel et les bips de R2, lecture de documents | ✅ |
-| 4 | Transcription vocale locale | ✅ |
-| 5 | Permissions et écran de première utilisation | ✅ |
-| 6 | Installeur et téléchargement des modèles (écrits ; pas essayés sur un PC neuf) | ⏳ |
-| UI | Interface console | ✅ |
-| 7 | Explorateur de fichiers complet | ⏳ prévu |
+| 0–2 | Essai du modèle, moteur de fichiers, connexion au modèle | ![FAIT](https://img.shields.io/badge/-FAIT-6fd8ff?style=flat-square) |
+| 3 | Fenêtre avec le visuel et les bips de R2, lecture de documents | ![FAIT](https://img.shields.io/badge/-FAIT-6fd8ff?style=flat-square) |
+| 4 | Transcription vocale locale | ![FAIT](https://img.shields.io/badge/-FAIT-6fd8ff?style=flat-square) |
+| 5 | Permissions et écran de première utilisation | ![FAIT](https://img.shields.io/badge/-FAIT-6fd8ff?style=flat-square) |
+| 6 | Installeur et téléchargement des modèles (écrits ; pas essayés sur un PC neuf) | ![À ESSAYER](https://img.shields.io/badge/-%C3%80%20ESSAYER-ffe066?style=flat-square) |
+| UI | Interface console | ![FAIT](https://img.shields.io/badge/-FAIT-6fd8ff?style=flat-square) |
+| 7 | Explorateur de fichiers complet | ![PRÉVU](https://img.shields.io/badge/-PR%C3%89VU-ff4a3d?style=flat-square) |
 
 Au dernier passage, 24 phrases d’essai sur 25 ont réussi avec le vrai modèle ; 20 d’entre elles ont servi au réglage. Détails : [plan](docs/PLAN-windows-app.md) (en anglais) · [roadmap](ROADMAP.fr.md) · [cahier des charges](SPECIFICATIONS.fr.md) · [application](app/README.md) (en anglais).
 
 <img src="docs/assets/divider.svg" alt="" width="100%">
 
-## ✦ Le brouillon actuel
+## ⬢ Archives · Le brouillon actuel
 
 Une application Node.js et HTML qui utilise LM Studio avec Ministral 3 14B. Elle ne reçoit plus que les corrections bloquantes. Limite connue : 10 réussites sur 10 sur les phrases de fichiers qui ont servi au réglage ; les autres formulations ne sont pas mesurées.
 
@@ -90,11 +111,12 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 
 L’installeur télécharge Node.js, LM Studio, le modèle (9,6 Go) et une encyclopédie Star Wars. Options : `-SkipEncyclo`, `-SkipModel`, `-WriteRoot "D:\MonDossier"`.
 
-⚠️ Le brouillon déplace, renomme et copie dans tes dossiers, `C:\Dev` et les autres lecteurs **sans demander**. Une demande mal comprise peut placer un fichier au mauvais endroit.
+> [!WARNING]
+> Le brouillon déplace, renomme et copie dans tes dossiers, `C:\Dev` et les autres lecteurs **sans demander**. Une demande mal comprise peut placer un fichier au mauvais endroit.
 
 <img src="docs/assets/divider.svg" alt="" width="100%">
 
-## ✦ Documentation
+## ⬢ Banque de données · Documentation
 
 [AGENTS.md](AGENTS.md) pour les agents IA · [SKILLS.md](SKILLS.md) ce que R2 sait faire · [STATUS_REPORT.md](STATUS_REPORT.md) état actuel
 
@@ -102,4 +124,4 @@ L’installeur télécharge Node.js, LM Studio, le modèle (9,6 Go) et une encyc
 
 <sub>Projet de fan non officiel et non commercial. Star Wars et R2-D2 sont des marques de Lucasfilm Ltd. Aucun logo, musique, son ou image des films n’est inclus : tous les sons sont synthétisés. Le brouillon télécharge du contenu du [Star Wars Wiki FR](https://starwars.fandom.com/fr) (CC BY-SA 3.0).</sub>
 
-<div align="center"><b>Que la Force soit avec toi.</b> 🔵⚪</div>
+<div align="center"><img src="docs/assets/footer.fr.svg" alt="Que la Force soit avec toi" width="820"></div>

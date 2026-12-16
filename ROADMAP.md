@@ -6,6 +6,8 @@
 
 **Constraints:** model file under 10 GB · local first · R2 keeps his look, beeps and calm behaviour.
 
+<img src="docs/assets/divider.svg" alt="" width="100%">
+
 ## Now — Rewrite in C# (.NET 10, WPF)
 
 - [x] Step 0 — Try Qwen 3.5 9B on the current app (Ministral 3 14B kept)
@@ -19,11 +21,15 @@
 - [ ] Step 7 — Complete file explorer: browse, act, search and preview, work with R2 ([plan](docs/PLAN-windows-app.md#step-7--the-file-explorer))
 - [ ] Study — R2 sound databases: licences first, no download yet
 
+<img src="docs/assets/divider.svg" alt="" width="100%">
+
 ## Draft app (JavaScript) — blocking fixes only
 
 - [x] File read, create, move, rename, copy; Recycle Bin with confirmation
 - [x] Saved journal, new conversation button, sentence bench
 - [x] File names resolved by the app, forced tool call (bench 10/10 with Ministral 3 14B)
+
+<img src="docs/assets/divider.svg" alt="" width="100%">
 
 ## Later
 
