@@ -6,6 +6,10 @@
 
 **Keep the current stack: JavaScript (Node.js) for the logic, HTML for the interface, Rust only for the thin window shell (Tauri), which already exists. Do not rewrite in Rust now.**
 
+## Update, 2026-12-16
+
+The owner treats the current app as a draft and wants a stable Windows 11 application. With that goal the rewrite is justified: **C# / .NET 10** is chosen ([plan](PLAN-windows-app.md)). The analysis below still holds for fixing the draft.
+
 ## What was measured
 
 | Item | Value |

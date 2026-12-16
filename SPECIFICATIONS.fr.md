@@ -4,6 +4,8 @@
 
 > Version 1.0 · 14/12/2026 · Projet de fan non officiel · Langue du produit : français
 
+> **Architecture visée :** C# / .NET 10, WPF, modèle local sous 10 Go. Les sections ci-dessous décrivent le brouillon actuel sauf mention contraire ; voir [le plan](docs/PLAN-windows-app.md).
+
 ## 1. Contexte et objectif
 
 R2-D2 est un assistant **local** pour Windows qui prend l'apparence et le caractère du droïde de Star Wars.

@@ -28,6 +28,8 @@ Luckily, his translation module prints every word in **yellow subtitles**.
 
 ---
 
+> **Direction:** the current app is a draft. A stable Windows 11 rewrite in C# is planned: see the [plan](docs/PLAN-windows-app.md).
+
 ## ✦ Episode I — What R2 does
 
 | | |
