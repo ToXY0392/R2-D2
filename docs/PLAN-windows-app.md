@@ -1,6 +1,6 @@
 # R2 for Windows 11 — project plan
 
-> Date: 2026-12-16 · Status: steps 0 to 2 done and published ([app/](../app/README.md)). The window and local speech run on `feat/csharp-window`, not published yet. Next: permissions and first-run screen. Ministral 3 14B kept.
+> Date: 2026-12-16 · Status: steps 0 to 5 done: the first viable base ([app/](../app/README.md)). Next: the installer (step 6). Ministral 3 14B kept.
 
 ## Goal
 
@@ -26,9 +26,9 @@ A stable Windows 11 application: R2 manages your files. The current JavaScript a
 | 0 | Try Qwen on the current app | Done: Ministral 20/20, Qwen 3.5 9B 19/20 on the file sentence bench. Ministral kept |
 | 1 | C# file engine, no AI: list, search, copy, move, rename, recycle, journal, undo, allowed folders | All tests pass, including the path safety cases of the current app |
 | 2 | Model connection and tool calls | Done: 24/25 on each of three runs (console). PDF, DOCX and XLSX reading not ported yet |
-| 3 | Windows 11 window with R2's look, beeps and subtitles; new conversation, confirmation inside the chat, journal, document reading | Built, in daily-use testing |
+| 3 | Windows 11 window with R2's look, beeps and subtitles; new conversation, confirmation inside the chat, journal, document reading | Done: the owner uses it |
 | 4 | Local speech-to-text, continuous listening, microphone settings | Done: the owner confirmed it works |
-| 5 | Permissions and first-run screen | An unticked power is neither offered to the model nor executed |
+| 5 | Permissions and first-run screen | Done: an unticked power is neither offered to the model nor executed |
 | 6 | Installer, start with Windows | Full install succeeds on a clean PC and ends on the first-run screen |
 
 ## Step 5 — Permissions and first-run screen
@@ -42,6 +42,18 @@ One screen in the window, shown at first launch and reachable again from a butto
 ## After the first version — more powers, one at a time
 
 Opening programs, running commands, administrator mode (#105). Each one is its own tool with its own box, unticked by default, and a confirmation inside the chat. None is included in "tick all": a misunderstood sentence could then damage Windows, not just a file.
+
+## Later — R2 understands everyday speech
+
+People do not speak in clean commands: slang and swear words, shortcuts ("put that over there"), and several names for the same file or folder ("the invoice", "the EDF thing", "the paper from yesterday"). To build after the first version, in this order:
+
+1. **A bench of real sentences first.** Collect the owner's own wordings, including the ones that failed, and measure before changing anything. Extends #117.
+2. **Context.** Remember the last files and folders talked about, so "it", "that one" or "the same place" point to something.
+3. **Loose names.** The application matches on part of a name, type, folder and date, and shows the choices when several files fit.
+4. **The user's words.** When the user corrects R2 ("by the invoice I mean this file"), R2 offers to remember it. Nothing is learned without a yes; the list stays on the PC and can be read and erased (see #25, #57).
+5. **Tone.** Slang and swear words are understood for their meaning. R2 does not repeat them or comment on them.
+
+When in doubt R2 asks, and never acts on a guess for a move or a deletion.
 
 ## R2's voice: sound databases to study
 

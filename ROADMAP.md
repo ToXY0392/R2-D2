@@ -11,10 +11,10 @@
 - [x] Step 0 — Try Qwen 3.5 9B on the current app (Ministral 3 14B kept)
 - [x] Step 1 — File engine without AI, with journal and undo ([app/](app/README.md))
 - [x] Step 2 — Model connection and tool calls, console only (sentence bench 24/25)
-- [ ] Step 3 — Windows 11 window with R2's look, beeps and subtitles (built, in testing, not published)
-- [x] Step 4 — Local speech-to-text with continuous listening (not published)
-- [ ] **Next:** Step 5 — Permissions and first-run screen
-- [ ] Step 6 — Installer for a clean PC, start with Windows
+- [x] Step 3 — Windows 11 window with R2's look, beeps and subtitles; PDF, DOCX and XLSX reading
+- [x] Step 4 — Local speech-to-text with continuous listening
+- [x] Step 5 — Permissions and first-run screen
+- [ ] **Next:** Step 6 — Installer for a clean PC, start with Windows
 - [ ] Study — R2 sound databases: licences first, no download yet
 
 ## Draft app (JavaScript) — blocking fixes only

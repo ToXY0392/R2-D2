@@ -8,19 +8,21 @@ var url = Environment.GetEnvironmentVariable("R2_LMS") ?? "http://127.0.0.1:1234
 var model = Environment.GetEnvironmentVariable("R2_MODEL") ?? "ministral-3-14b";
 using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(3) };
 
-var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-var places = new Dictionary<string, string>
-{
-    ["Profil"] = home,
-    ["Bureau"] = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
-    ["Documents"] = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-    ["Téléchargements"] = Path.Combine(home, "Downloads"),
-    ["Images"] = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures),
-    ["Musique"] = Environment.GetFolderPath(Environment.SpecialFolder.MyMusic),
-    ["Vidéos"] = Environment.GetFolderPath(Environment.SpecialFolder.MyVideos)
-};
-var roots = places.Values.Where(p => p != home).Append(home).Append(@"C:\Dev").ToList();
+var places = UserFolders.Places.ToDictionary();
+var roots = UserFolders.SearchRoots.ToList();
 
+if (args is ["entendre", var wav])
+{
+    // Transcribes a 16 kHz mono 16-bit WAV file, to check the speech model.
+    var bytes = File.ReadAllBytes(wav);
+    var start = bytes.AsSpan().IndexOf("data"u8) + 8;
+    var samples = Enumerable.Range(0, (bytes.Length - start) / 2).Select(i => BitConverter.ToInt16(bytes, start + i * 2) / 32768f).ToArray();
+    using var transcriber = new Transcriber(Transcriber.DefaultModel);
+    var watch = System.Diagnostics.Stopwatch.StartNew();
+    var heard = await transcriber.TranscribeAsync(samples);
+    Console.WriteLine($"{heard}\n{samples.Length / 16000.0:0.0} s de son, transcrit en {watch.Elapsed.TotalSeconds:0.0} s");
+    return 0;
+}
 if (args is ["bench"]) return await Bench.RunAsync(http, url, model, places, roots);
 
 var data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "R2");
@@ -30,7 +32,7 @@ var engine = new FileEngine(PathGuard.ForCurrentUser(), new Journal(Path.Combine
     Console.Write($"Mettre à la Corbeille « {path} » ? [o/N] ");
     return Console.ReadLine()?.Trim().ToLowerInvariant() is "o" or "oui";
 });
-var client = new ModelClient(http, url, model, new FileTools(engine, roots), places);
+var client = new ModelClient(http, url, model, new FileTools(engine, roots) { Permissions = Settings.Load(Settings.DefaultFile) ?? new Settings() }, places);
 
 Console.WriteLine($"R2 ({model}) — « annuler », « nouveau », « quitter ».");
 while (true)

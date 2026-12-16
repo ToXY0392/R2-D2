@@ -1,0 +1,40 @@
+<Window x:Class="R2.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:r2="clr-namespace:R2.App"
+        Title="R2" Width="640" Height="720" MinWidth="560" MinHeight="420"
+        Background="{StaticResource Night}" Foreground="{StaticResource Text}"
+        WindowStartupLocation="CenterScreen">
+    <Grid>
+    <r2:HoloView x:Name="Holo" />
+    <DockPanel Margin="14">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <Button x:Name="NewButton" DockPanel.Dock="Right" Content="Nouvelle conversation" Click="OnNew" />
+            <Button x:Name="MuteButton" DockPanel.Dock="Right" Content="Couper le son" Margin="0,0,8,0" Click="OnMute" />
+            <Button x:Name="MicButton" DockPanel.Dock="Right" Content="Réglages" Margin="0,0,8,0" Click="OnMicSetup" />
+            <Button x:Name="JournalButton" DockPanel.Dock="Right" Content="Journal" Margin="0,0,8,0" Click="OnJournal" />
+            <Button x:Name="UndoButton" DockPanel.Dock="Right" Content="Annuler l’action" Margin="0,0,8,0" Click="OnUndo" />
+            <TextBlock Text="R2" FontSize="24" FontWeight="Bold" Foreground="{StaticResource Holo}" VerticalAlignment="Center" />
+        </DockPanel>
+
+        <ProgressBar x:Name="Level" DockPanel.Dock="Bottom" Height="6" Margin="0,8,0,0" Maximum="1" Visibility="Collapsed"
+                     Foreground="{StaticResource Holo}" AutomationProperties.Name="Niveau du micro" />
+
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+            <Button x:Name="SendButton" DockPanel.Dock="Right" Content="Envoyer" Margin="8,0,0,0" Click="OnSend" />
+            <Button x:Name="ListenButton" DockPanel.Dock="Left" Content="Écouter" Margin="0,0,8,0" Click="OnListen" />
+            <TextBox x:Name="Input" AutomationProperties.Name="Message" KeyDown="OnKey" />
+        </DockPanel>
+
+        <TextBlock x:Name="Busy" DockPanel.Dock="Bottom" Text="R2 réfléchit…" TextWrapping="Wrap" Margin="2,8,0,0"
+                   Foreground="{StaticResource Holo}" Visibility="Collapsed" />
+
+        <!-- Room for the wave. -->
+        <Border DockPanel.Dock="Top" Height="120" />
+
+        <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Auto">
+            <StackPanel x:Name="Thread" />
+        </ScrollViewer>
+    </DockPanel>
+    </Grid>
+</Window>

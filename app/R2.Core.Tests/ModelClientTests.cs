@@ -28,10 +28,10 @@ public sealed class ModelClientTests : IDisposable
 
     public void Dispose() => Directory.Delete(_zone, recursive: true);
 
-    private ModelClient Client(FakeModel fake)
+    private ModelClient Client(FakeModel fake, Settings? permissions = null)
     {
         var engine = new FileEngine(new PathGuard([_zone]), new Journal(Path.Combine(_zone, "journal.json")), new NoBin(), _ => false);
-        return new ModelClient(new HttpClient(fake), "http://model", "m", new FileTools(engine, [_zone]), new Dictionary<string, string> { ["Bureau"] = _zone });
+        return new ModelClient(new HttpClient(fake), "http://model", "m", new FileTools(engine, [_zone]) { Permissions = permissions ?? new(Write: true, Recycle: true) }, new Dictionary<string, string> { ["Bureau"] = _zone });
     }
 
     private static string Text(string content) => new JsonObject { ["content"] = content }.ToJsonString();
@@ -51,6 +51,25 @@ public sealed class ModelClientTests : IDisposable
         Assert.Equal("required", fake.Requests[1]["tool_choice"]!.GetValue<string>());
         Assert.DoesNotContain(fake.Requests[1]["tools"]!.AsArray(), t => t!["function"]!["name"]!.GetValue<string>() == "chercher");
         Assert.Equal("auto", fake.Requests[2]["tool_choice"]!.GetValue<string>());
+    }
+
+    [Fact]
+    public async Task An_unticked_power_is_neither_offered_nor_executed()
+    {
+        var fake = new FakeModel(Call("creer_dossier", new() { ["chemin"] = Path.Combine(_zone, "Photos") }), Text("Je ne peux pas."));
+        var results = new List<string>();
+        await Client(fake, new()).AskAsync("Crée un dossier Photos.", (_, _, result) => results.Add(result));
+        Assert.False(Directory.Exists(Path.Combine(_zone, "Photos")));
+        Assert.StartsWith("REFUS", Assert.Single(results));
+        Assert.Equal(["lister_dossier", "lire_fichier", "chercher"], fake.Requests[0]["tools"]!.AsArray().Select(t => t!["function"]!["name"]!.GetValue<string>()));
+    }
+
+    [Fact]
+    public async Task Nothing_ticked_means_no_tool_at_all()
+    {
+        var fake = new FakeModel(Text("Je ne peux pas."));
+        await Client(fake, new(Read: false)).AskAsync("Copie note.txt");
+        Assert.Null(Assert.Single(fake.Requests)["tools"]);
     }
 
     [Fact]

@@ -66,7 +66,7 @@ internal static class Bench
                 recycled.Clear();
                 log.Clear();
                 var engine = new FileEngine(new PathGuard([root]), new Journal(journal), new WindowsRecycleBin(), path => { recycled.Add(path); return false; });
-                var client = new ModelClient(http, url, model, new FileTools(engine, roots), places);
+                var client = new ModelClient(http, url, model, new FileTools(engine, roots) { Permissions = new(Write: true, Recycle: true) }, places);
                 var reply = await client.AskAsync(ask, (name, _, result) => log.Add((name, result)));
                 var passed = good(reply);
                 if (passed) ok++;
