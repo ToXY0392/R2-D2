@@ -43,7 +43,7 @@ test.before(async () => {
   const port = 20000 + Math.floor(Math.random() * 20000);
   base = 'http://127.0.0.1:' + port;
   bridge = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], {
-    env: { ...process.env, R2_PORT: String(port), R2_LMS: 'http://127.0.0.1:' + fakeLms.address().port, R2_WRITE: WRITE, R2_ROOT: TMP, R2_PERMS: path.join(TMP, 'perms.json'), R2_JOURNAL: path.join(TMP, 'journal.json'), R2_ENCYCLO: '0', R2_LMS_CLI: path.join(TMP, 'no-lms.exe') },
+    env: { ...process.env, R2_PORT: String(port), R2_LMS: 'http://127.0.0.1:' + fakeLms.address().port, R2_WRITE: WRITE, R2_ROOT: TMP, R2_PERMS: path.join(TMP, 'perms.json'), R2_JOURNAL: path.join(TMP, 'journal.json'), R2_ENCYCLO: '0', R2_SEARCH: WRITE, R2_LMS_CLI: path.join(TMP, 'no-lms.exe') },
     stdio: ['ignore', 'pipe', 'pipe']
   });
   await new Promise((ok, ko) => {
@@ -195,12 +195,17 @@ test('deplacer moves a file into an existing folder without overwriting', async 
   assert.strictEqual(fs.readFileSync(path.join(dir, 'move-me.txt'), 'utf8'), 'a');
 });
 
-test('deplacer tells the model where the file really is', async () => {
-  fs.mkdirSync(path.join(WRITE, 'deep'), { recursive: true }); fs.writeFileSync(path.join(WRITE, 'deep', 'lost.txt'), 'x');
-  script = [toolCall('deplacer', { source: path.join(WRITE, 'lost.txt'), destination: path.join(WRITE, 'found.txt') }), [{ content: 'HUMEUR: curieux\nOK' }]];
-  await chat('Déplace');
-  assert.match(lastToolResult(), /n’existe pas/);
-  assert.ok(lastToolResult().includes(path.join(WRITE, 'deep', 'lost.txt')));
+test('a wrong path is resolved from the names, using what the user said', async () => {
+  const make = (...p) => { const f = path.join(WRITE, ...p); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, p.join('/')); return f; };
+  make('Projet', 'lost.txt'); fs.mkdirSync(path.join(WRITE, 'Projet', 'Range'), { recursive: true });
+  const call = async (name, args, ask) => { script = [toolCall(name, args), [{ content: 'HUMEUR: joie\nOK' }]]; await chat(ask); return lastToolResult(); };
+  assert.match(await call('deplacer', { source: path.join(WRITE, 'lost.txt'), destination: path.join(WRITE, 'Range') }, 'Range lost.txt de Projet'), /^Déplacé/);
+  assert.ok(fs.existsSync(path.join(WRITE, 'Projet', 'Range', 'lost.txt')));
+  make('A', 'twin.txt'); make('B', 'twin.txt');
+  assert.match(await call('deplacer', { source: 'twin.txt', destination: 'twin2.txt' }, 'Vas-y'), /plusieurs/);
+  assert.match(await call('deplacer', { source: 'twin.txt', destination: 'twin2.txt' }, 'Renomme twin.txt dans B'), /^Déplacé/);
+  assert.ok(fs.existsSync(path.join(WRITE, 'B', 'twin2.txt')) && fs.existsSync(path.join(WRITE, 'A', 'twin.txt')));
+  assert.match(await call('deplacer', { source: 'rien.txt', destination: 'x.txt' }, 'Vas-y'), /introuvable/);
 });
 
 test('copier copies files and folders without overwriting or recursing into itself', async () => {
