@@ -1,0 +1,50 @@
+# R2 for Windows 11 — project plan
+
+> Date: 2026-12-16 · Status: planned, not started. Nothing is downloaded yet.
+
+## Goal
+
+A stable Windows 11 application: R2 manages your files. The current JavaScript app is a draft and stays usable until the new one does at least as well.
+
+## Decisions
+
+| Topic | Choice |
+|---|---|
+| Language | C# on .NET 10 (long-term support) |
+| Interface | WPF with the Windows 11 style |
+| Model | Qwen 3.5 9B (Q4_K_M, about 6.2 GB, to confirm), in LM Studio at first. Fallback: Granite 4.2 8B. Model file under 10 GB |
+| R2 | Keep the look (yellow and holo blue, waveform, droid glyphs), the synthesized beeps, the subtitles and the calm behaviour |
+
+## Design rule
+
+**The model understands the request; the application finds the files and acts.** Names are resolved to real paths by code, and R2 asks only when several files match. Deletion goes to the Recycle Bin after confirmation. Every change is journaled and can be undone when Windows allows it. Text read from a file or the web is data, never an instruction.
+
+## Steps
+
+| Step | Content | Done when |
+|---|---|---|
+| 0 | Try Qwen on the current app | Bench result compared with 7/10 |
+| 1 | C# file engine, no AI: list, search, copy, move, rename, recycle, journal, undo, allowed folders | All tests pass, including the path safety cases of the current app |
+| 2 | Model connection and tool calls | At least 9 sentences out of 10, over repeated runs |
+| 3 | Windows 11 window with R2's look, beeps and subtitles; new conversation, confirmation, journal | Daily use without blocking |
+| 4 | Local speech-to-text | The microphone works offline |
+| 5 | Installer | Full install succeeds on a clean PC |
+
+## R2's voice: sound databases to study
+
+Goal: a richer R2 language. **Study first, download only after the owner agrees.**
+
+1. List candidate R2 / droid sound libraries and soundboards: source, author, licence, format, size.
+2. For each, answer: may we download it, use it in the app, and redistribute it in a public repository?
+3. Sounds taken from the films belong to Lucasfilm. The project rules forbid film audio in the repository, so such packs cannot be shipped.
+4. Options to compare: freely licensed droid sounds; a richer synthesizer (more patterns per mood); a sound folder the user fills on their own PC, never distributed (to be checked against the source's terms).
+
+## Not in the first version
+
+Automations, Spotify, web use, encyclopedia, quiz, themes. They stay in the roadmap for later.
+
+## Risks
+
+- Qwen is not tested yet.
+- A rewrite takes longer than a fix; the current app gets only blocking fixes meanwhile.
+- WPF has no built-in web speech: voice depends on step 4.

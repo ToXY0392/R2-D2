@@ -4,6 +4,8 @@
 
 > Version 1.0 · 2026-12-14 · Unofficial fan project · Product language: French
 
+> **Target architecture:** C# / .NET 10, WPF, local model under 10 GB. Sections below describe the current draft unless said otherwise; see [the plan](docs/PLAN-windows-app.md).
+
 ## 1. Context and goal
 
 R2-D2 is a **local** Windows assistant with the look and personality of the Star Wars droid.
