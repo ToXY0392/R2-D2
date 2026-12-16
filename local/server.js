@@ -363,11 +363,12 @@ async function chat(messages, write) {
     }
   }
   const asked = lastUser && typeof lastUser.content === 'string' ? flat(lastUser.content) : '';
-  let acted = false, nudged = false;
+  let acted = false, nudged = false, forcedRound = -1;
   for (let round = 0; round < 6; round++) {
+    const force = nudged && !acted; // after the nudge the model must call a tool, not just say it did
     const send = () => fetch(LMS, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: MODEL, messages: msgs, tools: toolDefs(), stream: true, temperature: 0.15, max_tokens: 1024, reasoning_effort: process.env.R2_REASONING || "none" })
+      body: JSON.stringify({ model: MODEL, messages: msgs, tools: force && round === forcedRound ? toolDefs().filter(t => WRITE_TOOLS.has(t.function.name)) : toolDefs(), tool_choice: force && round === forcedRound ? 'required' : 'auto', stream: true, temperature: 0.15, max_tokens: 1024, reasoning_effort: process.env.R2_REASONING || "none" })
     });
     let r;
     try { r = await send(); }
@@ -397,7 +398,7 @@ async function chat(messages, write) {
     calls = calls.filter(Boolean);
     if (!calls.length) {
       if (nudged || acted || !ACTION_ASK.test(asked) || /\b(comment|pourquoi|est-ce)\b/.test(asked) || (text.includes('?') && !ANNOUNCE.test(flat(text)))) return;
-      nudged = true; write('\n');
+      nudged = true; forcedRound = round + 1; write('\n');
       msgs.push({ role: 'assistant', content: text }, { role: 'user', content: 'Aucune action n’a été faite. Appelle l’outil maintenant, avec des chemins complets, puis dis le résultat.' });
       continue;
     }

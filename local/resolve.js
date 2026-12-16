@@ -67,6 +67,11 @@ function destination(given, source, { roots, asked }) {
   // "name.ext" (or a folder copied under a new name) is a new item; anything else names a folder.
   const isNewName = !!path.extname(name) || fs.statSync(source).isDirectory();
   if (!isNewName) return existing(given, { roots, asked, folder: true });
+  // Same name, folders written in the wrong order: take the one the user named next to the source.
+  if (flat(name) === flat(path.basename(source)) && !(abs && fs.existsSync(path.dirname(abs)))) {
+    const sub = parts.slice(0, -1).reverse().map(p => path.join(home, p)).find(d => mentioned(path.basename(d), asked) && fs.existsSync(d) && fs.statSync(d).isDirectory());
+    if (sub) return sub;
+  }
   if (!abs) return parts.length > 1 ? path.join(existing(parts.slice(0, -1).join('\\'), { roots, asked, folder: true }), name) : near;
   const parent = path.dirname(abs), parentName = path.basename(parent);
   // A new name stays next to its source unless the user named the other folder.
