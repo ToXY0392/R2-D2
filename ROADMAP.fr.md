@@ -10,7 +10,7 @@
 
 - [x] Étape 0 — Essayer Qwen 3.5 9B sur l'application actuelle (Ministral 3 14B conservé)
 - [x] Étape 1 — Moteur de fichiers sans IA, avec journal et annulation ([app/](app/README.md))
-- [ ] Étape 2 — Connexion au modèle, 9 sur 10 au banc de phrases
+- [x] Étape 2 — Connexion au modèle et appels d'outils, en console (banc de phrases 24/25)
 - [ ] Étape 3 — Fenêtre Windows 11 avec le visuel, les bips et les sous-titres de R2
 - [ ] Étape 4 — Transcription vocale locale
 - [ ] Étape 5 — Installeur pour un PC neuf
