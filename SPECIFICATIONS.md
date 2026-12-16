@@ -36,7 +36,7 @@ A stable **Windows 11 application** where R2 manages your files, by keyboard or 
 | R1 | Yellow (#ffe066) and holo blue (#6fd8ff), waveform, droid glyphs | ✅ | ⚠️ no glyphs |
 | R2 | Synthesized beeps with a French subtitle synced word by word | ✅ | ✅ |
 | R3 | Calm and concise: no unsolicited questions, no teasing that hurts, Star Wars only when asked | ✅ | ✅ |
-| R4 | Continuous listening button; speech-to-text on the PC, offline | ⏳ (draft uses the browser's online service) | ✅ |
+| R4 | Talk button: click to record, click again to send, with a live preview; speech-to-text on the PC, offline | ⏳ (draft uses the browser's online service) | ✅ |
 | R5 | New conversation button | ✅ | ✅ |
 | R6 | Richer R2 language: sound databases studied, licences first | ⏳ study | ⏳ study |
 | R7 | Console interface: one cut-corner shape, menu drawer, state card, automatic start-up; motion off when Windows animations are off | — | ✅ |

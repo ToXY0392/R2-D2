@@ -28,6 +28,14 @@ public partial class MainWindow : Window
     private ModelSetup? _models;
     private Settings? _settings = Settings.Load(Settings.DefaultFile);
     private bool _working, _speaking;
+    // The sentence being dictated, rewritten as it is heard.
+    private TextBlock? _draft;
+    private Task _preview = Task.CompletedTask;
+    private CancellationTokenSource _previewing = new();
+    private Transcriber? _quick;
+    private Task? _speechReady;
+    // True while a click on the microphone waits for the speech models.
+    private bool _preparing;
     // Confirmations shown in the chat and not answered yet.
     private readonly List<TaskCompletionSource<bool>> _waiting = [];
 
@@ -40,7 +48,7 @@ public partial class MainWindow : Window
         Scroll.ScrollChanged += (_, _) => Scroll.OpacityMask = Scroll.ScrollableHeight > 0 && _waiting.Count == 0 ? fade : null;
         // The wave keeps the same place on a small window and on a full screen.
         Startup.Done += () => OnBoot(this, new RoutedEventArgs());
-        Deck.State = () => _working ? "CALCUL EN COURS" : _speaking ? "TRANSMISSION" : _microphone is not null ? "RÉCEPTION" : "EN VEILLE";
+        Deck.State = () => _preparing ? HoloDeck.Preparing : _working ? "CALCUL EN COURS" : _speaking ? "TRANSMISSION" : _microphone is not null ? "RÉCEPTION" : "EN VEILLE";
         // The console sits on the right when there is room beside the conversation, on top otherwise.
         SizeChanged += (_, _) =>
         {
@@ -76,6 +84,8 @@ public partial class MainWindow : Window
             // First launch: permissions and microphone come first.
             if (_settings is not { Confirmed: true }) ShowMicSetup();
             ShowModelSetup();
+            // A failure stays silent here: the click on the microphone tries again and says why.
+            if (File.Exists(Transcriber.DefaultModel)) _ = LoadSpeechAsync();
             // Without a model there is nothing to load: the card says what to do.
             if (_models is null || ModelDownload.Language.Present) await RunAsync(async () => await EnsureModelAsync() ? "" : ModelMissing);
         };
@@ -133,6 +143,8 @@ public partial class MainWindow : Window
         var text = Input.Text.Trim();
         if (text.Length == 0 || !SendButton.IsEnabled) return;
         Input.Clear();
+        // A typed message replaces the one being dictated.
+        if (_microphone is not null) StopListening();
         Add(Line(text), HorizontalAlignment.Right);
         await RunAsync(async () => await EnsureModelAsync() ? await _client.AskAsync(text) : ModelMissing);
     }
@@ -165,25 +177,24 @@ public partial class MainWindow : Window
         Add(Line(lines.Count == 0 ? "Journal vide." : "Dernières actions :\n" + string.Join('\n', lines)), HorizontalAlignment.Left);
     }
 
-    // The button switches continuous listening on and off.
+    // A first click records, a second one sends what was said. Silences never cut anything.
     private async void OnListen(object sender, RoutedEventArgs e)
     {
         if (_microphone is not null)
         {
-            StopListening();
+            await SendTakeAsync(_microphone);
             return;
         }
         CloseMicSetup();
         ListenButton.IsEnabled = false;
-        ShowListening("Préparation…");
+        ShowListening("Je prépare mes capteurs…");
+        _preparing = true;
         try
         {
-            await LoadTranscriberAsync();
+            await LoadSpeechAsync();
             var settings = _settings ?? new Settings();
             var device = Math.Max(0, Microphone.Devices().ToList().IndexOf(settings.Microphone ?? ""));
-            var microphone = new Microphone(device, settings.Threshold) { Deaf = _working || _speaking };
-            microphone.Heard += samples => Dispatcher.InvokeAsync(() => OnHeardAsync(microphone, samples));
-            microphone.Hearing += hearing => Dispatcher.InvokeAsync(() => ShowListening(hearing ? "Je t’entends…" : Listening));
+            var microphone = new Microphone(device, settings.Threshold, manual: true);
             var loudest = 0.0;
             microphone.Level += level =>
             {
@@ -191,10 +202,18 @@ public partial class MainWindow : Window
                 // The square root makes a quiet voice visible.
                 Dispatcher.InvokeAsync(() => Deck.Level = Math.Min(1, Math.Sqrt(level * 10)));
             };
+            microphone.Partial += samples => Dispatcher.InvokeAsync(() =>
+            {
+                // One preview at a time: a slow PC skips some instead of falling behind.
+                if (microphone == _microphone && _preview.IsCompleted) _preview = PreviewAsync(samples);
+            });
+            // R2 stops talking when he is asked to listen.
+            _speech++;
+            _speaking = false;
+            _voice.Stop();
             microphone.Start();
             _microphone = microphone;
-            var mood = DroidVoice.Of("curieux");
-            if (!_speaking) Deck.Play(_voice.Speak(mood, "oui", opening: false), mood);
+            // No beep here: the microphone would record it with the sentence.
             _ = WarnIfSilentAsync(microphone, () => loudest);
             ShowListening(Listening);
         }
@@ -206,7 +225,22 @@ public partial class MainWindow : Window
         }
         finally
         {
+            _preparing = false;
             ListenButton.IsEnabled = true;
+        }
+    }
+
+    // Both speech models, loaded once. Started with the window, so the first click rarely waits.
+    private Task LoadSpeechAsync()
+    {
+        if (_speechReady is null || _speechReady.IsFaulted) _speechReady = Load();
+        return _speechReady;
+
+        async Task Load()
+        {
+            await LoadTranscriberAsync();
+            // Without the small model the preview uses the large one, a few seconds behind.
+            if (File.Exists(Transcriber.PreviewModel)) _quick = await Task.Run(() => new Transcriber(Transcriber.PreviewModel));
         }
     }
 
@@ -217,19 +251,23 @@ public partial class MainWindow : Window
         Add(Line("Je n’entends presque rien. Ouvre « Réglages » pour choisir l’entrée et régler la sensibilité."), HorizontalAlignment.Left);
     }
 
-    private async Task OnHeardAsync(Microphone microphone, float[] samples)
+    private async Task SendTakeAsync(Microphone microphone)
     {
-        if (microphone != _microphone || _working) return;
-        microphone.Deaf = true;
+        if (_working) return;
+        microphone.Dispose();
+        var samples = microphone.Take();
+        _microphone = null;
+        Deck.Level = 0;
+        var conversation = _speech;
+        ListenButton.IsEnabled = SendButton.IsEnabled = false;
+        ShowListening("Je transcris…");
+        var text = "";
         try
         {
-            ShowListening("Je transcris…");
-            var text = await Task.Run(() => _transcriber!.TranscribeAsync(samples));
-            if (microphone == _microphone) ShowListening(Listening);
+            _previewing.Cancel();
+            await _preview;
+            if (samples.Length > 0) text = await Task.Run(() => _transcriber!.TranscribeAsync(samples));
             if (text.Length == 0) Add(Line("Je n’ai pas compris."), HorizontalAlignment.Left);
-            if (text.Length == 0 || microphone != _microphone || _working) return;
-            Add(Line(text), HorizontalAlignment.Right);
-            await RunAsync(async () => await EnsureModelAsync() ? await _client.AskAsync(text) : ModelMissing);
         }
         catch (Exception error)
         {
@@ -237,11 +275,45 @@ public partial class MainWindow : Window
         }
         finally
         {
-            Hearing();
+            DropDraft();
+            ShowListening("Écouter");
+            ListenButton.IsEnabled = SendButton.IsEnabled = true;
         }
+        // A new conversation started meanwhile: the sentence belongs to the old one.
+        if (text.Length == 0 || conversation != _speech) return;
+        Add(Line(text), HorizontalAlignment.Right);
+        await RunAsync(async () => await EnsureModelAsync() ? await _client.AskAsync(text) : ModelMissing);
     }
 
-    private const string Listening = "J’écoute (arrêter)";
+    private async Task PreviewAsync(float[] samples)
+    {
+        _previewing = new CancellationTokenSource();
+        var cancel = _previewing.Token;
+        try
+        {
+            var text = await Task.Run(() => (_quick ?? _transcriber!).TranscribeAsync(samples, cancel));
+            if (cancel.IsCancellationRequested || text.Length == 0) return;
+            if (_draft is null)
+            {
+                _draft = Line(text);
+                Add(_draft, HorizontalAlignment.Right);
+                _draft.Opacity = .6;
+            }
+            else _draft.Text = text;
+            Scroll.ScrollToEnd();
+        }
+        // Only a preview: the final transcription reports what goes wrong.
+        catch (Exception) { }
+    }
+
+    private void DropDraft()
+    {
+        _previewing.Cancel();
+        if (_draft is not null) Thread.Children.Remove(_draft);
+        _draft = null;
+    }
+
+    private const string Listening = "J’écoute… reclique pour envoyer";
 
     // The microphone turns yellow while R2 listens, and the empty field says what it is doing.
     private void ShowListening(string state)
@@ -250,19 +322,14 @@ public partial class MainWindow : Window
         ListenButton.Foreground = (Brush)FindResource(off ? "Holo" : "Yellow");
         ListenButton.ToolTip = state;
         AutomationProperties.SetName(ListenButton, state);
-        Hint.Text = off ? "Écris à R2-D2…" : state;
-    }
-
-    // R2 does not listen to itself.
-    private void Hearing()
-    {
-        if (_microphone is not null) _microphone.Deaf = _working || _speaking;
+        Hint.Text = off ? "Écrire à R2-D2…" : state;
     }
 
     private void StopListening()
     {
         _microphone?.Dispose();
         _microphone = null;
+        DropDraft();
         ShowListening("Écouter");
         Deck.Level = 0;
     }
@@ -346,8 +413,8 @@ public partial class MainWindow : Window
         CloseMicSetup();
         _voice.Stop();
         _speaking = false;
-        Hearing();
         _client.Reset();
+        StopListening();
         Thread.Children.Clear();
         Input.Focus();
     }
@@ -382,7 +449,7 @@ public partial class MainWindow : Window
     {
         SendButton.IsEnabled = UndoButton.IsEnabled = NewButton.IsEnabled = !busy;
         _working = busy;
-        Hearing();
+        ListenButton.IsEnabled = !busy || _microphone is not null;
         if (!busy) Busy.Visibility = Visibility.Collapsed;
         if (!busy) Input.Focus();
     }
@@ -413,7 +480,6 @@ public partial class MainWindow : Window
     {
         var speech = ++_speech;
         _speaking = true;
-        Hearing();
         var found = Regex.Match(reply, @"HUMEUR\s*:\s*(\w+)");
         var mood = DroidVoice.Of(found.Success ? NameResolver.Flat(found.Groups[1].Value) : "curieux");
         var lines = Subtitle.Clean(Regex.Replace(reply, @"(?m)^\W*HUMEUR\s*:.*$", ""))
@@ -441,6 +507,5 @@ public partial class MainWindow : Window
         await Task.Delay(600);
         if (speech != _speech) return;
         _speaking = false;
-        Hearing();
     }
 }

@@ -4,7 +4,7 @@
 
 | Skill | Permission |
 |---|---|
-| Talk and listen (continuous, transcribed on the PC), synthesized beeps and French subtitles | — |
+| Talk and listen (click to talk, click to send, live preview; transcribed on the PC), synthesized beeps and French subtitles | — |
 | List folders, search by name, read text, PDF, DOCX and XLSX | Read |
 | Create folders and text files, move, rename, copy; never overwrites | Change |
 | Send to the Recycle Bin, confirmed inside the chat | Recycle Bin |

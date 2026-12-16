@@ -48,7 +48,7 @@ A **Windows 11 application in C#** where a small droid **manages your files**. E
 
 - 🗂️ **Files** — list, search, read (text, PDF, DOCX, XLSX), create, copy, move, rename. The application finds the real files from the names you say.
 - 🛡️ **Permissions** — on first launch you tick what R2 may do: read, change, Recycle Bin. Only reading is ticked at first. Deleting asks you inside the chat; changes are journaled and can be undone.
-- 🎙️ **Voice** — continuous listening, transcribed on your PC (in French).
+- 🎙️ **Voice** — click the microphone, speak, click again to send. Your sentence appears as you say it, transcribed on your PC (in French).
 - 🔊 **Still R2** — synthesized beeps, French subtitles, starfield and holographic wave.
 - 🖥️ **Console interface** — start-up animation, cut-corner holographic panels, a sliding menu that holds the settings, and a card that shows what R2 is doing: standby, reception, computing, transmission.
 
@@ -68,13 +68,14 @@ flowchart LR
 
 ## ⬢ Ignition sequence · Try it from the code
 
-There is **no download yet**. You need Windows 11 x64, [Git](https://git-scm.com/), the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), and [LM Studio](https://lmstudio.ai/) (open it once) with **Ministral 3 14B Instruct 2512** (about 9.6 GB). The speech model below is about 550 MB.
+There is **no download yet**. You need Windows 11 x64, [Git](https://git-scm.com/), the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), and [LM Studio](https://lmstudio.ai/) (open it once) with **Ministral 3 14B Instruct 2512** (about 9.6 GB). The two speech models below are about 550 MB and 60 MB (the small one only shows your sentence while you speak).
 
 ```powershell
 git clone https://github.com/ToXY0392/R2-D2.git
 cd R2-D2
 New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\R2\models"
 curl.exe -L -o "$env:LOCALAPPDATA\R2\models\ggml-large-v3-turbo-q5_0.bin" https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin
+curl.exe -L -o "$env:LOCALAPPDATA\R2\models\ggml-base-q5_1.bin" https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base-q5_1.bin
 dotnet publish app/R2.App -c Release -o "$env:LOCALAPPDATA\R2\app"
 & "$env:LOCALAPPDATA\R2\app\R2.exe"
 ```
@@ -92,7 +93,7 @@ dotnet publish app/R2.App -c Release -o "$env:LOCALAPPDATA\R2\app"
 | 4 | Local speech-to-text | ![DONE](https://img.shields.io/badge/-DONE-6fd8ff?style=flat-square) |
 | 5 | Permissions and first-run screen | ![DONE](https://img.shields.io/badge/-DONE-6fd8ff?style=flat-square) |
 | UI | Console interface | ![DONE](https://img.shields.io/badge/-DONE-6fd8ff?style=flat-square) |
-| — | Reliability: no action claimed that was not done | ![NEXT](https://img.shields.io/badge/-NEXT-ffe066?style=flat-square) |
+| — | Reliability: no action claimed that was not done (done); bench with real sentences | ![NEXT](https://img.shields.io/badge/-NEXT-ffe066?style=flat-square) |
 | 7 | Complete file explorer | ![PLANNED](https://img.shields.io/badge/-PLANNED-ff4a3d?style=flat-square) |
 | 6 | Installer and model downloads (built; not tried on a clean PC) | ![TO TRY](https://img.shields.io/badge/-TO%20TRY-ffe066?style=flat-square) |
 
