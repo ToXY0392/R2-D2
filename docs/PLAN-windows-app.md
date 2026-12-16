@@ -43,6 +43,18 @@ One screen in the window, shown at first launch and reachable again from a butto
 
 Opening programs, running commands, administrator mode (#105). Each one is its own tool with its own box, unticked by default, and a confirmation inside the chat. None is included in "tick all": a misunderstood sentence could then damage Windows, not just a file.
 
+## Later — R2 understands everyday speech
+
+People do not speak in clean commands: slang and swear words, shortcuts ("put that over there"), and several names for the same file or folder ("the invoice", "the EDF thing", "the paper from yesterday"). To build after the first version, in this order:
+
+1. **A bench of real sentences first.** Collect the owner's own wordings, including the ones that failed, and measure before changing anything. Extends #117.
+2. **Context.** Remember the last files and folders talked about, so "it", "that one" or "the same place" point to something.
+3. **Loose names.** The application matches on part of a name, type, folder and date, and shows the choices when several files fit.
+4. **The user's words.** When the user corrects R2 ("by the invoice I mean this file"), R2 offers to remember it. Nothing is learned without a yes; the list stays on the PC and can be read and erased (see #25, #57).
+5. **Tone.** Slang and swear words are understood for their meaning. R2 does not repeat them or comment on them.
+
+When in doubt R2 asks, and never acts on a guess for a move or a deletion.
+
 ## R2's voice: sound databases to study
 
 Goal: a richer R2 language. **Study first, download only after the owner agrees.**
