@@ -39,3 +39,8 @@ test('encyclopedia is attached only to Star Wars questions', () => {
   assert.ok(!isStarWars('Comment libérer de la place sur mon disque C ?'));
   assert.ok(!isStarWars('Mon Wi-Fi coupe tout le temps sous Windows'));
 });
+
+test('a button starts a new conversation and keeps the rest', () => {
+  assert.match(html, /id="newc" aria-label="Nouvelle conversation"/);
+  assert.match(html, /hist\.length=0;ls\.set\('r2_hist','\[\]'\)/);
+});
