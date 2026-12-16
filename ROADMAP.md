@@ -11,9 +11,10 @@
 - [x] Step 0 — Try Qwen 3.5 9B on the current app (Ministral 3 14B kept)
 - [x] Step 1 — File engine without AI, with journal and undo ([app/](app/README.md))
 - [x] Step 2 — Model connection and tool calls, console only (sentence bench 24/25)
-- [ ] Step 3 — Windows 11 window with R2's look, beeps and subtitles
-- [ ] Step 4 — Local speech-to-text
-- [ ] Step 5 — Installer for a clean PC
+- [ ] Step 3 — Windows 11 window with R2's look, beeps and subtitles (built, in testing, not published)
+- [x] Step 4 — Local speech-to-text with continuous listening (not published)
+- [ ] **Next:** Step 5 — Permissions and first-run screen
+- [ ] Step 6 — Installer for a clean PC, start with Windows
 - [ ] Study — R2 sound databases: licences first, no download yet
 
 ## Draft app (JavaScript) — blocking fixes only
@@ -24,7 +25,7 @@
 
 ## Later
 
-- Built-in terminal with an administrator mode (#105)
+- More powers, one box each, unticked by default: open programs, run commands, terminal with an administrator mode (#105)
 
 Automations (#13, #14, #15, #23, #24), light Spotify (#83), web use in your browser (#84), themes (#59), lore (#7, #35, #37), memory (#57).
 
