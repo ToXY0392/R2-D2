@@ -33,6 +33,10 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        // Old subtitles fade as they leave the top. Never while a card waits for the user, and not when everything fits.
+        var fade = Scroll.OpacityMask;
+        Scroll.OpacityMask = null;
+        Scroll.ScrollChanged += (_, _) => Scroll.OpacityMask = Scroll.ScrollableHeight > 0 && _setup is null && _waiting.Count == 0 ? fade : null;
         // The wave keeps the same place on a small window and on a full screen.
         SizeChanged += (_, _) => Holo.WaveY = Math.Max(120, ActualHeight * .18);
         var data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "R2");
