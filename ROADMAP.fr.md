@@ -11,9 +11,10 @@
 - [x] Étape 0 — Essayer Qwen 3.5 9B sur l'application actuelle (Ministral 3 14B conservé)
 - [x] Étape 1 — Moteur de fichiers sans IA, avec journal et annulation ([app/](app/README.md))
 - [x] Étape 2 — Connexion au modèle et appels d'outils, en console (banc de phrases 24/25)
-- [ ] Étape 3 — Fenêtre Windows 11 avec le visuel, les bips et les sous-titres de R2
-- [ ] Étape 4 — Transcription vocale locale
-- [ ] Étape 5 — Installeur pour un PC neuf
+- [ ] Étape 3 — Fenêtre Windows 11 avec le visuel, les bips et les sous-titres de R2 (écrite, en essai, pas publiée)
+- [x] Étape 4 — Transcription vocale locale en écoute continue (pas publiée)
+- [ ] **Ensuite :** Étape 5 — Permissions et écran de première utilisation
+- [ ] Étape 6 — Installeur pour un PC neuf, lancement avec Windows
 - [ ] Étude — Bases de sons de R2 : les licences d'abord, aucun téléchargement pour l'instant
 
 ## Brouillon (JavaScript) — seulement les corrections bloquantes
@@ -24,7 +25,7 @@
 
 ## Plus tard
 
-- Terminal intégré avec un mode administrateur (#105)
+- Pouvoirs en plus, une case chacun, décochée par défaut : ouvrir des programmes, lancer des commandes, terminal avec mode administrateur (#105)
 
 Automatisations (#13, #14, #15, #23, #24), Spotify léger (#83), Internet dans ton navigateur (#84), thèmes (#59), lore (#7, #35, #37), mémoire (#57).
 
