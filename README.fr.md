@@ -4,7 +4,7 @@
 
 ![Windows](https://img.shields.io/badge/Windows%2011-0a0d18?style=for-the-badge&logoColor=6fd8ff)
 ![CSharp](https://img.shields.io/badge/C%23-.NET%2010-0a0d18?style=for-the-badge&logoColor=ffe066)
-![Model](https://img.shields.io/badge/Qwen%203.5-9B-0a0d18?style=for-the-badge&logoColor=6fd8ff)
+![Model](https://img.shields.io/badge/Ministral%203-14B-0a0d18?style=for-the-badge&logoColor=6fd8ff)
 ![Status](https://img.shields.io/badge/statut-en%20d%C3%A9veloppement-0a0d18?style=for-the-badge&logoColor=ffe066)
 ![License](https://img.shields.io/badge/License-MIT-0a0d18?style=for-the-badge&logoColor=ffe066)
 
@@ -22,7 +22,7 @@
 
 | Architecture visée | |
 |---|---|
-| **Inférence** | Qwen 3.5 9B (Q4_K_M) servi en local par LM Studio, sous 10 Go |
+| **Inférence** | Ministral 3 14B servi en local par LM Studio, sous 10 Go |
 | **Exécution** | Le modèle choisit seulement les outils ; les chemins sont résolus par le code, jamais devinés |
 | **Sécurité** | Dossiers autorisés, aucun écrasement silencieux, suppression confirmée vers la Corbeille, journal avec annulation |
 | **Interface** | Fenêtre Windows 11, voix et clavier, bips synthétisés de R2 |
@@ -45,7 +45,7 @@ Une **application Windows 11 en C#** où un petit droïde **gère tes fichiers**
 
 | Étape | Contenu |
 |---|---|
-| 0 | Essayer Qwen 3.5 9B |
+| 0 | Essai du modèle : Ministral 3 14B conservé |
 | 1 | Moteur de fichiers en C#, avec journal et annulation |
 | 2 | Connexion au modèle : au moins 9 phrases sur 10 |
 | 3 | Fenêtre Windows 11 avec le visuel et les bips de R2 |
@@ -56,7 +56,7 @@ L’étape 1 est faite. Détails : [plan](docs/PLAN-windows-app.md) (en anglais)
 
 ## ✦ Le brouillon actuel
 
-Une application Node.js et HTML qui utilise LM Studio avec Ministral 3 14B. Elle ne reçoit plus que les corrections bloquantes. Limite connue : 7 réussites sur 10 sur des phrases courantes de fichiers.
+Une application Node.js et HTML qui utilise LM Studio avec Ministral 3 14B. Elle ne reçoit plus que les corrections bloquantes. Limite connue : 10 réussites sur 10 sur les phrases de fichiers qui ont servi au réglage ; les autres formulations ne sont pas mesurées.
 
 ```powershell
 git clone https://github.com/ToXY0392/R2-D2.git

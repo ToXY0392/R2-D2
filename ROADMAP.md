@@ -8,7 +8,7 @@
 
 ## Now — Rewrite in C# (.NET 10, WPF)
 
-- [ ] Step 0 — Try Qwen 3.5 9B on the current app (fallback: Granite 4.2 8B)
+- [x] Step 0 — Try Qwen 3.5 9B on the current app (Ministral 3 14B kept)
 - [x] Step 1 — File engine without AI, with journal and undo ([app/](app/README.md))
 - [ ] Step 2 — Model connection, 9 out of 10 on the sentence bench
 - [ ] Step 3 — Windows 11 window with R2's look, beeps and subtitles
@@ -19,7 +19,8 @@
 ## Draft app (JavaScript) — blocking fixes only
 
 - [x] File read, create, move, rename, copy; Recycle Bin with confirmation
-- [x] Saved journal, new conversation button, sentence bench (7/10)
+- [x] Saved journal, new conversation button, sentence bench
+- [x] File names resolved by the app, forced tool call (bench 10/10 with Ministral 3 14B)
 
 ## Later
 
