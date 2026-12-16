@@ -135,6 +135,17 @@ public sealed class ModelClientTests : IDisposable
         Assert.Equal(ModelClient.NothingDone, await Client(fake).AskAsync("Déplace absent.txt."));
     }
 
+    [Theory]
+    [InlineData("HUMEUR: joie\nFichier note.txt déplacé dans Photo.\nSon contenu est : pain.", "HUMEUR: joie\nSon contenu est : pain.")]
+    [InlineData("Le fichier dit que la facture a été envoyée.", "Le fichier dit que la facture a été envoyée.")]
+    [InlineData("HUMEUR: joie\nC’est fait.", ModelClient.NothingDone)]
+    public async Task After_a_reading_only_what_the_file_does_not_say_is_removed(string said, string shown)
+    {
+        File.WriteAllText(Path.Combine(_zone, "note.txt"), "pain. La facture a été envoyée.");
+        var fake = new FakeModel(Call("lire_fichier", new() { ["chemin"] = Path.Combine(_zone, "note.txt") }), Text(said));
+        Assert.Equal(shown, await Client(fake).AskAsync("Lis-moi note.txt."));
+    }
+
     [Fact]
     public async Task A_claim_backed_by_a_tool_is_kept()
     {
