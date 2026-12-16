@@ -19,7 +19,7 @@
 - [x] Recycle Bin with on-screen confirmation
 - [x] Calm assistant: no unsolicited questions, no Star Wars unless asked
 - [x] `R2.exe` opens R2 in its own Chrome window
-- [ ] Copy files and folders
+- [x] Copy files and folders (#74)
 - [ ] Reliable actions: retry when R2 announces an action without doing it
 - [ ] Test bench of everyday file sentences, measured on the real model
 - [ ] Persistent action journal
