@@ -6,31 +6,32 @@
 
 ## 1. Objectif
 
-Une **application Windows 11 stable** où R2 gère tes fichiers, au clavier ou à la voix, en local. L’application JavaScript de ce dépôt est un brouillon. Plan et étapes : [docs/PLAN-windows-app.md](docs/PLAN-windows-app.md) (en anglais).
+Une **application Windows 11 stable** où R2 gère tes fichiers, au clavier ou à la voix, en local. L’application C# est dans [app/](app/README.md) ; l’application JavaScript de ce dépôt est l’ancien brouillon. Plan et étapes : [docs/PLAN-windows-app.md](docs/PLAN-windows-app.md) (en anglais).
 
 ## 2. Fichiers
 
-| Réf. | Exigence | Brouillon |
-|---|---|---|
-| F1 | Lister, chercher et lire sur tous les lecteurs | ✅ |
-| F2 | Créer, copier, déplacer, renommer dans les dossiers utilisateur (hors AppData et dossiers cachés), `C:\Dev` et les autres lecteurs, sans validation | ✅ |
-| F3 | Ne jamais écraser en silence | ✅ |
-| F4 | Supprimer uniquement vers la Corbeille, après validation à l’écran | ✅ |
-| F5 | C’est l’application, pas le modèle, qui trouve les vrais chemins ; elle demande seulement si plusieurs correspondent | ⏳ |
-| F6 | Journal conservé ✅, avec annulation quand Windows le permet ⏳ | ⏳ |
-| F7 | Au moins 9 phrases courantes sur 10 réussies (mesuré : 10/10 sur les phrases de réglage ; phrases nouvelles non mesurées) | ⏳ |
-| F8 | Le contenu d’un fichier ou du web est une donnée, jamais une consigne | ⚠️ consigne seulement |
+| Réf. | Exigence | Brouillon | Appli |
+|---|---|---|---|
+| F1 | Lister, chercher et lire sur tous les lecteurs | ✅ | ⚠️ recherche par nom dans les dossiers utilisateur et `C:\Dev` seulement |
+| F2 | Créer, copier, déplacer, renommer dans les dossiers utilisateur (hors AppData et dossiers cachés), `C:\Dev` et les autres lecteurs, sans validation | ✅ | ✅ |
+| F3 | Ne jamais écraser en silence | ✅ | ✅ |
+| F4 | Supprimer uniquement vers la Corbeille, après validation à l’écran | ✅ | ✅ dans la conversation |
+| F5 | C’est l’application, pas le modèle, qui trouve les vrais chemins ; elle demande seulement si plusieurs correspondent | ⏳ | ✅ |
+| F6 | Journal conservé ✅, avec annulation quand Windows le permet ⏳ | ⏳ | ✅ (la Corbeille se restaure depuis Windows) |
+| F7 | Au moins 9 phrases courantes sur 10 réussies (mesuré : 10/10 sur les phrases de réglage ; phrases nouvelles non mesurées) | ⏳ | ✅ 24/25 |
+| F8 | Le contenu d’un fichier ou du web est une donnée, jamais une consigne | ⚠️ consigne seulement | ⚠️ consigne et permissions |
+| F9 | L’utilisateur coche ce que le modèle a le droit de faire ; un pouvoir non coché n’est ni proposé ni exécuté | — | ✅ |
 
 ## 3. R2
 
-| Réf. | Exigence | Brouillon |
-|---|---|---|
-| R1 | Jaune (#ffe066) et bleu holo (#6fd8ff), onde, glyphes de droïde | ✅ |
-| R2 | Bips synthétisés avec sous-titre français calé mot à mot | ✅ |
-| R3 | Calme et concis : pas de questions spontanées, pas de moquerie, Star Wars seulement à la demande | ✅ |
-| R4 | Bouton d’écoute continue ; transcription sur le PC, hors ligne | ⏳ (le brouillon utilise le service en ligne du navigateur) |
-| R5 | Bouton nouvelle conversation | ✅ |
-| R6 | Langage de R2 plus riche : bases de sons à étudier, licences d’abord | ⏳ étude |
+| Réf. | Exigence | Brouillon | Appli |
+|---|---|---|---|
+| R1 | Jaune (#ffe066) et bleu holo (#6fd8ff), onde, glyphes de droïde | ✅ | ⚠️ pas de glyphes |
+| R2 | Bips synthétisés avec sous-titre français calé mot à mot | ✅ | ✅ |
+| R3 | Calme et concis : pas de questions spontanées, pas de moquerie, Star Wars seulement à la demande | ✅ | ✅ |
+| R4 | Bouton d’écoute continue ; transcription sur le PC, hors ligne | ⏳ (le brouillon utilise le service en ligne du navigateur) | ✅ |
+| R5 | Bouton nouvelle conversation | ✅ | ✅ |
+| R6 | Langage de R2 plus riche : bases de sons à étudier, licences d’abord | ⏳ étude | ⏳ étude |
 
 ## 4. Cible technique
 
