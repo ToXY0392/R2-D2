@@ -23,6 +23,8 @@
 
 ## Later
 
+- Built-in terminal with an administrator mode (#105)
+
 Automations (#13, #14, #15, #23, #24), light Spotify (#83), web use in your browser (#84), themes (#59), lore (#7, #35, #37), memory (#57).
 
 ---
