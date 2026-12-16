@@ -7,6 +7,7 @@ local/exe/R2.ico
 local/exe/R2-apercu.png
 local/autorisations.json
 local/rules.json
+local/journal.json
 local/encyclo/
 local/index.html
 .claude/SESSION_MEMORY.md
