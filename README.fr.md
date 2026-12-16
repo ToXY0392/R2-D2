@@ -27,32 +27,47 @@
 | **Sécurité** | Dossiers autorisés, aucun écrasement silencieux, suppression confirmée vers la Corbeille, journal avec annulation |
 | **Interface** | Fenêtre Windows 11, voix et clavier, bips synthétisés de R2 |
 
-*En développement. Un brouillon fonctionnel en JavaScript est dans ce dépôt.*
+*Première base viable. Pas encore d’installeur : voir [Essayer depuis le code](#-essayer-depuis-le-code).*
 
 ---
 
-## ✦ Ce que R2 devient
+## ✦ Ce que R2 fait aujourd’hui
 
-Une **application Windows 11 en C#** où un petit droïde **gère tes fichiers** : tu demandes, il copie, déplace, renomme et met à la Corbeille. Tout reste sur ton PC.
+Une **application Windows 11 en C#** où un petit droïde **gère tes fichiers**. Tout reste sur ton PC.
 
-> **Statut : commencé.** Le moteur de fichiers existe ([app/](app/README.md)) ; la connexion au modèle fonctionne en console ; pas encore de fenêtre. Le dépôt contient aussi un [brouillon](#-le-brouillon-actuel) fonctionnel en JavaScript.
+- 🗂️ **Fichiers** — lister, chercher, lire (texte, PDF, DOCX, XLSX), créer, copier, déplacer, renommer. L’application trouve les vrais fichiers à partir des noms que tu dis.
+- 🛡️ **Permissions** — au premier lancement, tu coches ce que R2 a le droit de faire : lire, modifier, Corbeille. Seule la lecture est cochée au départ. La suppression te demande ton accord dans la conversation ; les changements sont journalisés et peuvent être annulés.
+- 🎙️ **Voix** — écoute continue, transcrite sur ton PC.
+- 🔊 **Toujours R2** — bips synthétisés, sous-titres en français, champ d’étoiles et onde holographique.
 
-- 🗂️ **Fichiers** — le modèle te comprend ; l’application trouve les vrais fichiers et agit. La suppression va à la Corbeille après ton OK, et les changements sont journalisés.
-- 🔊 **Toujours R2** — bips synthétisés, sous-titres en français, jaune et bleu holo, comportement calme.
-- 🔒 **Local** — sans compte ni clé API ; fichier du modèle sous 10 Go.
+⚠️ Une fois « créer, déplacer, renommer, copier » coché, R2 le fait **sans demander**. Une phrase mal comprise peut placer un fichier au mauvais endroit ; « Annuler l’action » le remet en place.
+
+## ✦ Essayer depuis le code
+
+Il n’y a **pas encore de téléchargement ni d’installeur**. Il faut Windows 11 x64, [Git](https://git-scm.com/), le [SDK .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0) et [LM Studio](https://lmstudio.ai/) (à ouvrir une fois) avec **Ministral 3 14B Instruct 2512** (environ 9,6 Go). Le modèle vocal ci-dessous pèse environ 550 Mo.
+
+```powershell
+git clone https://github.com/ToXY0392/R2-D2.git
+cd R2-D2
+New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\R2\models"
+curl.exe -L -o "$env:LOCALAPPDATA\R2\models\ggml-large-v3-turbo-q5_0.bin" https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin
+dotnet publish app/R2.App -c Release -o "$env:LOCALAPPDATA\R2\app"
+& "$env:LOCALAPPDATA\R2\app\R2.exe"
+```
+
+R2 démarre lui-même le serveur de LM Studio et charge le modèle. Ces étapes n’ont pas été essayées sur un PC neuf.
 
 ## ✦ Où on en est
 
-| Étape | Contenu |
-|---|---|
-| 0 | Essai du modèle : Ministral 3 14B conservé |
-| 1 | Moteur de fichiers en C#, avec journal et annulation |
-| 2 | Connexion au modèle : au moins 9 phrases sur 10 |
-| 3 | Fenêtre Windows 11 avec le visuel et les bips de R2 |
-| 4 | Transcription vocale locale |
-| 5 | Installeur pour un PC neuf |
+| Étape | Contenu | État |
+|---|---|---|
+| 0–2 | Essai du modèle, moteur de fichiers, connexion au modèle | ✅ |
+| 3 | Fenêtre avec le visuel et les bips de R2, lecture de documents | ✅ |
+| 4 | Transcription vocale locale | ✅ |
+| 5 | Permissions et écran de première utilisation | ✅ |
+| 6 | Installeur pour un PC neuf | ⏳ ensuite |
 
-Les étapes 1 et 2 sont faites. Détails : [plan](docs/PLAN-windows-app.md) (en anglais) · [roadmap](ROADMAP.fr.md) · [cahier des charges](SPECIFICATIONS.fr.md).
+Au dernier passage, 24 phrases d’essai sur 25 ont réussi avec le vrai modèle ; 20 d’entre elles ont servi au réglage. Détails : [plan](docs/PLAN-windows-app.md) (en anglais) · [roadmap](ROADMAP.fr.md) · [cahier des charges](SPECIFICATIONS.fr.md) · [application](app/README.md) (en anglais).
 
 ## ✦ Le brouillon actuel
 
@@ -70,7 +85,7 @@ L’installeur télécharge Node.js, LM Studio, le modèle (9,6 Go) et une encyc
 
 ## ✦ Documentation
 
-[AGENTS.md](AGENTS.md) pour les agents IA · [SKILLS.md](SKILLS.md) ce que sait faire le brouillon · [STATUS_REPORT.md](STATUS_REPORT.md) état actuel
+[AGENTS.md](AGENTS.md) pour les agents IA · [SKILLS.md](SKILLS.md) ce que R2 sait faire · [STATUS_REPORT.md](STATUS_REPORT.md) état actuel
 
 ---
 
