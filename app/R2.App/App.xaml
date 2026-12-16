@@ -14,6 +14,35 @@
             <SolidColorBrush x:Key="Text" Color="#E8F6FF" />
             <SolidColorBrush x:Key="R2Bubble" Color="#131A30" />
             <SolidColorBrush x:Key="UserBubble" Color="#2A2714" />
+        <!-- A key of the console, with cut corners: blue outline doubled by a yellow one, like the panels. -->
+        <Style x:Key="CutKey" TargetType="Button">
+            <Setter Property="Height" Value="44" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="{StaticResource Holo}" />
+            <Setter Property="Width" Value="56" />
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid Background="Transparent">
+                            <Path x:Name="Outer" Data="M12,1 H44 L55,12 V32 L44,43 H12 L1,32 V12 Z" Fill="#FF0F1C33" Stroke="{StaticResource Holo}" StrokeThickness="1.5" />
+                            <Path x:Name="Inner" Data="M13.5,5 H42.5 L51,13.5 V30.5 L42.5,39 H13.5 L5,30.5 V13.5 Z" Stroke="#CCFFE066" StrokeThickness="1.2" />
+                            <Path Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.8" Width="18" Height="18"
+                                  Stretch="Uniform" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Outer" Property="Stroke" Value="{StaticResource Yellow}" />
+                                <Setter TargetName="Outer" Property="Fill" Value="#FF1B2C4A" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Outer" Property="Stroke" Value="{StaticResource Yellow}" /></Trigger>
+                            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Outer" Property="Fill" Value="#FF2E4470" /></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.35" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

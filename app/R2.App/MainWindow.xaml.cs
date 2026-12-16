@@ -52,6 +52,7 @@ public partial class MainWindow : Window
         // The console sits on the right when there is room beside the conversation, on top otherwise.
         SizeChanged += (_, _) =>
         {
+            FitDrawer();
             var beside = ActualWidth >= 1250;
             DockPanel.SetDock(Deck, beside ? Dock.Right : Dock.Top);
             Deck.Width = beside ? 320 : double.NaN;
@@ -384,7 +385,7 @@ public partial class MainWindow : Window
         };
         _setup = setup;
         SettingsHost.Content = setup;
-        ShowPage(settings: true);
+        ShowPage(SettingsPage);
         if (!_drawerOpen) ShowDrawer(true);
     }
 

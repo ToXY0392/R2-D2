@@ -14,30 +14,39 @@ public partial class MainWindow
 
     private void OnMenu(object sender, RoutedEventArgs e)
     {
-        if (!_drawerOpen) ShowPage(settings: false);
+        if (!_drawerOpen) ShowPage(MenuPage);
         ShowDrawer(!_drawerOpen);
     }
 
     private void OnBack(object sender, RoutedEventArgs e)
     {
         CloseMicSetup();
-        ShowPage(settings: false);
+        ShowPage(MenuPage);
     }
 
-    // The settings need more room than the keys.
-    private void ShowPage(bool settings)
+    private void OnFiles(object sender, RoutedEventArgs e)
     {
-        SettingsPage.Visibility = settings ? Visibility.Visible : Visibility.Collapsed;
-        MenuPage.Visibility = settings ? Visibility.Collapsed : Visibility.Visible;
-        Drawer.Width = settings ? 440 : 280;
+        ShowPage(FilesPage);
+        Explorer.Focus();
     }
+
+    private void ShowPage(FrameworkElement page)
+    {
+        foreach (var other in new FrameworkElement[] { MenuPage, SettingsPage, FilesPage })
+            other.Visibility = other == page ? Visibility.Visible : Visibility.Collapsed;
+        FitDrawer();
+    }
+
+    // The keys need little room, the settings more, the explorer the whole window.
+    private void FitDrawer() => Drawer.Width = FilesPage.Visibility == Visibility.Visible ? Math.Max(280, ((FrameworkElement)Content).ActualWidth - 2 * Drawer.Margin.Left)
+        : SettingsPage.Visibility == Visibility.Visible ? 440 : 280;
 
     private void OnScrim(object sender, MouseButtonEventArgs e) => ShowDrawer(false);
 
     // The sound key leaves the drawer open, so that its new icon can be seen; the settings key turns its page.
     private void OnDrawerChoice(object sender, RoutedEventArgs e)
     {
-        if (e.OriginalSource != MuteButton && e.OriginalSource != MicButton) ShowDrawer(false);
+        if (e.OriginalSource != MuteButton && e.OriginalSource != MicButton && e.OriginalSource != FilesButton) ShowDrawer(false);
     }
 
     protected override void OnPreviewKeyDown(KeyEventArgs e)
