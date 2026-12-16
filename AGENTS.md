@@ -3,7 +3,11 @@
 You were given this repository and asked to install or work on **R2-D2**, a local Windows assistant.
 Read this file fully before acting. Everything in this repo is in English (code, docs, commits, issues); only the product UI and R2’s subtitles are in French, plus the `.fr.md` translations.
 
-## 1. Install from A to Z
+## 0. Direction
+
+The project is being rewritten as a **Windows 11 application in C# / .NET 10 (WPF)**: read [docs/PLAN-windows-app.md](docs/PLAN-windows-app.md) first. The rewrite is not started. The JavaScript app described below is a **draft**: blocking fixes only. Keep R2's look, beeps and calm behaviour. Download nothing (models, sounds, SDKs) without the owner's agreement.
+
+## 1. Install the draft from A to Z
 
 Target: Windows 10/11 x64, PowerShell. Run from the repo root:
 
@@ -75,8 +79,8 @@ Reusable procedures live in `.claude/skills/*/SKILL.md` (plain Markdown — any 
 
 ## 5. Workflow
 
-Branches: `main` (stable) ← `dev/integration` ← `feat/*` (e.g. `feat/design`).
+Branches: `main` (stable) ← `dev/integration` ← `feat/*` (e.g. `feat/<topic>`).
 Work on a `feat/` branch, merge into `dev/integration`, test, then `main`.
 `main` and `dev/integration` are protected: changes only through a pull request with green tests.
 **Merging:** agents (Claude Code, GitHub Copilot) merge a PR **only when the owner explicitly says so in the chat** for that PR. They then merge it as the owner's account `ToXY0392`, with `gh pr merge <n> --merge`, after the checks are green. Never `--admin`, never a direct push to a protected branch.
-Commits: Conventional Commits (`feat:`, `fix:`, `docs:`…). Next steps: [ROADMAP.md](ROADMAP.md). Current priority: the Windows 11 rewrite in C# (docs/PLAN-windows-app.md). The JavaScript app gets blocking fixes only. Download nothing (models, sounds) without the owner's agreement.
+Commits: Conventional Commits (`feat:`, `fix:`, `docs:`…). Next steps: [ROADMAP.md](ROADMAP.md). Priority and steps: see § 0.

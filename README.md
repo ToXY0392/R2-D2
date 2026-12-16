@@ -28,7 +28,7 @@ Luckily, his translation module prints every word in **yellow subtitles**.
 
 ---
 
-> **Direction:** the current app is a draft. A stable Windows 11 rewrite in C# is planned: see the [plan](docs/PLAN-windows-app.md).
+> **Direction:** R2 is becoming a stable **Windows 11 application in C#** that manages your files ([plan](docs/PLAN-windows-app.md), [roadmap](ROADMAP.md)). The new app is not started. **Everything below describes the current draft**, in JavaScript, which gets blocking fixes only.
 
 ## ✦ Episode I — What R2 does
 
@@ -56,7 +56,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
 The installer does everything (and can be rerun safely):
-Node.js → LM Studio → Ministral 3 14B model (9.6 GB) → write zone → document readers → interface → encyclopedia (~20 min) → `R2.exe` + **R2-D2** shortcut on your Desktop and Start menu.
+Node.js → LM Studio → Ministral 3 14B model (9.6 GB) → allowed folders → document readers → interface → encyclopedia (~20 min) → `R2.exe` + **R2-D2** shortcut on your Desktop and Start menu.
 
 Options: `-WriteRoot "D:\MyFolder"` · `-SkipEncyclo` · `-SkipModel`
 
@@ -111,11 +111,11 @@ local/exe/          R2.exe launcher (C#), icon, shortcuts
 install.ps1         full installation
 ```
 
-Current goal: a stable file manager. See the [roadmap](ROADMAP.md).
+Next: the C# rewrite. See the [plan](docs/PLAN-windows-app.md).
 
 ## ✦ Episode IX — Docs and branches
 
-[SPECIFICATIONS.md](SPECIFICATIONS.md) specifications · [SKILLS.md](SKILLS.md) what R2 can do · [ROADMAP.md](ROADMAP.md) where he's going · [AGENTS.md](AGENTS.md) for AI agents · [docs/COPILOT_QUEUE.md](docs/COPILOT_QUEUE.md) tasks for GitHub Copilot
+[SPECIFICATIONS.md](SPECIFICATIONS.md) specifications · [SKILLS.md](SKILLS.md) what R2 can do · [ROADMAP.md](ROADMAP.md) where he's going · [AGENTS.md](AGENTS.md) for AI agents · [docs/PLAN-windows-app.md](docs/PLAN-windows-app.md) the Windows 11 plan
 
 `main` stable · `dev/integration` integration · `feat/*` work in progress. `main` and `dev/integration` only change through a pull request with green tests.
 
