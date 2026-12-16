@@ -41,6 +41,26 @@ public sealed class NameResolverTests : IDisposable
     public void A_new_name_stays_next_to_its_source() =>
         Assert.Equal(Path.Combine(_bench, "memo.txt"), Names("renomme note.txt en memo.txt").Destination("memo.txt", Path.Combine(_bench, "note.txt")));
 
+    [Fact]
+    public void An_invented_name_in_a_wrong_folder_is_dropped() =>
+        Assert.Equal(Path.Combine(_bench, "Archive"), Names("un double de note.txt dans Archive, dossier R2 bench")
+            .Destination(Path.Combine(_bench, "Archive", "R2 bench", "note_copie.txt"), Path.Combine(_bench, "note.txt")));
+
+    [Fact]
+    public void A_named_folder_is_not_created_a_second_time()
+    {
+        var again = Path.Combine(_bench, "Archive", "R2 bench");
+        Assert.Equal(_bench, Names("copie note.txt dans Archive de R2 bench").UnwantedCopy(again));
+        Assert.Null(Names("crée un dossier R2 bench dans Archive").UnwantedCopy(again));
+    }
+
+    [Fact]
+    public void The_item_as_its_own_destination_means_the_named_folder()
+    {
+        var note = Path.Combine(_bench, "note.txt");
+        Assert.Equal(Path.Combine(_bench, "Archive"), Names("un double de note.txt dans Archive").Destination(note, note));
+    }
+
     [Theory]
     [InlineData(@"\\serveur\partage\a.txt")]
     [InlineData("//serveur/partage/a.txt")]

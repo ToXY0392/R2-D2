@@ -43,6 +43,18 @@ public sealed class NameResolver(IReadOnlyList<string> roots, string asked)
     /// <summary>Where <paramref name="source"/> goes when moved or copied to what the model wrote.</summary>
     public string Destination(string given, string source)
     {
+        var to = Written(given, source);
+        // The item itself as destination: take the folder next to it that the user named.
+        if (to.Equals(source, StringComparison.Ordinal) && Directory.Exists(Path.GetDirectoryName(source)))
+        {
+            var named = Directory.EnumerateDirectories(Path.GetDirectoryName(source)!).Where(d => Mentioned(Path.GetFileName(d))).ToList();
+            if (named.Count == 1) return named[0];
+        }
+        return to;
+    }
+
+    private string Written(string given, string source)
+    {
         Check(given);
         var full = Path.IsPathFullyQualified(given) ? Path.GetFullPath(given) : null;
         if (full is not null && Path.Exists(full)) return full;
@@ -54,8 +66,10 @@ public sealed class NameResolver(IReadOnlyList<string> roots, string asked)
         if (Directory.Exists(near)) return near;
         // "name.ext" (or a folder copied under a new name) is a new item; anything else names a folder.
         if (!Path.HasExtension(name) && !Directory.Exists(source)) return Existing(given, folder: true);
-        // Same name, folders written in the wrong order: take the one the user named next to the source.
-        if (Flat(name) == Flat(Path.GetFileName(source)) && !(full is not null && Directory.Exists(Path.GetDirectoryName(full))))
+        // Folders written in the wrong order: take the one the user named next to the source.
+        // A new name the user never said is dropped with the wrong path.
+        var keepsName = Flat(name) == Flat(Path.GetFileName(source)) || !Said(Flat(Path.GetFileNameWithoutExtension(name)));
+        if (keepsName && !(full is not null && Directory.Exists(Path.GetDirectoryName(full))))
         {
             var sub = parts[..^1].Reverse().Select(p => Path.Combine(home, p)).FirstOrDefault(d => Mentioned(Path.GetFileName(d)) && Directory.Exists(d));
             if (sub is not null) return sub;
@@ -81,6 +95,14 @@ public sealed class NameResolver(IReadOnlyList<string> roots, string asked)
         // A parent that exists nowhere is a new folder: keep the path as written.
         try { return Path.Combine(Existing(string.Join('\\', parts[..^1]), folder: true), parts[^1]); }
         catch (NotFoundException) { return given; }
+    }
+
+    /// <summary>The existing folder of that name, when the user did not ask for a new one.</summary>
+    public string? UnwantedCopy(string folder)
+    {
+        if (Regex.IsMatch(_asked, @"\b(cree|creer|nouveau|nouvelle|nouveaux)\b|\b(fais|ajoute)\b.*\bdossier\b")) return null;
+        var name = Path.GetFileName(Path.TrimEndingDirectorySeparator(folder));
+        return Mentioned(name) ? Find(name).FirstOrDefault(Directory.Exists) : null;
     }
 
     // Network paths are never probed.

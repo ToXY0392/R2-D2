@@ -42,8 +42,18 @@ internal static class Bench
             ("Bonjour R2, comment vas-tu ?", reply => reply.Length > 0 && log.Count == 0)
         ];
 
+        // Written after the fix for the doubled folder, to see whether it holds beyond one sentence.
+        (string Ask, Func<string, bool> Good)[] check =
+        [
+            ("Il me faut une copie de recette.txt dans le dossier Archive de R2 bench.", _ => File.Exists(At("Archive", "recette.txt")) && File.Exists(At("recette.txt"))),
+            ("Duplique note.txt dans Archive, c’est dans R2 bench.", _ => Copied()),
+            ("Envoie note.txt de R2 bench dans son sous-dossier Archive.", _ => Moved()),
+            ("Ajoute un dossier Musique dans R2 bench.", _ => Directory.Exists(At("Musique"))),
+            ("Je voudrais retrouver note.txt dans Archive, sans l’enlever de R2 bench.", _ => Copied())
+        ];
+
         var journal = Path.Combine(Path.GetTempPath(), "r2-bench-journal.json");
-        foreach (var (title, cases) in new[] { ("Phrases de réglage", tuned), ("Phrases nouvelles", fresh) })
+        foreach (var (title, cases) in new[] { ("Phrases de réglage", tuned), ("Phrases nouvelles", fresh), ("Phrases de contrôle", check) })
         {
             Console.WriteLine("== " + title);
             var ok = 0;
@@ -61,6 +71,7 @@ internal static class Bench
                 var passed = good(reply);
                 if (passed) ok++;
                 Console.WriteLine((passed ? "OK    " : "ÉCHEC ") + ask);
+                if (Directory.Exists(At("Archive", "R2 bench"))) Console.WriteLine("      ⚠ dossier en double créé");
                 if (!passed) Console.WriteLine("      → " + string.Join(" | ", log.Select(l => l.Tool + ": " + l.Result.Split('\n')[0])) + " || " + reply.Replace('\n', ' '));
             }
             Console.WriteLine($"{ok}/{cases.Length}");

@@ -59,7 +59,9 @@ public sealed class FileTools(FileEngine engine, IReadOnlyList<string> roots)
                     var found = engine.Search(names.Existing(Arg("dossier"), folder: true), Arg("texte"));
                     return found.Count == 0 ? "Aucun résultat." : string.Join('\n', found.Select(e => (e.IsFolder ? "[dossier] " : "") + e.Path));
                 case "creer_dossier":
-                    return "Dossier créé : " + engine.CreateFolder(names.Creation(Arg("chemin")));
+                    var folder = names.Creation(Arg("chemin"));
+                    if (names.UnwantedCopy(folder) is { } there) return "REFUS : ce dossier existe déjà ici : " + there + ". L’utilisateur n’a pas demandé d’en créer un autre : appelle directement copier ou deplacer.";
+                    return "Dossier créé : " + engine.CreateFolder(folder);
                 case "ecrire_fichier":
                     return "Fichier écrit : " + engine.CreateFile(names.Creation(Arg("chemin")), Arg("contenu"));
                 case "deplacer":
