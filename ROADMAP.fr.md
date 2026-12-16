@@ -23,6 +23,8 @@
 
 ## Plus tard
 
+- Terminal intégré avec un mode administrateur (#105)
+
 Automatisations (#13, #14, #15, #23, #24), Spotify léger (#83), Internet dans ton navigateur (#84), thèmes (#59), lore (#7, #35, #37), mémoire (#57).
 
 ---
