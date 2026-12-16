@@ -4,6 +4,8 @@
 
 **Objectif actuel :** une **version stable** de R2 comme gestionnaire de fichiers du bureau : tu demandes, il copie, déplace, renomme et met à la Corbeille, en temps réel. Le reste attend.
 
+**Contrainte :** le fichier du modèle reste sous 10 Go, pour que R2 tourne sur beaucoup d’ordinateurs.
+
 **« Stable » veut dire**
 1. Lister, chercher, créer, copier, déplacer, renommer et mettre à la Corbeille fichiers et dossiers.
 2. R2 fait vraiment ce qu'il annonce : au moins 9 réussites sur 10 sur une liste de phrases courantes.
@@ -20,6 +22,7 @@
 - [x] Assistant calme : pas de questions spontanées, pas de Star Wars sans demande
 - [x] `R2.exe` ouvre R2 dans sa propre fenêtre Chrome
 - [x] Copier des fichiers et des dossiers (#74)
+- [ ] Comparaison de modèles sous 10 Go : Qwen 3.5 9B et Granite 4.2 8B face au Ministral 3 14B actuel (#87)
 - [ ] Actions fiables : relance quand R2 annonce une action sans la faire
 - [x] Banc d'essai de phrases courantes (7/10 le 2026-12-16, objectif 9/10)
 - [x] Journal des actions conservé (#77)
