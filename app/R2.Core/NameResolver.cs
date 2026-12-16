@@ -36,7 +36,16 @@ public sealed class NameResolver(IReadOnlyList<string> roots, string asked)
             var root = roots.FirstOrDefault(r => Flat(Path.GetFileName(r)) == wanted || Spoken.GetValueOrDefault(Flat(Path.GetFileName(r))) == wanted);
             if (root is not null) return root;
         }
-        return Best(Find(name).Where(p => !folder || Directory.Exists(p)).ToList(), given)
+        List<string> Matches(string wanted, bool plural = false) => Find(wanted, plural).Where(p => !folder || Directory.Exists(p)).ToList();
+        var matches = Matches(name);
+        if (matches.Count == 0) matches = Matches(name, plural: true);
+        // "Photo de Essai": the item Photo inside the folder Essai.
+        for (var of = Regex.Match(name, " (de|du|dans) (le dossier |dossier )?"); matches.Count == 0 && of.Success; of = of.NextMatch())
+        {
+            var parent = Flat(name[(of.Index + of.Length)..]);
+            matches = Matches(name[..of.Index]).Where(p => Flat(Path.GetFileName(Path.GetDirectoryName(p)!)) == parent).ToList();
+        }
+        return Best(matches, given)
             ?? throw new NotFoundException("Introuvable : « " + name + " » n’existe pas dans les dossiers de l’utilisateur.");
     }
 
@@ -119,10 +128,11 @@ public sealed class NameResolver(IReadOnlyList<string> roots, string asked)
 
     private bool Mentioned(string name) => Said(Flat(name)) || (Spoken.TryGetValue(Flat(name), out var french) && Said(french));
 
-    // Every item called `name` below the roots, shallow first.
-    private List<string> Find(string name)
+    // Every item called `name` below the roots, shallow first. `plural` ignores a final "s".
+    private List<string> Find(string name, bool plural = false)
     {
-        var want = Flat(name);
+        string Key(string text) => plural && Flat(text) is [.. var stem, 's'] ? stem : Flat(text);
+        var want = Key(name);
         var found = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var queue = new Queue<(string Dir, int Depth)>(roots.Select(r => (r, 0)));
@@ -135,7 +145,7 @@ public sealed class NameResolver(IReadOnlyList<string> roots, string asked)
             foreach (var item in new DirectoryInfo(dir).EnumerateFileSystemInfos("*", options))
             {
                 if (Skipped.Contains(item.Name) || item.Name.StartsWith('.')) continue;
-                if (Flat(item.Name) == want) found[item.FullName] = item.FullName;
+                if (Key(item.Name) == want) found[item.FullName] = item.FullName;
                 if (item is DirectoryInfo && item.LinkTarget is null && depth < 5) queue.Enqueue((item.FullName, depth + 1));
             }
         }

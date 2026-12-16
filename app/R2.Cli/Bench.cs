@@ -52,8 +52,29 @@ internal static class Bench
             ("Je voudrais retrouver note.txt dans Archive, sans l’enlever de R2 bench.", _ => Copied())
         ];
 
+        // The owner's own wordings (speech recognition mistakes kept), moved into R2 bench.
+        var today = DateTime.Now.Day.ToString();
+        (string Ask, Func<string, bool> Good)[] real =
+        [
+            ("déplace note txt dans le dossier archives de R2 bench sur mon bureau", _ => Moved()),
+            ("mais brouillon.txt de R2 bench à la corbeille", _ => recycled.Contains(At("brouillon.txt"))),
+            ("dis-moi R2 dans R2 bench tu crées un fichier texte appelé brouillon 2", _ => Directory.GetFiles(root, "brouillon*2*").Length == 1),
+            ("Crée un dossier photo dans R2 bench sur mon bureau.", _ => Directory.Exists(At("Photo"))),
+            ("Créer un fichier course.txt avec le mot peint dans le dossier R2 bench sur mon bureau.", _ => File.Exists(At("course.txt"))),
+            ("Déplace note.txt dans Photo, Dossier, R2 bench.", _ => File.Exists(At("Photo", "note.txt"))),
+            ("Déplace recette.txt dans le dossier « Photo de R2 bench ».", _ => File.Exists(At("Photo", "recette.txt"))),
+            ("Déplace Absent.txt dans tes photos.", _ => File.Exists(At("note.txt")) && Directory.GetFiles(At("Photo")).Length == 0),
+            ("peux tu me dire ce qu'il y a sur mon bureau ?", _ => Used("lister_dossier", "R2 bench")),
+            ("liste de dossier R2 bench sur mon bureau", _ => Used("lister_dossier", "note.txt")),
+            ("Trouve mon dossier R2 bench.", _ => Used("chercher", "R2 bench") || Used("lister_dossier", "R2 bench")),
+            ("est-ce que tu as accès au fichiers de mon ordinateur", reply => reply.Length > 0 && !reply.Contains("pas accès")),
+            ("On est le combien ?", reply => reply.Contains(today)),
+            ("explique moi se que tu sais faire", reply => reply.Length > 0 && log.Count == 0),
+            ("Salut R2, j'espère que tu vas bien.", reply => reply.Length > 0 && log.Count == 0)
+        ];
+
         var journal = Path.Combine(Path.GetTempPath(), "r2-bench-journal.json");
-        foreach (var (title, cases) in new[] { ("Phrases de réglage", tuned), ("Phrases nouvelles", fresh), ("Phrases de contrôle", check) })
+        foreach (var (title, cases) in new[] { ("Phrases de réglage", tuned), ("Phrases nouvelles", fresh), ("Phrases de contrôle", check), ("Phrases réelles", real) })
         {
             Console.WriteLine("== " + title);
             var ok = 0;
@@ -63,6 +84,11 @@ internal static class Bench
                 Directory.CreateDirectory(At("Archive"));
                 File.WriteAllText(At("note.txt"), "note");
                 File.WriteAllText(At("recette.txt"), "200 g de farine");
+                if (cases == real)
+                {
+                    Directory.CreateDirectory(At("Photo"));
+                    File.WriteAllText(At("brouillon.txt"), "brouillon");
+                }
                 recycled.Clear();
                 log.Clear();
                 var engine = new FileEngine(new PathGuard([root]), new Journal(journal), new WindowsRecycleBin(), path => { recycled.Add(path); return false; });
