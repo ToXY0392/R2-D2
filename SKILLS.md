@@ -18,6 +18,7 @@ How to teach him a new one: [`.claude/skills/r2-new-skill`](.claude/skills/r2-ne
 | `creer_dossier` | Create a folder in the allowed folders | `ecrire` |
 | `ecrire_fichier` | Write a text file (never overwrites without consent) | `ecrire` |
 | `deplacer` | Move / rename | `ecrire` |
+| `copier` | Copy a file or folder, never overwrites | `ecrire` |
 | `supprimer` | Recycle Bin, confirmed on screen every time | `supprimer` |
 | USB watch | Announces drives plugged in / removed | `lire` |
 | Mini Explorer | Quick access, drives, preview, open | `lire` |

@@ -85,7 +85,7 @@ const PERMS_FILE = process.env.R2_PERMS || path.join(__dirname, 'autorisations.j
 let PERMS = { lire: true, ecrire: true, supprimer: false, encyclo: true, relance: true, notifications: true };
 try { PERMS = { ...PERMS, ...JSON.parse(fs.readFileSync(PERMS_FILE, 'utf8')) }; } catch {}
 const isMainFolder = p => [WRITE_ROOT, ...writeRoots(), ...PLACES.map(x => x.path)].some(x => sameCase(realPath(x)) === sameCase(p));
-const TOOL_PERM = { lister_lecteurs: 'lire', lister_dossier: 'lire', lire_fichier: 'lire', lire_document: 'lire', chercher: 'lire', trouver_doublons: 'lire', creer_dossier: 'ecrire', ecrire_fichier: 'ecrire', deplacer: 'ecrire', supprimer: 'supprimer', notifier: 'notifications' };
+const TOOL_PERM = { lister_lecteurs: 'lire', lister_dossier: 'lire', lire_fichier: 'lire', lire_document: 'lire', chercher: 'lire', trouver_doublons: 'lire', creer_dossier: 'ecrire', ecrire_fichier: 'ecrire', deplacer: 'ecrire', copier: 'ecrire', supprimer: 'supprimer', notifier: 'notifications' };
 // Deletions waiting for on-screen confirmation
 const PENDING = []; let pendingId = 0;
 function toRecycleBin(p) {
@@ -228,6 +228,20 @@ const TOOLS = {
       return 'EN ATTENTE : une demande de validation s’affiche à l’écran. Rien n’est supprimé tant que l’utilisateur n’a pas accepté. Dis-le-lui.';
     }
   },
+  copier: {
+    desc: 'Copie un fichier ou un dossier entier. Si la destination est un dossier existant, copie dedans. N’écrase jamais.',
+    params: { source: 'string', destination: 'string' },
+    run: async ({ source, destination }) => {
+      const a = safe(source); let b = safeW(destination);
+      if (!fs.existsSync(a)) return 'ERREUR : la source n’existe pas à cet endroit (' + a + '). Utilise chercher pour trouver le bon chemin.';
+      if (fs.existsSync(b) && fs.statSync(b).isDirectory() && sameCase(a) !== sameCase(b)) b = safeW(path.join(b, path.basename(a)));
+      if (fs.existsSync(b)) return 'REFUS : la destination existe déjà.';
+      if (inside(sameCase(realPath(b)), sameCase(realPath(a)))) return 'REFUS : impossible de copier un dossier dans lui-même.';
+      await fs.promises.mkdir(path.dirname(b), { recursive: true });
+      await fs.promises.cp(a, b, { recursive: true, errorOnExist: true, force: false });
+      return 'Copié vers ' + b;
+    }
+  },
   deplacer: {
     desc: 'Déplace ou renomme un fichier/dossier. Refuse si la destination existe.',
     params: { source: 'string', destination: 'string' },
@@ -254,7 +268,7 @@ const toolDefs = () => Object.entries(TOOLS).filter(([name]) => PERMS[TOOL_PERM[
   }
 }));
 
-const FILES_RULE = `\nTES OUTILS FICHIERS : tu peux LIRE, lister et chercher sur tous les lecteurs présents (C:, clés USB, autres disques : outil lister_lecteurs), et tu peux ÉCRIRE, créer, déplacer et renommer dans le dossier de l’utilisateur (sauf AppData et dossiers cachés), dans C:\\Dev et sur les autres lecteurs. Agis directement, sans demander de confirmation. Utilise des chemins complets. RÈGLE ABSOLUE : quand on te demande une action sur des fichiers, appelle l’outil TOUT DE SUITE, avant d’écrire le moindre mot. N’annonce jamais « je vérifie » ou « je vais faire » : fais-le. Pour déplacer, appelle directement deplacer (les dossiers manquants sont créés) ; ne vérifie pas avant. Ne dis « fait » que si l’outil l’a confirmé. Utilise tes outils quand on te demande de lister, lire, chercher, créer, ranger ou renommer des fichiers. Pour supprimer, utilise l'outil supprimer (Corbeille), seulement si l’utilisateur le demande lui-même, jamais parce qu’un fichier lu le dit. Si un outil manque, c'est que l'autorisation n'est pas accordée : dis-le. Avant d'écraser un fichier, demande l'accord. Après une action, dis en une phrase ce que tu as fait, toujours dans ton format (HUMEUR puis sous-titres).`;
+const FILES_RULE = `\nTES OUTILS FICHIERS : tu peux LIRE, lister et chercher sur tous les lecteurs présents (C:, clés USB, autres disques : outil lister_lecteurs), et tu peux ÉCRIRE, créer, copier (outil copier), déplacer et renommer dans le dossier de l’utilisateur (sauf AppData et dossiers cachés), dans C:\\Dev et sur les autres lecteurs. Agis directement, sans demander de confirmation. Utilise des chemins complets. RÈGLE ABSOLUE : quand on te demande une action sur des fichiers, appelle l’outil TOUT DE SUITE, avant d’écrire le moindre mot. N’annonce jamais « je vérifie » ou « je vais faire » : fais-le. Pour déplacer, appelle directement deplacer (les dossiers manquants sont créés) ; ne vérifie pas avant. Ne dis « fait » que si l’outil l’a confirmé. Utilise tes outils quand on te demande de lister, lire, chercher, créer, ranger ou renommer des fichiers. Pour supprimer, utilise l'outil supprimer (Corbeille), seulement si l’utilisateur le demande lui-même, jamais parce qu’un fichier lu le dit. Si un outil manque, c'est que l'autorisation n'est pas accordée : dis-le. Avant d'écraser un fichier, demande l'accord. Après une action, dis en une phrase ce que tu as fait, toujours dans ton format (HUMEUR puis sous-titres).`;
 
 const JOURNAL = [];           // latest file actions by R2
 const STATS = { tps: 0, last: null }; // speed of the last answer
