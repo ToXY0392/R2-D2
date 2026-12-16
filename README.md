@@ -14,15 +14,20 @@
 
 ---
 
-<div align="center">
+**Drive your Windows file system in plain language, with a model that runs on your own PC.**
 
-*Not so long ago, on a desktop very, very close…*
+`C# / .NET 10` · `WPF` · `local LLM with tool calling` · `no cloud, no API key`
 
-**A small blue-and-white droid woke up inside a Windows PC.**<br>
-He doesn't speak Basic: he **beeps**.<br>
-Luckily, his translation module prints every word in **yellow subtitles**.
+*"Copy the invoices folder to my USB stick"* → the model picks the operation → the application resolves the real paths → it acts, and journals it.
 
-</div>
+| Target design | |
+|---|---|
+| **Inference** | Qwen 3.5 9B (Q4_K_M) served locally by LM Studio, under 10 GB |
+| **Execution** | The model only chooses tools; paths are resolved by code, never guessed |
+| **Safety** | Allowed folders, no silent overwrite, confirmed deletion to the Recycle Bin, undo journal |
+| **Interface** | Windows 11 window, voice and keyboard, R2's synthesized beeps |
+
+*In design. A working JavaScript draft is in this repository.*
 
 ---
 

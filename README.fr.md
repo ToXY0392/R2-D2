@@ -14,15 +14,20 @@
 
 ---
 
-<div align="center">
+**Pilote tes fichiers Windows en langage courant, avec un modèle qui tourne sur ton propre PC.**
 
-*Il n'y a pas si longtemps, sur un bureau tout proche…*
+`C# / .NET 10` · `WPF` · `LLM local avec appel d’outils` · `sans cloud ni clé API`
 
-**Un petit droïde bleu et blanc s'est réveillé dans un PC Windows.**<br>
-Il ne parle pas le basic : il **bipe**.<br>
-Heureusement, son module de traduction affiche chaque mot en **sous-titres jaunes**.
+*« Copie le dossier factures sur ma clé USB »* → le modèle choisit l’opération → l’application trouve les vrais chemins → elle agit et le journalise.
 
-</div>
+| Architecture visée | |
+|---|---|
+| **Inférence** | Qwen 3.5 9B (Q4_K_M) servi en local par LM Studio, sous 10 Go |
+| **Exécution** | Le modèle choisit seulement les outils ; les chemins sont résolus par le code, jamais devinés |
+| **Sécurité** | Dossiers autorisés, aucun écrasement silencieux, suppression confirmée vers la Corbeille, journal avec annulation |
+| **Interface** | Fenêtre Windows 11, voix et clavier, bips synthétisés de R2 |
+
+*En conception. Un brouillon fonctionnel en JavaScript est dans ce dépôt.*
 
 ---
 
