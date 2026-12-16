@@ -33,8 +33,8 @@ Luckily, his translation module prints every word in **yellow subtitles**.
 | | |
 |---|---|
 | 🔊 **Talks like R2** | Every answer is a stream of synthesized beeps, whistles and razzes (Web Audio, no film audio). The French subtitle appears word by word, synced to the beeps. |
-| 🌌 **Knows the galaxy** | A local copy of the French Star Wars Wiki (~35 000 pages), searched for every question, with a VF/VO alias table (*Darth Vader* = *Dark Vador*). If it's not in the archives, R2 says *« Rien dans la base de données »* instead of making things up. |
-| 🗂️ **Handles your files** | Lists, reads and searches every drive (USB sticks announced when plugged in). Reads **PDF, Word and Excel**. Finds duplicates. Writes **only** inside one allowed folder; deletes **only** to the Recycle Bin, **after you click OK**. |
+| 🌌 **Knows the galaxy** | A local copy of the French Star Wars Wiki (~35 000 pages), searched only when you ask about Star Wars. |
+| 🗂️ **Handles your files** | Lists, reads and searches every drive (USB sticks announced when plugged in). Reads **PDF, Word and Excel**. Finds duplicates. Creates, moves and renames in your folders; deletes **only** to the Recycle Bin, **after you click OK**. |
 | 🛰️ **Watches the PC** | CPU, memory and disks in the Chip tab. Windows notifications signed R2. |
 | 🎙️ **Listens** | Click the headset, speak; each sentence is sent after a pause, and listening stays on until you click again. |
 | 🧠 **Remembers** | Your conversation survives a reload. |
@@ -43,7 +43,7 @@ Luckily, his translation module prints every word in **yellow subtitles**.
 
 ## ✦ Episode II — Personality
 
-R2 is **loyal, stubborn, brave and mischievous**. Warm and playful with you (you're his friend, not a protocol droid), a teaser in small doses, truly cheeky only with the Empire. He never breaks character, never sounds like an assistant, and his mood shows on screen, with no stage directions in the subtitles.
+R2 is calm and helpful: short answers, no unsolicited questions, Star Wars only when you ask.
 
 ## ✦ Episode III — Install, one command
 
@@ -77,7 +77,7 @@ Double-click **R2-D2**. Tap the pulsing dot to wake him up.
 - ⌨️ **Write**: the screen button.
 - 🎙️ **Speak**: the holo headset button.
 - 🤖 **Control center**: the R2 icon, top-left.
-  **R2** (name, volume, achievements, mini-game) · **Files** (mini Explorer) · **Chip** (model, speed, PC health, encyclopedia) · **System** (permissions, rules, language, autostart).
+  **R2** (name, volume, achievements, mini-game) · **Files** (mini Explorer) · **Chip** (model, speed, PC health, encyclopedia) · **System** (permissions, language, theme, autostart).
 - 🇬🇧 The interface is French by default; switch to English in **System**.
 
 ## ✦ Episode VI — Permissions
@@ -109,7 +109,7 @@ local/exe/          R2.exe launcher (C#), icon, shortcuts
 install.ps1         full installation
 ```
 
-Next stop: a native Rust shell (Tauri) replacing `R2.exe`, then a Rust core behind the same tested contract. See the [roadmap](ROADMAP.md).
+Current goal: a stable file manager. See the [roadmap](ROADMAP.md).
 
 ## ✦ Episode IX — Docs and branches
 
