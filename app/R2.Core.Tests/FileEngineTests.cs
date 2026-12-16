@@ -55,6 +55,26 @@ public sealed class FileEngineTests : IDisposable
         Assert.True(File.Exists(a));
     }
 
+    [Fact]
+    public void A_copy_counts_its_bytes_and_a_stopped_one_leaves_nothing()
+    {
+        var from = Directory.CreateDirectory(Path.Combine(_zone, "gros")).FullName;
+        File.WriteAllBytes(Path.Combine(from, "a.bin"), new byte[3_000_000]);
+        File.WriteAllText(Path.Combine(from, "b.txt"), "12345");
+        File.SetAttributes(Path.Combine(from, "b.txt"), FileAttributes.ReadOnly);
+        var total = 0L;
+        _engine.Copy(from, Path.Combine(_zone, "copie"), n => total += n);
+        Assert.Equal(FileEngine.SizeOf(from), total);
+
+        using var stop = new CancellationTokenSource();
+        var to = Path.Combine(_zone, "arretee");
+        Assert.ThrowsAny<OperationCanceledException>(() => _engine.Copy(from, to, _ => stop.Cancel(), stop.Token));
+        Assert.False(Directory.Exists(to));
+        Assert.DoesNotContain(_journal.Changes, c => c.Destination == to);
+        File.SetAttributes(Path.Combine(from, "b.txt"), FileAttributes.Normal);
+        File.SetAttributes(Path.Combine(_zone, "copie", "b.txt"), FileAttributes.Normal);
+    }
+
     public void Dispose()
     {
         // Junctions first, so that the cleanup never follows them.

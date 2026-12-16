@@ -50,6 +50,10 @@
                     </StackPanel>
                 </StackPanel>
             </r2:HoloFrame>
+            <DockPanel x:Name="Progress" DockPanel.Dock="Bottom" Margin="2,8,0,0" Visibility="Collapsed">
+                <Button DockPanel.Dock="Right" Content="Arrêter" Margin="10,0,0,0" Click="OnStop" />
+                <ProgressBar x:Name="Bar" Maximum="1" VerticalAlignment="Center" AutomationProperties.Name="Avancement de la copie" />
+            </DockPanel>
             <TextBlock x:Name="Notice" DockPanel.Dock="Bottom" Margin="2,6,0,0" Foreground="{StaticResource Yellow}" TextWrapping="Wrap" Visibility="Collapsed" />
             <TextBlock x:Name="Status" DockPanel.Dock="Bottom" Margin="2,8,0,0" Foreground="{StaticResource Holo}" TextTrimming="CharacterEllipsis" />
 
@@ -60,12 +64,12 @@
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <r2:HoloFrame>
-                    <TreeView x:Name="Tree" Margin="8" Background="Transparent" SelectedItemChanged="OnTree" AutomationProperties.Name="Dossiers" />
+                    <TreeView x:Name="Tree" AllowDrop="True" DragOver="OnDragOver" Drop="OnDrop" Margin="8" Background="Transparent" SelectedItemChanged="OnTree" AutomationProperties.Name="Dossiers" />
                 </r2:HoloFrame>
                 <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Background="Transparent" />
                 <r2:HoloFrame Grid.Column="2">
                     <Grid Margin="8">
-                        <ListView x:Name="Details" SelectionMode="Extended" ContextMenu="{StaticResource ItemMenu}" PreviewMouseDown="OnListPressed" Background="Transparent" MouseDoubleClick="OnOpen" GridViewColumnHeader.Click="OnHeader" AutomationProperties.Name="Contenu">
+                        <ListView x:Name="Details" AllowDrop="True" DragOver="OnDragOver" Drop="OnDrop" PreviewMouseLeftButtonDown="OnDragStart" PreviewMouseMove="OnDragMove" PreviewMouseLeftButtonUp="OnDragEnd" SelectionMode="Extended" ContextMenu="{StaticResource ItemMenu}" PreviewMouseDown="OnListPressed" Background="Transparent" MouseDoubleClick="OnOpen" GridViewColumnHeader.Click="OnHeader" AutomationProperties.Name="Contenu">
                             <ListView.View>
                                 <GridView>
                                     <GridViewColumn Header="Nom" Width="210">
@@ -84,7 +88,7 @@
                                 </GridView>
                             </ListView.View>
                         </ListView>
-                        <ListBox x:Name="Icons" SelectionMode="Extended" ContextMenu="{StaticResource ItemMenu}" PreviewMouseDown="OnListPressed" Visibility="Collapsed" Background="Transparent" MouseDoubleClick="OnOpen" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Contenu">
+                        <ListBox x:Name="Icons" AllowDrop="True" DragOver="OnDragOver" Drop="OnDrop" PreviewMouseLeftButtonDown="OnDragStart" PreviewMouseMove="OnDragMove" PreviewMouseLeftButtonUp="OnDragEnd" SelectionMode="Extended" ContextMenu="{StaticResource ItemMenu}" PreviewMouseDown="OnListPressed" Visibility="Collapsed" Background="Transparent" MouseDoubleClick="OnOpen" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Contenu">
                             <ListBox.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <WrapPanel />

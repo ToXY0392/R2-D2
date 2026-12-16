@@ -33,6 +33,11 @@ public partial class ExplorerPage : UserControl
     private bool _busy;
     // Already confirmed for the whole selection.
     private bool _approved;
+    // Stops the copy under way.
+    private CancellationTokenSource? _stop;
+    // Where a press on an item started, until it turns into a drag or is released.
+    private Point? _pressed;
+    private BrowserItem? _keptSelection;
 
     public ExplorerPage()
     {
@@ -387,20 +392,136 @@ public partial class ExplorerPage : UserControl
         }
         catch (System.Runtime.InteropServices.ExternalException) { Say("Le presse-papiers est occupé, réessayez."); return; }
         var folder = _browser.Current;
-        await Change(engine => Paste(engine, sources, folder, move));
+        await Transfer(sources, folder, move);
         // What was moved is no longer there to be pasted again.
         if (move && sources.All(s => !Path.Exists(s))) Clipboard.Clear();
     }
 
+    // Paste and drop: a long copy shows how far it is and can be stopped.
+    private async Task Transfer(string[] sources, string folder, bool move)
+    {
+        if (_busy) return;
+        using var stop = _stop = new CancellationTokenSource();
+        long total = 0, done = 0;
+        var show = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
+        show.Tick += (_, _) =>
+        {
+            var written = Interlocked.Read(ref done);
+            if (written == 0) return;
+            Progress.Visibility = Visibility.Visible;
+            Bar.IsIndeterminate = total <= 0;
+            if (total > 0) Bar.Value = (double)written / total;
+        };
+        show.Start();
+        try
+        {
+            await Change(engine =>
+            {
+                if (!move) total = sources.Sum(FileEngine.SizeOf);
+                return Paste(engine, sources, folder, move, n => Interlocked.Add(ref done, n), stop.Token);
+            });
+        }
+        finally
+        {
+            show.Stop();
+            Progress.Visibility = Visibility.Collapsed;
+            _stop = null;
+        }
+    }
+
+    private void OnStop(object sender, RoutedEventArgs e) => _stop?.Cancel();
+
+    private void OnDragStart(object sender, MouseButtonEventArgs e)
+    {
+        var list = (ListBox)sender;
+        _pressed = null;
+        _keptSelection = null;
+        if (e.OriginalSource is not DependencyObject hit || ItemsControl.ContainerFromElement(list, hit) is not ListBoxItem { Content: BrowserItem item } row) return;
+        _pressed = e.GetPosition(this);
+        // Pressing one of several selected items must not drop the others before they are dragged.
+        if (e.ClickCount == 1 && Keyboard.Modifiers == ModifierKeys.None && row.IsSelected && list.SelectedItems.Count > 1)
+        {
+            _keptSelection = item;
+            row.Focus();
+            e.Handled = true;
+        }
+    }
+
+    // Released without dragging: only that item stays selected, as usual.
+    private void OnDragEnd(object sender, MouseButtonEventArgs e)
+    {
+        if (_keptSelection is { } item) Select([item]);
+        _pressed = null;
+        _keptSelection = null;
+    }
+
+    private void OnDragMove(object sender, MouseEventArgs e)
+    {
+        if (_pressed is not { } start || e.LeftButton != MouseButtonState.Pressed) return;
+        var moved = e.GetPosition(this) - start;
+        if (Math.Abs(moved.X) < SystemParameters.MinimumHorizontalDragDistance && Math.Abs(moved.Y) < SystemParameters.MinimumVerticalDragDistance) return;
+        _pressed = null;
+        _keptSelection = null;
+        var paths = Selected().Select(i => i.Path).ToArray();
+        if (paths.Length > 0) DragDrop.DoDragDrop((ListBox)sender, new DataObject(DataFormats.FileDrop, paths), DragDropEffects.Copy | DragDropEffects.Move);
+    }
+
+    // The folder under the pointer: an item of the list, a branch of the tree, or else the folder shown.
+    private string? Target(object sender, DependencyObject? hit)
+    {
+        if (sender == Tree)
+        {
+            while (hit is not null and not TreeViewItem) hit = VisualTreeHelper.GetParent(hit is Visual ? hit : LogicalTreeHelper.GetParent(hit)!);
+            return (hit as TreeViewItem)?.Tag as string;
+        }
+        return hit is not null && ItemsControl.ContainerFromElement((ListBox)sender, hit) is ListBoxItem { Content: BrowserItem { IsFolder: true } folder }
+            ? folder.Path : _browser.Current;
+    }
+
+    // As Windows does: move on the same drive, copy to another one; Ctrl copies, Shift moves.
+    private static DragDropEffects EffectFor(DragEventArgs e, string[] sources, string folder)
+    {
+        if (e.KeyStates.HasFlag(DragDropKeyStates.ControlKey)) return DragDropEffects.Copy;
+        if (e.KeyStates.HasFlag(DragDropKeyStates.ShiftKey)) return DragDropEffects.Move;
+        return string.Equals(Path.GetPathRoot(sources[0]), Path.GetPathRoot(folder), StringComparison.OrdinalIgnoreCase) ? DragDropEffects.Move : DragDropEffects.Copy;
+    }
+
+    private (string[] Sources, string Folder, DragDropEffects Effect)? Plan(object sender, DragEventArgs e)
+    {
+        if (_busy || e.Data.GetData(DataFormats.FileDrop) is not string[] { Length: > 0 } sources) return null;
+        if (Target(sender, e.OriginalSource as DependencyObject) is not { } folder) return null;
+        // Onto itself, or moved to where it already is: nothing to do.
+        var effect = EffectFor(e, sources, folder) & e.AllowedEffects;
+        if (effect == DragDropEffects.None || sources.Contains(folder, StringComparer.OrdinalIgnoreCase)) return null;
+        if (effect == DragDropEffects.Move && sources.All(s => folder.Equals(Path.GetDirectoryName(s), StringComparison.OrdinalIgnoreCase))) return null;
+        return (sources, folder, effect);
+    }
+
+    private void OnDragOver(object sender, DragEventArgs e)
+    {
+        e.Effects = Plan(sender, e)?.Effect ?? DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    private async void OnDrop(object sender, DragEventArgs e)
+    {
+        var drop = Plan(sender, e);
+        // The source is told nothing was done, so that it never deletes anything itself.
+        e.Effects = DragDropEffects.None;
+        e.Handled = true;
+        if (drop is var (sources, folder, effect)) await Transfer(sources, folder, effect == DragDropEffects.Move);
+    }
+
     // A taken name gets a number: nothing is ever replaced.
-    private static IEnumerable<string> Paste(FileEngine engine, string[] sources, string folder, bool move)
+    private static IEnumerable<string> Paste(FileEngine engine, string[] sources, string folder, bool move, Action<long> copied, CancellationToken cancel)
     {
         foreach (var source in sources)
         {
             var from = Path.TrimEndingDirectorySeparator(source);
             if (move && folder.Equals(Path.GetDirectoryName(from), StringComparison.OrdinalIgnoreCase)) continue;
             var to = FileEngine.FreeName(folder, Path.GetFileName(from), Directory.Exists(from));
-            yield return move ? engine.Move(from, to) : engine.Copy(from, to);
+            cancel.ThrowIfCancellationRequested();
+            yield return move ? engine.Move(from, to) : engine.Copy(from, to, copied, cancel);
         }
     }
 
