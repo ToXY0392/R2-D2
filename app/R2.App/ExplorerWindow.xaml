@@ -1,0 +1,86 @@
+<Window x:Class="R2.App.ExplorerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:r2="clr-namespace:R2.App"
+        Title="R2-D2 — Fichiers" Width="1000" Height="660" MinWidth="640" MinHeight="400"
+        Background="{StaticResource Night}" Foreground="{StaticResource Text}" FontFamily="Bahnschrift"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <!-- One line of the list; the same template is shared by both views. -->
+        <Style x:Key="Glyph" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
+            <Setter Property="Foreground" Value="{StaticResource Holo}" />
+            <Setter Property="Text" Value="&#xE8A5;" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsFolder}" Value="True">
+                    <Setter Property="Text" Value="&#xE8B7;" />
+                    <Setter Property="Foreground" Value="{StaticResource Yellow}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+    <Grid>
+        <r2:HoloView Wave="False" />
+        <DockPanel Margin="14">
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                <Button x:Name="BackKey" Style="{StaticResource CutKey}" Click="OnBack" ToolTip="Précédent (Alt+Gauche)" AutomationProperties.Name="Précédent" Tag="M20,12 H5 M11,6 L5,12 L11,18" />
+                <Button x:Name="ForwardKey" Style="{StaticResource CutKey}" Margin="6,0,0,0" Click="OnForward" ToolTip="Suivant (Alt+Droite)" AutomationProperties.Name="Suivant" Tag="M4,12 H19 M13,6 L19,12 L13,18" />
+                <Button x:Name="UpKey" Style="{StaticResource CutKey}" Margin="6,0,0,0" Click="OnUp" ToolTip="Dossier parent (Alt+Haut)" AutomationProperties.Name="Dossier parent" Tag="M12,20 V5 M6,11 L12,5 L18,11" />
+                <Button x:Name="ViewKey" DockPanel.Dock="Right" Style="{StaticResource CutKey}" Margin="6,0,0,0" Click="OnView" />
+                <ComboBox x:Name="SortBox" DockPanel.Dock="Right" Width="130" Margin="8,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="Trier par" />
+                <TextBox x:Name="Address" Margin="10,0,0,0" VerticalAlignment="Center" FontSize="15" KeyDown="OnAddress" AutomationProperties.Name="Adresse" />
+            </DockPanel>
+            <TextBlock x:Name="Status" DockPanel.Dock="Bottom" Margin="2,8,0,0" Foreground="{StaticResource Holo}" TextTrimming="CharacterEllipsis" />
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="250" MinWidth="160" />
+                    <ColumnDefinition Width="8" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <r2:HoloFrame>
+                    <TreeView x:Name="Tree" Margin="8" Background="Transparent" SelectedItemChanged="OnTree" AutomationProperties.Name="Dossiers" />
+                </r2:HoloFrame>
+                <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Background="Transparent" />
+                <r2:HoloFrame Grid.Column="2">
+                    <Grid Margin="8">
+                        <ListView x:Name="Details" Background="Transparent" MouseDoubleClick="OnOpen" GridViewColumnHeader.Click="OnHeader" AutomationProperties.Name="Contenu">
+                            <ListView.View>
+                                <GridView>
+                                    <GridViewColumn Header="Nom" Width="300">
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Style="{StaticResource Glyph}" FontSize="16" VerticalAlignment="Center" />
+                                                    <TextBlock Text="{Binding Name}" Margin="10,0,0,0" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
+                                    <GridViewColumn Header="Modifié le" Width="140" DisplayMemberBinding="{Binding Modified, StringFormat=dd/MM/yyyy HH:mm}" />
+                                    <GridViewColumn Header="Type" Width="110" DisplayMemberBinding="{Binding Type}" />
+                                    <GridViewColumn Header="Taille" Width="90" DisplayMemberBinding="{Binding SizeText}" />
+                                </GridView>
+                            </ListView.View>
+                        </ListView>
+                        <ListBox x:Name="Icons" Visibility="Collapsed" Background="Transparent" MouseDoubleClick="OnOpen" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Contenu">
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Width="96" ToolTip="{Binding Name}">
+                                        <TextBlock Style="{StaticResource Glyph}" FontSize="40" HorizontalAlignment="Center" />
+                                        <TextBlock Text="{Binding Name}" Margin="0,6,0,0" TextAlignment="Center" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="36" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Grid>
+                </r2:HoloFrame>
+            </Grid>
+        </DockPanel>
+    </Grid>
+</Window>
