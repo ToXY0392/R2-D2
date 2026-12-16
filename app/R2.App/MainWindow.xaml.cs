@@ -2,6 +2,7 @@ using System.IO;
 using System.Net.Http;
 using System.Text.RegularExpressions;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
@@ -51,6 +52,7 @@ public partial class MainWindow : Window
         // The model is loaded as soon as the window opens, so the first request does not wait.
         Loaded += async (_, _) =>
         {
+            Boot.Focus();
             // First launch: permissions and microphone come first.
             if (_settings is not { Confirmed: true }) ShowMicSetup();
             await RunAsync(async () => await EnsureModelAsync() ? "" : ModelMissing);
@@ -82,6 +84,14 @@ public partial class MainWindow : Window
             Holo.Play(_voice.Speak(mood, "Corbeille ?", opening: false), mood);
         });
         return answer.Task.GetAwaiter().GetResult();
+    }
+
+    private void OnBoot(object sender, RoutedEventArgs e)
+    {
+        Boot.Visibility = Visibility.Collapsed;
+        var mood = DroidVoice.Of("joie");
+        if (!_speaking) Holo.Play(_voice.Speak(mood, "bonjour", opening: true), mood);
+        Input.Focus();
     }
 
     private async void OnSend(object sender, RoutedEventArgs e) => await SendAsync();
@@ -266,7 +276,11 @@ public partial class MainWindow : Window
     {
         _voice.Muted = !_voice.Muted;
         if (_voice.Muted) _voice.Stop();
-        MuteButton.Content = _voice.Muted ? "Activer le son" : "Couper le son";
+        MuteButton.Tag = Geometry.Parse(_voice.Muted
+            ? "M4,9 H8 L13,5 V19 L8,15 H4 Z M16,9 L21,15 M21,9 L16,15"
+            : "M4,9 H8 L13,5 V19 L8,15 H4 Z M16,9 A4,4 0 0 1 16,15 M18.5,6.5 A7.5,7.5 0 0 1 18.5,17.5");
+        MuteButton.ToolTip = _voice.Muted ? "Activer le son" : "Couper le son";
+        AutomationProperties.SetName(MuteButton, (string)MuteButton.ToolTip);
     }
 
     private void OnNew(object sender, RoutedEventArgs e)
@@ -318,8 +332,20 @@ public partial class MainWindow : Window
 
     private static TextBlock Line(string text) => new() { Text = text, TextWrapping = TextWrapping.Wrap };
 
+    // Sentences are plain subtitles; only the cards (settings, confirmations) have a frame.
     private void Add(UIElement content, string background, HorizontalAlignment side, string? border = null)
     {
+        if (content is TextBlock sentence)
+        {
+            var own = side == HorizontalAlignment.Right;
+            sentence.Foreground = (Brush)FindResource(own ? "Holo" : "Yellow");
+            sentence.FontSize = own ? 15 : 18;
+            sentence.TextAlignment = TextAlignment.Center;
+            sentence.Margin = new Thickness(0, own ? 10 : 0, 0, 8);
+            Thread.Children.Add(sentence);
+            Scroll.ScrollToEnd();
+            return;
+        }
         Thread.Children.Add(new Border
         {
             Child = content,
@@ -348,9 +374,10 @@ public partial class MainWindow : Window
         for (var i = 0; i < lines.Length && speech == _speech; i++)
         {
             var words = lines[i].Split(' ').Select(word => new Run(word + " ") { Foreground = Brushes.Transparent }).ToList();
-            var subtitle = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 15 };
+            var subtitle = new TextBlock { TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, FontSize = 19, FontWeight = FontWeights.SemiBold };
             subtitle.Inlines.AddRange(words);
-            Thread.Children.Add(new Border { Child = subtitle, Margin = new Thickness(2, 0, 48, 8) });
+            subtitle.Margin = new Thickness(0, 0, 0, 8);
+            Thread.Children.Add(subtitle);
             Scroll.ScrollToEnd();
 
             var samples = _voice.Speak(mood, lines[i], opening: i == 0);

@@ -8,7 +8,7 @@
                 <!-- Windows 11 (Fluent) controls, dark. -->
                 <ResourceDictionary Source="pack://application:,,,/PresentationFramework.Fluent;component/Themes/Fluent.Dark.xaml" />
             </ResourceDictionary.MergedDictionaries>
-            <SolidColorBrush x:Key="Night" Color="#0A0D18" />
+            <SolidColorBrush x:Key="Night" Color="#02030A" />
             <SolidColorBrush x:Key="Holo" Color="#6FD8FF" />
             <SolidColorBrush x:Key="Yellow" Color="#FFE066" />
             <SolidColorBrush x:Key="Text" Color="#E8F6FF" />
