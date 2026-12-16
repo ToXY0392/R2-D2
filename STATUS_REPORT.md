@@ -27,3 +27,7 @@ A stable desktop **file manager** driven by chat or voice. See [ROADMAP.md](ROAD
 ## Next: model comparison (#87)
 
 Under 10 GB: Qwen 3.5 9B (~6.2 GB) and Granite 4.2 8B (~5.4 GB, tool use and French to be checked) against Ministral 3 14B (7/10). Not downloaded yet.
+
+## Direction (2026-12-16)
+
+Rewrite in C# / .NET 10 (WPF) with Qwen 3.5 9B: [docs/PLAN-windows-app.md](docs/PLAN-windows-app.md). Nothing downloaded or started.

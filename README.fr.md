@@ -28,6 +28,8 @@ Heureusement, son module de traduction affiche chaque mot en **sous-titres jaune
 
 ---
 
+> **Cap :** l’application actuelle est un brouillon. Une réécriture Windows 11 stable en C# est prévue : voir le [plan](docs/PLAN-windows-app.md).
+
 ## ✦ Épisode I — Ce que fait R2
 
 | | |

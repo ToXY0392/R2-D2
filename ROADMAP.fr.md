@@ -1,46 +1,29 @@
-# Feuille de route — R2, gestionnaire de fichiers pour Windows
+# Feuille de route — R2 pour Windows 11
 
 [🇬🇧 English](ROADMAP.md) · 🇫🇷 Français
 
-**Objectif actuel :** une **version stable** de R2 comme gestionnaire de fichiers du bureau : tu demandes, il copie, déplace, renomme et met à la Corbeille, en temps réel. Le reste attend.
+**Objectif :** une **application Windows 11 stable** où R2 gère tes fichiers. Plan : [docs/PLAN-windows-app.md](docs/PLAN-windows-app.md) (en anglais).
 
-**Contrainte :** le fichier du modèle reste sous 10 Go, pour que R2 tourne sur beaucoup d’ordinateurs.
+**Contraintes :** fichier du modèle sous 10 Go · le local d'abord · R2 garde son visuel, ses bips et son comportement calme.
 
-**« Stable » veut dire**
-1. Lister, chercher, créer, copier, déplacer, renommer et mettre à la Corbeille fichiers et dossiers.
-2. R2 fait vraiment ce qu'il annonce : au moins 9 réussites sur 10 sur une liste de phrases courantes.
-3. Toute suppression va à la Corbeille, après ta validation à l'écran.
-4. Un journal des actions conservé après redémarrage.
+## Maintenant — Réécriture en C# (.NET 10, WPF)
 
----
+- [ ] Étape 0 — Essayer Qwen 3.5 9B sur l'application actuelle (secours : Granite 4.2 8B)
+- [ ] Étape 1 — Moteur de fichiers sans IA, avec journal et annulation
+- [ ] Étape 2 — Connexion au modèle, 9 sur 10 au banc de phrases
+- [ ] Étape 3 — Fenêtre Windows 11 avec le visuel, les bips et les sous-titres de R2
+- [ ] Étape 4 — Transcription vocale locale
+- [ ] Étape 5 — Installeur pour un PC neuf
+- [ ] Étude — Bases de sons de R2 : les licences d'abord, aucun téléchargement pour l'instant
 
-## Maintenant — Gestionnaire de fichiers stable
+## Brouillon (JavaScript) — seulement les corrections bloquantes
 
-- [x] Lister, chercher et lire sur tous les lecteurs, dossiers utilisateur compris
-- [x] Créer, écrire, déplacer et renommer dans les dossiers utilisateur, `C:\Dev` et les autres lecteurs, sans validation
-- [x] Corbeille avec validation à l'écran
-- [x] Assistant calme : pas de questions spontanées, pas de Star Wars sans demande
-- [x] `R2.exe` ouvre R2 dans sa propre fenêtre Chrome
-- [x] Copier des fichiers et des dossiers (#74)
-- [x] Bouton « nouvelle conversation »
-- [ ] Comparaison de modèles sous 10 Go : Qwen 3.5 9B et Granite 4.2 8B face au Ministral 3 14B actuel (#87)
-- [ ] Actions fiables : relance quand R2 annonce une action sans la faire
-- [x] Banc d'essai de phrases courantes (7/10 le 2026-12-16, objectif 9/10)
-- [x] Journal des actions conservé (#77)
-- [ ] Validation manuelle sur le vrai PC (voix, fenêtre de validation, clé USB)
+- [x] Lire, créer, déplacer, renommer, copier ; Corbeille avec validation
+- [x] Journal conservé, bouton nouvelle conversation, banc de phrases (7/10)
 
-## Plus tard — Automatisations
+## Plus tard
 
-Seulement quand le gestionnaire est stable : surveillance et tri de dossiers (#15), tâches planifiées (#14), lancement de programmes (#13), routines et rapport quotidien (#23, #24).
-
-## Plus tard — Intégrations
-
-- Intégration Spotify légère (#83)
-- Utilisation autonome d’Internet dans le navigateur de ton choix, comme Chrome (#84)
-
-## Plus tard — Le reste
-
-Coque native Tauri et installeur MSI (fusionnés, pas encore validés), thèmes (#59), transcription locale (#44), précision du lore (#7, #35, #37), mémoire (#57), Storybook (#63), cœur Rust (#45 à #47).
+Automatisations (#13, #14, #15, #23, #24), Spotify léger (#83), Internet dans ton navigateur (#84), thèmes (#59), lore (#7, #35, #37), mémoire (#57).
 
 ---
 
