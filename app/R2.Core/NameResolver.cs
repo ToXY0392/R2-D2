@@ -44,8 +44,8 @@ public sealed class NameResolver(IReadOnlyList<string> roots, string asked)
     public string Destination(string given, string source)
     {
         var to = Written(given, source);
-        // The item itself as destination: take the folder next to it that the user named.
-        if (to.Equals(source, StringComparison.Ordinal) && Directory.Exists(Path.GetDirectoryName(source)))
+        // The item itself, or the folder it is already in, as destination: take the folder next to it that the user named.
+        if ((to.Equals(source, StringComparison.Ordinal) || to.Equals(Path.GetDirectoryName(source), StringComparison.OrdinalIgnoreCase)) && Directory.Exists(Path.GetDirectoryName(source)))
         {
             var named = Directory.EnumerateDirectories(Path.GetDirectoryName(source)!).Where(d => Mentioned(Path.GetFileName(d))).ToList();
             if (named.Count == 1) return named[0];
