@@ -17,7 +17,7 @@ What it does, in order (idempotent — rerun after any error):
 2. Node.js LTS via `winget install OpenJS.NodeJS.LTS` if missing.
 3. LM Studio via `winget install ElementLabs.LMStudio` if missing; first launch creates `%USERPROFILE%\.lmstudio\bin\lms.exe`.
 4. Model `Ministral-3-14B-Instruct-2512-Q5_K_M.gguf` (9.6 GB) from Hugging Face `mistralai/Ministral-3-14B-Instruct-2512-GGUF` into `%USERPROFILE%\.lmstudio\models\mistralai\…`; restarts LM Studio so it is indexed.
-5. Sets user env var `R2_WRITE` (write zone, default `C:\Dev\Projects`).
+5. Sets user env var `R2_WRITE` only with `-WriteRoot`; by default R2 writes in the user profile (not AppData or dot folders), `C:\Dev` and other drives.
 6. `node local/build.js` → `local/index.html`.
 7. `node local/encyclo.js --full` → `local/encyclo/` (~20 min, 1 req/s).
 8. Compiles `local/exe/R2.exe` (Windows built-in `csc.exe`) and creates **R2-D2** shortcuts.
@@ -38,7 +38,7 @@ curl http://localhost:8787/api/status                    # "lmstudio":true,"load
 ## 2. Hard rules (do not break)
 
 - **No secrets**: never type, store or commit passwords, tokens or API keys.
-- **Permissions** (`local/server.js`, `PERMS`, `TOOL_PERM`): never give the model a power the user hasn't ticked. Writes stay inside `WRITE_ROOT` (`safeW`). Deletion = Recycle Bin only, after on-screen confirmation (`PENDING` → `/api/confirm`).
+- **Permissions** (`local/server.js`, `PERMS`, `TOOL_PERM`): never give the model a power the user hasn't ticked. Writes stay inside the allowed roots (`safeW`): user profile without AppData/dot folders, C:\Dev, other drives. Deletion = Recycle Bin only: always after on-screen confirmation (`PENDING` → `/api/confirm`).
 - **Never commit** what `.gitignore` lists (Edge profile, `autorisations.json`, encyclopedia data, `R2.exe`).
 - **Copyright**: no Star Wars logos, music, film audio, opening crawl or artwork. Sounds stay synthesized. No C-3PO voice, no real-voice imitation.
 - **Encyclopedia**: wiki `api.php` only, ≤ 1 request/s, never bypass Cloudflare.

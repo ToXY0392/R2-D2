@@ -87,8 +87,8 @@ Rien ne se fait sans une case cochée dans **Système → Autorisations** :
 | Autorisation | Par défaut | Ce qu'elle permet |
 |---|---|---|
 | Lire | ✅ | Lister, lire, chercher sur tous les lecteurs ; lire les documents ; trouver les doublons |
-| Écrire | ✅ | Créer, écrire, déplacer, seulement dans la zone d'écriture |
-| Corbeille | ⬜ | Mettre à la Corbeille, **avec validation à l'écran à chaque fois** |
+| Écrire | ✅ | Créer, écrire, déplacer dans tes dossiers, C:\Dev et les autres lecteurs |
+| Corbeille | ⬜ | Mettre à la Corbeille (validation à l’écran à chaque fois) |
 | Relance de l'IA | ✅ | Relancer LM Studio s'il s'arrête |
 | Notifications | ✅ | Afficher des notifications Windows |
 | Encyclopédie | ✅ | Mise à jour hebdomadaire du wiki, en lecture seule |

@@ -17,8 +17,8 @@ test('English UI dictionary covers the visible controls and settings', () => {
     'Accès rapide', 'Ce PC', 'Autorisations',
     'Lancer R2 au démarrage de Windows',
     'Lire les fichiers (tous les lecteurs)',
-    'Créer, écrire, déplacer (zone d’écriture)',
-    'Mettre à la Corbeille (validation à chaque fois)',
+    'Créer, écrire, déplacer tes fichiers',
+    'Mettre à la Corbeille',
     'Ouvrir dans l’Explorateur', 'Demander à R2',
     'R2 veut mettre à la Corbeille', 'Réveiller R2'
   ];
