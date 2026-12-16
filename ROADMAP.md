@@ -4,6 +4,8 @@
 
 **Current goal:** one **stable version** of R2 as a desktop file manager: you ask, he copies, moves, renames and recycles your files, in real time. Everything else waits.
 
+**Constraint:** the model file stays under 10 GB, so that R2 runs on many PCs.
+
 **"Stable" means**
 1. List, search, create, copy, move, rename and recycle files and folders.
 2. R2 really does what he says: at least 9 out of 10 successes on a list of everyday sentences.
@@ -20,6 +22,7 @@
 - [x] Calm assistant: no unsolicited questions, no Star Wars unless asked
 - [x] `R2.exe` opens R2 in its own Chrome window
 - [x] Copy files and folders (#74)
+- [ ] Model comparison, under 10 GB: Qwen 3.5 9B and Granite 4.2 8B against the current Ministral 3 14B (#87)
 - [ ] Reliable actions: retry when R2 announces an action without doing it
 - [x] Test bench of everyday file sentences (7/10 on 2026-12-16, target 9/10)
 - [x] Persistent action journal (#77)
