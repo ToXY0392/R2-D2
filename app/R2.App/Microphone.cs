@@ -7,8 +7,8 @@ namespace R2.App;
 /// <summary>Continuous listening: raises <see cref="Heard"/> for each utterance, on an audio thread.</summary>
 public sealed class Microphone : IDisposable
 {
-    private readonly VoiceSegmenter _segmenter = new();
-    private readonly WaveIn _input = new() { WaveFormat = new WaveFormat(VoiceSegmenter.Rate, 16, 1), BufferMilliseconds = 50 };
+    private readonly VoiceSegmenter _segmenter;
+    private readonly WaveIn _input;
 
     public event Action<float[]>? Heard;
 
@@ -21,8 +21,14 @@ public sealed class Microphone : IDisposable
     /// <summary>True while R2 must not listen: it is working or speaking.</summary>
     public volatile bool Deaf;
 
-    public Microphone()
+    /// <summary>Names of the inputs, in the order of their numbers.</summary>
+    public static IReadOnlyList<string> Devices() =>
+        Enumerable.Range(0, WaveIn.DeviceCount).Select(i => WaveIn.GetCapabilities(i).ProductName).ToList();
+
+    public Microphone(int device, double threshold)
     {
+        _segmenter = new VoiceSegmenter(threshold);
+        _input = new WaveIn { DeviceNumber = device, WaveFormat = new WaveFormat(VoiceSegmenter.Rate, 16, 1), BufferMilliseconds = 50 };
         _input.DataAvailable += (_, e) =>
         {
             if (Deaf) { _segmenter.Reset(); return; }

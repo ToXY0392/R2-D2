@@ -1,7 +1,7 @@
 namespace R2.Core;
 
 /// <summary>Cuts a continuous 16 kHz mono stream into utterances, on silence.</summary>
-public sealed class VoiceSegmenter
+public sealed class VoiceSegmenter(double threshold = .006)
 {
     public const int Rate = 16000;
     private const int Block = Rate / 20; // 50 ms
@@ -45,8 +45,8 @@ public sealed class VoiceSegmenter
     private float[]? Take(float[] block)
     {
         var level = Math.Sqrt(block.Average(v => (double)v * v));
-        // Low enough for a quiet microphone; the room noise raises it when needed.
-        var loud = level > Math.Max(.006, _noise * 3.5);
+        // The threshold is set in the microphone settings; the room noise raises it when needed.
+        var loud = level > Math.Max(threshold, _noise * 3.5);
         // The noise floor follows the room, only while nobody speaks.
         if (!loud && _voiced == 0) _noise = _noise * .95 + level * .05;
         if (_voiced == 0 && !loud)

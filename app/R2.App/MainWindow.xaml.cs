@@ -21,6 +21,9 @@ public partial class MainWindow : Window
     private int _speech;
     private Microphone? _microphone;
     private Transcriber? _transcriber;
+    private Task<Transcriber>? _loading;
+    private MicSetup? _setup;
+    private Settings? _settings = Settings.Load(Settings.DefaultFile);
     private bool _working, _speaking;
     // Confirmations shown in the chat and not answered yet.
     private readonly List<TaskCompletionSource<bool>> _waiting = [];
@@ -41,9 +44,15 @@ public partial class MainWindow : Window
         {
             _waiting.ForEach(w => w.TrySetResult(false));
             _microphone?.Dispose();
+            _setup?.Dispose();
         };
         // The model is loaded as soon as the window opens, so the first request does not wait.
-        Loaded += async (_, _) => await RunAsync(async () => await EnsureModelAsync() ? "" : ModelMissing);
+        Loaded += async (_, _) =>
+        {
+            // First launch: the microphone is set up first.
+            if (_settings is null) ShowMicSetup();
+            await RunAsync(async () => await EnsureModelAsync() ? "" : ModelMissing);
+        };
     }
 
     // Called by the file engine on a worker thread, which waits for the buttons in the chat.
@@ -122,18 +131,18 @@ public partial class MainWindow : Window
     {
         if (_microphone is not null)
         {
-            _microphone.Dispose();
-            _microphone = null;
-            ListenButton.Content = "Écouter";
-            Level.Visibility = Visibility.Collapsed;
+            StopListening();
             return;
         }
+        CloseMicSetup();
         ListenButton.IsEnabled = false;
         ListenButton.Content = "Préparation…";
         try
         {
-            _transcriber ??= await Task.Run(() => new Transcriber(Transcriber.DefaultModel));
-            var microphone = new Microphone { Deaf = _working || _speaking };
+            await LoadTranscriberAsync();
+            var settings = _settings ?? new Settings();
+            var device = Math.Max(0, Microphone.Devices().ToList().IndexOf(settings.Microphone ?? ""));
+            var microphone = new Microphone(device, settings.Threshold) { Deaf = _working || _speaking };
             microphone.Heard += samples => Dispatcher.InvokeAsync(() => OnHeardAsync(microphone, samples));
             microphone.Hearing += hearing => Dispatcher.InvokeAsync(() => ListenButton.Content = hearing ? "Je t’entends…" : Listening);
             var loudest = 0.0;
@@ -166,8 +175,8 @@ public partial class MainWindow : Window
     private async Task WarnIfSilentAsync(Microphone microphone, Func<double> loudest)
     {
         await Task.Delay(TimeSpan.FromSeconds(10));
-        if (microphone != _microphone || loudest() >= .006) return;
-        Add(Line("Je n’entends presque rien. Dans Windows : Paramètres, Son, Entrée : choisis le bon micro et monte son volume."), "R2Bubble", HorizontalAlignment.Left, "Yellow");
+        if (microphone != _microphone || loudest() >= (_settings ?? new Settings()).Threshold) return;
+        Add(Line("Je n’entends presque rien. Ouvre « Micro » pour choisir l’entrée et régler la sensibilité."), "R2Bubble", HorizontalAlignment.Left, "Yellow");
     }
 
     private async Task OnHeardAsync(Microphone microphone, float[] samples)
@@ -202,6 +211,54 @@ public partial class MainWindow : Window
         if (_microphone is not null) _microphone.Deaf = _working || _speaking;
     }
 
+    private void StopListening()
+    {
+        _microphone?.Dispose();
+        _microphone = null;
+        ListenButton.Content = "Écouter";
+        Level.Visibility = Visibility.Collapsed;
+    }
+
+    // The speech model is loaded once, on first use.
+    private async Task<Transcriber> LoadTranscriberAsync()
+    {
+        if (_loading is null || _loading.IsFaulted) _loading = Task.Run(() => new Transcriber(Transcriber.DefaultModel));
+        return _transcriber = await _loading;
+    }
+
+    private void OnMicSetup(object sender, RoutedEventArgs e) => ShowMicSetup();
+
+    private void ShowMicSetup()
+    {
+        StopListening();
+        CloseMicSetup();
+        var setup = new MicSetup(_settings ?? new Settings(), LoadTranscriberAsync);
+        setup.Saved += settings =>
+        {
+            _settings = settings;
+            try
+            {
+                settings.Save(Settings.DefaultFile);
+                Add(Line("Réglage enregistré. Clique sur « Écouter » pour me parler."), "R2Bubble", HorizontalAlignment.Left);
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            {
+                Add(Line("Réglage non enregistré : " + error.Message), "R2Bubble", HorizontalAlignment.Left, "Yellow");
+            }
+            _setup = null;
+        };
+        _setup = setup;
+        Add(setup, "R2Bubble", HorizontalAlignment.Left, "Yellow");
+    }
+
+    private void CloseMicSetup()
+    {
+        if (_setup is null) return;
+        _setup.Dispose();
+        _setup.IsEnabled = false;
+        _setup = null;
+    }
+
     private void OnMute(object sender, RoutedEventArgs e)
     {
         _voice.Muted = !_voice.Muted;
@@ -212,6 +269,7 @@ public partial class MainWindow : Window
     private void OnNew(object sender, RoutedEventArgs e)
     {
         _speech++;
+        CloseMicSetup();
         _voice.Stop();
         _speaking = false;
         Hearing();
