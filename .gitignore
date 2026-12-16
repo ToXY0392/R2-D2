@@ -24,3 +24,7 @@ node_modules/
 *.tmp
 .DS_Store
 Thumbs.db
+
+# .NET
+app/**/bin/
+app/**/obj/

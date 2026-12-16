@@ -25,3 +25,13 @@ jobs:
         run: node local/build.js
       - name: Contract tests
         run: node --test "local/test/*.test.js"
+
+  app:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: File engine tests
+        run: dotnet test app/R2.slnx

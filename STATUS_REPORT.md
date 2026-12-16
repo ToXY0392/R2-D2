@@ -4,7 +4,7 @@
 
 ## Direction
 
-Rewrite as a stable Windows 11 application in C# / .NET 10 (WPF), with Qwen 3.5 9B: [docs/PLAN-windows-app.md](docs/PLAN-windows-app.md). **Not started. Nothing downloaded.** Next step: step 0 (#92), which needs the owner's agreement to download the model.
+Rewrite as a stable Windows 11 application in C# / .NET 10 (WPF), with Qwen 3.5 9B: [docs/PLAN-windows-app.md](docs/PLAN-windows-app.md). **Step 1 is done** (`app/`, `dotnet test app/R2.slnx`). Next: step 0 (#92, needs the owner's agreement to download the model), then step 2.
 
 ## Current draft
 

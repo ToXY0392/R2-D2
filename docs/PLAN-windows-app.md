@@ -1,6 +1,6 @@
 # R2 for Windows 11 — project plan
 
-> Date: 2026-12-16 · Status: planned, not started. Nothing is downloaded yet.
+> Date: 2026-12-16 · Status: step 1 done ([app/](../app/README.md)). The model (step 0) is not downloaded yet.
 
 ## Goal
 

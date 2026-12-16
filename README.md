@@ -5,7 +5,7 @@
 ![Windows](https://img.shields.io/badge/Windows%2011-0a0d18?style=for-the-badge&logoColor=6fd8ff)
 ![CSharp](https://img.shields.io/badge/C%23-.NET%2010-0a0d18?style=for-the-badge&logoColor=ffe066)
 ![Model](https://img.shields.io/badge/Qwen%203.5-9B-0a0d18?style=for-the-badge&logoColor=6fd8ff)
-![Status](https://img.shields.io/badge/status-planned-0a0d18?style=for-the-badge&logoColor=ffe066)
+![Status](https://img.shields.io/badge/status-in%20development-0a0d18?style=for-the-badge&logoColor=ffe066)
 ![License](https://img.shields.io/badge/License-MIT-0a0d18?style=for-the-badge&logoColor=ffe066)
 
 🇬🇧 English · [🇫🇷 Français](README.fr.md)
@@ -27,7 +27,7 @@
 | **Safety** | Allowed folders, no silent overwrite, confirmed deletion to the Recycle Bin, undo journal |
 | **Interface** | Windows 11 window, voice and keyboard, R2's synthesized beeps |
 
-*In design. A working JavaScript draft is in this repository.*
+*In development. A working JavaScript draft is in this repository.*
 
 ---
 
@@ -35,7 +35,7 @@
 
 A **Windows 11 application in C#** where a small droid **manages your files**: you ask, he copies, moves, renames and recycles. Everything runs on your PC.
 
-> **Status: planned.** The new application is not started. The repository currently holds a working [draft](#-the-current-draft) in JavaScript.
+> **Status: started.** The file engine exists ([app/](app/README.md)); there is no window or model connection yet. The repository also holds a working [draft](#-the-current-draft) in JavaScript.
 
 - 🗂️ **Files** — the model understands you; the application finds the real files and acts. Deleting goes to the Recycle Bin after your OK, and changes are journaled.
 - 🔊 **Still R2** — synthesized beeps, French subtitles, yellow and holo blue, calm behaviour.
@@ -52,7 +52,7 @@ A **Windows 11 application in C#** where a small droid **manages your files**: y
 | 4 | Local speech-to-text |
 | 5 | Installer for a clean PC |
 
-No step is done yet. Details: [plan](docs/PLAN-windows-app.md) · [roadmap](ROADMAP.md) · [specifications](SPECIFICATIONS.md).
+Step 1 is done. Details: [plan](docs/PLAN-windows-app.md) · [roadmap](ROADMAP.md) · [specifications](SPECIFICATIONS.md).
 
 ## ✦ The current draft
 
