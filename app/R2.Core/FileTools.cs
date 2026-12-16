@@ -71,7 +71,7 @@ public sealed class FileTools(FileEngine engine, IReadOnlyList<string> roots)
                     return name == "copier" ? "Copié : " + source + " → " + engine.Copy(source, destination) : "Déplacé : " + source + " → " + engine.Move(source, destination);
                 case "supprimer":
                     var target = names.Existing(Arg("chemin"));
-                    return engine.Recycle(target) ? "Mis à la Corbeille : " + target : "REFUS : l’utilisateur n’a pas validé, rien n’est supprimé.";
+                    return engine.Recycle(target) ? "Mis à la Corbeille : " + target : "REFUS : l’utilisateur a choisi de garder ce fichier, rien n’est supprimé. C’est sa décision : constate-le en une phrase, ne redemande aucune confirmation.";
                 default:
                     return "ERREUR : outil inconnu.";
             }
