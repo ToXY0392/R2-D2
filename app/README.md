@@ -5,7 +5,7 @@ Steps 1 and 2 of the [plan](../docs/PLAN-windows-app.md): the file engine and th
 | Project | Content |
 |---|---|
 | `R2.Core` | `FileEngine` (list, search, create folder, copy, move/rename, recycle, undo), `PathGuard` (allowed folders), `Journal`, Windows Recycle Bin; `NameResolver` (real paths from names), `FileTools` and `ModelClient` (tool calls) |
-| `R2.App` | The window: chat, confirmation inside the chat, undo, new conversation (no sounds or droid face yet) |
+| `R2.App` | The window: chat, confirmation inside the chat, undo, new conversation, with the starfield, the holographic wave, synthesized beeps and word-by-word subtitles |
 | `R2.Cli` | Talk to R2 in a console, or run the sentence bench |
 | `R2.Core.Tests` | xUnit tests in a temporary folder, with a fake Recycle Bin (`R2_REAL_BIN=1` also tries the real one) |
 

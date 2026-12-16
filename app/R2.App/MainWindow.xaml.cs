@@ -3,6 +3,7 @@ using System.Net.Http;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using R2.Core;
@@ -13,6 +14,9 @@ public partial class MainWindow : Window
 {
     private readonly FileEngine _engine;
     private readonly ModelClient _client;
+    private readonly DroidVoice _voice = new();
+    // Raised when a new sentence replaces the one R2 is saying.
+    private int _speech;
     // Confirmations shown in the chat and not answered yet.
     private readonly List<TaskCompletionSource<bool>> _waiting = [];
 
@@ -50,6 +54,8 @@ public partial class MainWindow : Window
             yes.Click += (_, _) => Answer(true);
             no.Click += (_, _) => Answer(false);
             Add(card, "R2Bubble", HorizontalAlignment.Left, "Yellow");
+            var mood = DroidVoice.Of("curieux");
+            Holo.Play(_voice.Speak(mood, "Corbeille ?", opening: false), mood);
         });
         return answer.Task.GetAwaiter().GetResult();
     }
@@ -67,13 +73,22 @@ public partial class MainWindow : Window
         if (text.Length == 0 || !SendButton.IsEnabled) return;
         Input.Clear();
         Add(Line(text), "UserBubble", HorizontalAlignment.Right);
-        await RunAsync(async () => Clean(await _client.AskAsync(text)));
+        await RunAsync(async () => await _client.AskAsync(text));
     }
 
     private async void OnUndo(object sender, RoutedEventArgs e) => await RunAsync(() => Task.FromResult(_engine.Undo()));
 
+    private void OnMute(object sender, RoutedEventArgs e)
+    {
+        _voice.Muted = !_voice.Muted;
+        if (_voice.Muted) _voice.Stop();
+        MuteButton.Content = _voice.Muted ? "Activer le son" : "Couper le son";
+    }
+
     private void OnNew(object sender, RoutedEventArgs e)
     {
+        _speech++;
+        _voice.Stop();
         _client.Reset();
         Thread.Children.Clear();
         Input.Focus();
@@ -83,9 +98,12 @@ public partial class MainWindow : Window
     private async Task RunAsync(Func<Task<string>> work)
     {
         SetBusy(true);
+        _speech++;
         try
         {
-            Add(Line(await Task.Run(work)), "R2Bubble", HorizontalAlignment.Left);
+            var reply = await Task.Run(work);
+            SetBusy(false);
+            await SayAsync(reply);
         }
         catch (Exception e) when (e is FileRefusedException or IOException or UnauthorizedAccessException)
         {
@@ -126,10 +144,31 @@ public partial class MainWindow : Window
         Scroll.ScrollToEnd();
     }
 
-    // The mood line drives R2's face later; Markdown marks are not rendered.
-    private static string Clean(string reply)
+    // R2 says the reply sentence by sentence: beeps, wave, and subtitles appearing word by word.
+    private async Task SayAsync(string reply)
     {
-        var text = Regex.Replace(reply, @"(?m)^\s*HUMEUR\s*:.*$\n?", "").Replace("*", "").Replace("`", "").Trim();
-        return text.Length > 0 ? text : "…";
+        var speech = ++_speech;
+        var found = Regex.Match(reply, @"HUMEUR\s*:\s*(\w+)");
+        var mood = DroidVoice.Of(found.Success ? NameResolver.Flat(found.Groups[1].Value) : "curieux");
+        // Markdown marks are not rendered.
+        var lines = Regex.Replace(reply.Replace("*", "").Replace("`", ""), @"(?m)^\s*HUMEUR\s*:.*$", "")
+            .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        for (var i = 0; i < lines.Length && speech == _speech; i++)
+        {
+            var words = lines[i].Split(' ').Select(word => new Run(word + " ") { Foreground = Brushes.Transparent }).ToList();
+            var subtitle = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 15 };
+            subtitle.Inlines.AddRange(words);
+            Thread.Children.Add(new Border { Child = subtitle, Margin = new Thickness(2, 0, 48, 8) });
+            Scroll.ScrollToEnd();
+
+            var samples = _voice.Speak(mood, lines[i], opening: i == 0);
+            Holo.Play(samples, mood);
+            var pause = TimeSpan.FromSeconds(Math.Max(.4, samples.Length / (double)DroidVoice.Rate) / words.Count);
+            foreach (var word in words)
+            {
+                word.Foreground = (Brush)FindResource("Yellow");
+                if (speech == _speech) await Task.Delay(pause);
+            }
+        }
     }
 }
