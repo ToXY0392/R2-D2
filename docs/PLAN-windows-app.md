@@ -1,6 +1,6 @@
 # R2 for Windows 11 — project plan
 
-> Date: 2026-12-16 · Status: steps 1 and 2 done ([app/](../app/README.md)); no window yet. Step 0 done: Ministral 3 14B kept.
+> Date: 2026-12-16 · Status: steps 0 to 2 done and published ([app/](../app/README.md)). The window and local speech run on `feat/csharp-window`, not published yet. Next: permissions and first-run screen. Ministral 3 14B kept.
 
 ## Goal
 
@@ -26,9 +26,22 @@ A stable Windows 11 application: R2 manages your files. The current JavaScript a
 | 0 | Try Qwen on the current app | Done: Ministral 20/20, Qwen 3.5 9B 19/20 on the file sentence bench. Ministral kept |
 | 1 | C# file engine, no AI: list, search, copy, move, rename, recycle, journal, undo, allowed folders | All tests pass, including the path safety cases of the current app |
 | 2 | Model connection and tool calls | Done: 24/25 on each of three runs (console). PDF, DOCX and XLSX reading not ported yet |
-| 3 | Windows 11 window with R2's look, beeps and subtitles; new conversation, confirmation inside the chat, journal | Daily use without blocking |
-| 4 | Local speech-to-text | The microphone works offline |
-| 5 | Installer | Full install succeeds on a clean PC |
+| 3 | Windows 11 window with R2's look, beeps and subtitles; new conversation, confirmation inside the chat, journal, document reading | Built, in daily-use testing |
+| 4 | Local speech-to-text, continuous listening, microphone settings | Done: the owner confirmed it works |
+| 5 | Permissions and first-run screen | An unticked power is neither offered to the model nor executed |
+| 6 | Installer, start with Windows | Full install succeeds on a clean PC and ends on the first-run screen |
+
+## Step 5 — Permissions and first-run screen
+
+One screen in the window, shown at first launch and reachable again from a button:
+
+- Boxes: read files; create, move, rename and copy; Recycle Bin. Only "read" is ticked at first. A "tick all" button ticks the three.
+- The microphone settings, on the same screen. A link opens the Windows privacy page if the microphone is blocked.
+- Choices are saved with the other settings and can be changed at any time.
+
+## After the first version — more powers, one at a time
+
+Opening programs, running commands, administrator mode (#105). Each one is its own tool with its own box, unticked by default, and a confirmation inside the chat. None is included in "tick all": a misunderstood sentence could then damage Windows, not just a file.
 
 ## R2's voice: sound databases to study
 
