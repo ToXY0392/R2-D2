@@ -43,4 +43,4 @@ Tool and permission names are the French identifiers used in `local/server.js`.
 
 ## 🛠️ Next
 
-See [ROADMAP.md](ROADMAP.md) and the GitHub Project **R2-D2 Roadmap**: the installer is built and still to be tried on a clean PC. Automations and integrations come later.
+See [ROADMAP.md](ROADMAP.md) and the GitHub Project **R2-D2 Roadmap**: reliability first (no action claimed that was not done), then the file explorer. The installer is built and postponed. Automations and integrations come later.
