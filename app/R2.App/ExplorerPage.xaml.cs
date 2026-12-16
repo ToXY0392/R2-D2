@@ -1,3 +1,6 @@
+using System.Collections.Specialized;
+using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -8,7 +11,7 @@ using R2.Core;
 
 namespace R2.App;
 
-/// <summary>The file explorer, a page of the drawer: it only reads, and works without the model.</summary>
+/// <summary>The file explorer, a page of the drawer. It works without the model.</summary>
 public partial class ExplorerPage : UserControl
 {
     private const string ListIcon = "M4,7 H5 M9,7 H20 M4,12 H5 M9,12 H20 M4,17 H5 M9,17 H20", GridIcon = "M4,4 H10 V10 H4 Z M14,4 H20 V10 H14 Z M4,14 H10 V20 H4 Z M14,14 H20 V20 H14 Z";
@@ -23,6 +26,13 @@ public partial class ExplorerPage : UserControl
     // Raised at every listing, so that a slow folder cannot overwrite the next one.
     private int _listing;
     private bool _readingDrives;
+    // The same engine rules and journal as R2, but questions are asked in this page.
+    private FileEngine? _engine;
+    private TaskCompletionSource<bool>? _asking;
+    // True while files are being changed: one operation at a time.
+    private bool _busy;
+    // Already confirmed for the whole selection.
+    private bool _approved;
 
     public ExplorerPage()
     {
@@ -34,9 +44,11 @@ public partial class ExplorerPage : UserControl
         foreach (var (name, path) in UserFolders.Places)
             if (Directory.Exists(path)) Tree.Items.Add(Node(path, name));
         // USB sticks come and go while the page is shown.
-        _drives.Tick += (_, _) => _ = ShowDrivesAsync();
+        _drives.Tick += (_, _) => { _ = ShowDrivesAsync(); _ = RereadAsync(); };
         // Many changes in a row make one refresh.
         _refresh.Tick += (_, _) => { _refresh.Stop(); _ = ShowAsync(); };
+        // An empty folder must still take the keyboard, to paste into it.
+        Details.Focusable = Icons.Focusable = true;
         // A hidden page watches nothing, so that a stick can be ejected.
         IsVisibleChanged += (_, _) =>
         {
@@ -51,8 +63,11 @@ public partial class ExplorerPage : UserControl
             _drives.Stop();
             _watcher?.Dispose();
             _watcher = null;
+            _asking?.TrySetResult(false);
         };
     }
+
+    public void Attach(Journal journal) => _engine = new FileEngine(PathGuard.ForCurrentUser(), journal, new WindowsRecycleBin(), Confirm);
 
     // Every move goes through here: a refusal is written at the bottom and nothing changes.
     private void Open(Action move)
@@ -63,6 +78,7 @@ public partial class ExplorerPage : UserControl
             Status.Text = error.Message;
             return;
         }
+        if (Address.Text != _browser.Current) Say("");
         Address.Text = _browser.Current;
         BackKey.IsEnabled = _browser.CanGoBack;
         ForwardKey.IsEnabled = _browser.CanGoForward;
@@ -81,16 +97,35 @@ public partial class ExplorerPage : UserControl
         try { items = await Task.Run(() => Browser.Read(folder, sort, descending)); }
         catch (FileRefusedException error) { problem = error.Message; }
         if (turn != _listing) return;
-        var selected = (_icons ? Icons : (ListBox)Details).SelectedItem is BrowserItem item ? item.Path : null;
-        Details.ItemsSource = Icons.ItemsSource = items;
-        Details.SelectedItem = Icons.SelectedItem = items.FirstOrDefault(i => i.Path == selected);
+        var selected = Selected().Select(i => i.Path).ToList();
+        Show(items, selected);
         Status.Text = problem ?? (items.Count == 1 ? "1 élément" : items.Count + " éléments");
+    }
+
+    private ListBox List => _icons ? Icons : Details;
+
+    private List<BrowserItem> Selected() => List.SelectedItems.Cast<BrowserItem>().ToList();
+
+    private void Show(IReadOnlyList<BrowserItem> items, ICollection<string> selected)
+    {
+        var focused = List.IsKeyboardFocusWithin;
+        Details.ItemsSource = Icons.ItemsSource = items;
+        Select(items.Where(i => selected.Contains(i.Path)));
+        if (focused) List.Focus();
+    }
+
+    private void Select(IEnumerable<BrowserItem> items)
+    {
+        List.SelectedItems.Clear();
+        foreach (var item in items) List.SelectedItems.Add(item);
     }
 
     private void Watch()
     {
         _watcher?.Dispose();
         _watcher = null;
+        // A watcher keeps its drive busy and Windows then refuses to eject it: those folders are read again instead.
+        if (!OnSystemDrive(_browser.Current)) return;
         try
         {
             var watcher = new FileSystemWatcher(_browser.Current)
@@ -107,6 +142,23 @@ public partial class ExplorerPage : UserControl
         }
         // A folder Windows refuses to watch is still shown; F5 refreshes it.
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException) { }
+    }
+
+    private static bool OnSystemDrive(string folder) =>
+        string.Equals(Path.GetPathRoot(folder), Path.GetPathRoot(Environment.SystemDirectory), StringComparison.OrdinalIgnoreCase);
+
+    // Shows the folder again only if something changed in it.
+    private async Task RereadAsync()
+    {
+        var folder = _browser.Current;
+        if (_busy || OnSystemDrive(folder) || Details.ItemsSource is not IReadOnlyList<BrowserItem> shown) return;
+        var (sort, descending) = (_sort, _descending);
+        try
+        {
+            var items = await Task.Run(() => Browser.Read(folder, sort, descending));
+            if (folder == _browser.Current && !items.SequenceEqual(shown)) await ShowAsync();
+        }
+        catch (FileRefusedException) { }
     }
 
     // Folders of the tree are read only when their branch is opened.
@@ -180,10 +232,196 @@ public partial class ExplorerPage : UserControl
         if (e.NewValue is TreeViewItem { Tag: string path }) Open(() => _browser.Go(path));
     }
 
-    // Files are opened in the next part (7b).
+    // A folder is entered, a file opens with its usual program.
     private void OnOpen(object sender, RoutedEventArgs e)
     {
-        if (((ListBox)sender).SelectedItem is BrowserItem { IsFolder: true } folder) Open(() => _browser.Go(folder.Path));
+        // A double-click on a column title or the scroll bar opens nothing.
+        if (e is MouseButtonEventArgs && (e.OriginalSource is not DependencyObject hit || ItemsControl.ContainerFromElement(List, hit) is null)) return;
+        if (List.SelectedItem is not BrowserItem item) return;
+        if (item.IsFolder) Open(() => _browser.Go(item.Path));
+        else
+        {
+            try { Process.Start(new ProcessStartInfo(item.Path) { UseShellExecute = true }); }
+            catch (Exception error) when (error is Win32Exception or FileNotFoundException) { Say(error.Message); }
+        }
+    }
+
+    private void Say(string message)
+    {
+        Notice.Text = message;
+        Notice.Visibility = message.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    // Shows a question under the list. A name to type is asked when `name` is given.
+    private Task<bool> Ask(string question, string yes, string? name = null)
+    {
+        _asking?.TrySetResult(false);
+        var asking = _asking = new TaskCompletionSource<bool>();
+        Question.Text = question;
+        YesButton.Content = yes;
+        Answer.Visibility = name is null ? Visibility.Collapsed : Visibility.Visible;
+        Answer.Text = name ?? "";
+        Prompt.Visibility = Visibility.Visible;
+        if (name is null) YesButton.Focus();
+        else
+        {
+            Dispatcher.BeginInvoke(() =>
+            {
+                Answer.Focus();
+                // The extension stays out of the selection.
+                Answer.Select(0, Path.GetFileNameWithoutExtension(name).Length);
+            }, DispatcherPriority.Input);
+        }
+        return Wait();
+
+        async Task<bool> Wait()
+        {
+            var answer = await asking.Task;
+            if (asking == _asking) Prompt.Visibility = Visibility.Collapsed;
+            return answer;
+        }
+    }
+
+    private void OnYes(object sender, RoutedEventArgs e) => _asking?.TrySetResult(true);
+
+    private void OnNo(object sender, RoutedEventArgs e) => _asking?.TrySetResult(false);
+
+    // Called by the engine on a worker thread.
+    private bool Confirm(string path) => _approved || Dispatcher.Invoke(() => Ask("Mettre à la Corbeille ?\n" + path, "Mettre à la Corbeille")).Result;
+
+    // Runs file operations off the interface thread, says what was refused, then shows the folder again.
+    private async Task Change(Func<FileEngine, IEnumerable<string>> work)
+    {
+        if (_busy || _engine is not { } engine) return;
+        _busy = true;
+        Say("En cours…");
+        List<string> done = [];
+        var message = "";
+        try { await Task.Run(() => done.AddRange(work(engine))); }
+        catch (Exception error) when (error is FileRefusedException or IOException or UnauthorizedAccessException or OperationCanceledException) { message = error.Message; }
+        _busy = false;
+        _approved = false;
+        Say(message);
+        await ShowAsync();
+        var made = List.Items.Cast<BrowserItem>().Where(i => done.Contains(i.Path)).ToList();
+        if (made.Count > 0)
+        {
+            Select(made);
+            List.ScrollIntoView(made[0]);
+        }
+        List.Focus();
+    }
+
+    private async void OnNewFolder(object sender, RoutedEventArgs e)
+    {
+        var folder = _browser.Current;
+        var proposed = Path.GetFileName(FileEngine.FreeName(folder, "Nouveau dossier", isFolder: true));
+        if (!await Ask("Nom du nouveau dossier", "Créer", proposed)) return;
+        var name = Answer.Text.Trim();
+        await Change(engine => name.Length == 0 || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0
+            ? throw new FileRefusedException("Nom impossible : " + name)
+            : [engine.CreateFolder(Path.Combine(folder, name))]);
+    }
+
+    private async void OnRename(object sender, RoutedEventArgs e)
+    {
+        if (Selected() is not [var item]) return;
+        if (!await Ask("Nouveau nom de " + item.Name, "Renommer", item.Name)) return;
+        var name = Answer.Text;
+        await Change(engine => [engine.Rename(item.Path, name)]);
+    }
+
+    private async void OnRecycle(object sender, RoutedEventArgs e)
+    {
+        var items = Selected();
+        if (items.Count == 0 || _busy) return;
+        var what = items.Count == 1 ? items[0].Name : items.Count + " éléments";
+        if (!await Ask("Mettre à la Corbeille " + what + " ?", "Mettre à la Corbeille")) return;
+        _approved = true;
+        await Change(engine =>
+        {
+            foreach (var item in items) engine.Recycle(item.Path);
+            return [];
+        });
+    }
+
+    private async void OnUndo(object sender, RoutedEventArgs e)
+    {
+        var message = "";
+        await Change(engine =>
+        {
+            message = engine.Undo();
+            return [];
+        });
+        if (message.Length > 0) Say(message);
+    }
+
+    private void OnCopy(object sender, RoutedEventArgs e) => Hold(DragDropEffects.Copy);
+
+    private void OnCut(object sender, RoutedEventArgs e) => Hold(DragDropEffects.Move);
+
+    // The Windows clipboard, so that copy and paste also work with the Windows explorer.
+    private void Hold(DragDropEffects effect)
+    {
+        var items = Selected();
+        if (items.Count == 0) return;
+        var files = new StringCollection();
+        files.AddRange(items.Select(i => i.Path).ToArray());
+        var data = new DataObject();
+        data.SetFileDropList(files);
+        data.SetData("Preferred DropEffect", new MemoryStream(BitConverter.GetBytes((int)effect)));
+        try { Clipboard.SetDataObject(data, copy: true); }
+        catch (System.Runtime.InteropServices.ExternalException) { Say("Le presse-papiers est occupé, réessayez."); return; }
+        Say((items.Count == 1 ? items[0].Name : items.Count + " éléments") + (effect == DragDropEffects.Move ? " à déplacer" : " à copier"));
+    }
+
+    private async void OnPaste(object sender, RoutedEventArgs e)
+    {
+        string[] sources;
+        bool move;
+        try
+        {
+            if (!Clipboard.ContainsFileDropList()) return;
+            sources = Clipboard.GetFileDropList().Cast<string>().ToArray();
+            move = Clipboard.GetData("Preferred DropEffect") is MemoryStream effect && (effect.ToArray()[0] & (byte)DragDropEffects.Move) != 0;
+        }
+        catch (System.Runtime.InteropServices.ExternalException) { Say("Le presse-papiers est occupé, réessayez."); return; }
+        var folder = _browser.Current;
+        await Change(engine => Paste(engine, sources, folder, move));
+        // What was moved is no longer there to be pasted again.
+        if (move && sources.All(s => !Path.Exists(s))) Clipboard.Clear();
+    }
+
+    // A taken name gets a number: nothing is ever replaced.
+    private static IEnumerable<string> Paste(FileEngine engine, string[] sources, string folder, bool move)
+    {
+        foreach (var source in sources)
+        {
+            var from = Path.TrimEndingDirectorySeparator(source);
+            if (move && folder.Equals(Path.GetDirectoryName(from), StringComparison.OrdinalIgnoreCase)) continue;
+            var to = FileEngine.FreeName(folder, Path.GetFileName(from), Directory.Exists(from));
+            yield return move ? engine.Move(from, to) : engine.Copy(from, to);
+        }
+    }
+
+    private void OnMenuOpened(object sender, RoutedEventArgs e)
+    {
+        var count = List.SelectedItems.Count;
+        foreach (var item in ((ContextMenu)sender).Items.OfType<MenuItem>())
+            item.IsEnabled = !_busy && (string?)item.Tag switch
+            {
+                "one" => count == 1,
+                "some" => count > 0,
+                "paste" => Clipboard.ContainsFileDropList(),
+                _ => true
+            };
+    }
+
+    // A click beside the items gives the list the keyboard.
+    private void OnListPressed(object sender, MouseButtonEventArgs e)
+    {
+        var list = (ListBox)sender;
+        if (e.OriginalSource is DependencyObject hit && ItemsControl.ContainerFromElement(list, hit) is null) list.Focus();
     }
 
     private void OnBack(object sender, RoutedEventArgs e) => Open(_browser.Back);
@@ -194,9 +432,9 @@ public partial class ExplorerPage : UserControl
 
     private void OnView(object sender, RoutedEventArgs e)
     {
-        var selected = (_icons ? Icons : (ListBox)Details).SelectedItem;
+        var selected = Selected();
         _icons = !_icons;
-        Details.SelectedItem = Icons.SelectedItem = selected;
+        Select(selected);
         ShowView();
     }
 
@@ -212,17 +450,26 @@ public partial class ExplorerPage : UserControl
         base.OnPreviewKeyDown(e);
         var key = e.Key == Key.System ? e.SystemKey : e.Key;
         var alt = Keyboard.Modifiers == ModifierKeys.Alt;
-        var list = _icons ? Icons : (ListBox)Details;
-        if (alt && key == Key.Left) Open(_browser.Back);
+        var control = Keyboard.Modifiers == ModifierKeys.Control;
+        var inList = List.IsKeyboardFocusWithin;
+        if (_asking is { Task.IsCompleted: false } && Prompt.IsKeyboardFocusWithin && key == Key.Enter && Answer.IsKeyboardFocused) OnYes(this, e);
+        else if (inList && control && key == Key.C) OnCopy(this, e);
+        else if (inList && control && key == Key.X) OnCut(this, e);
+        else if (inList && control && key == Key.V) OnPaste(this, e);
+        else if (inList && control && key == Key.Z) OnUndo(this, e);
+        else if (inList && Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift) && key == Key.N) OnNewFolder(this, e);
+        else if (inList && key == Key.F2) OnRename(this, e);
+        else if (inList && key == Key.Delete) OnRecycle(this, e);
+        else if (alt && key == Key.Left) Open(_browser.Back);
         else if (alt && key == Key.Right) Open(_browser.Forward);
-        else if ((alt && key == Key.Up) || (key == Key.Back && !Address.IsKeyboardFocused)) Open(_browser.Up);
+        else if ((alt && key == Key.Up) || (key == Key.Back && Keyboard.FocusedElement is not TextBox)) Open(_browser.Up);
         else if (key == Key.F5) _ = ShowAsync();
         else if (key == Key.L && Keyboard.Modifiers == ModifierKeys.Control)
         {
             Address.Focus();
             Address.SelectAll();
         }
-        else if (key == Key.Enter && list.IsKeyboardFocusWithin) OnOpen(list, e);
+        else if (key == Key.Enter && inList) OnOpen(List, e);
         else return;
         e.Handled = true;
     }

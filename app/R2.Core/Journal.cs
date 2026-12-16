@@ -18,21 +18,30 @@ public sealed class Journal
         _changes = File.Exists(file) ? JsonSerializer.Deserialize<List<Change>>(File.ReadAllText(file)) ?? [] : [];
     }
 
-    public IReadOnlyList<Change> Changes => _changes;
+    // R2 and the explorer write from different threads.
+    private readonly Lock _lock = new();
+
+    public IReadOnlyList<Change> Changes { get { lock (_lock) return _changes.ToList(); } }
 
     public Change Add(ChangeKind kind, string source, string? destination = null)
     {
         var change = new Change(Guid.NewGuid(), DateTimeOffset.Now, kind, source, destination);
-        _changes.Add(change);
-        Save();
+        lock (_lock)
+        {
+            _changes.Add(change);
+            Save();
+        }
         return change;
     }
 
     public void MarkUndone(Guid id)
     {
-        var i = _changes.FindIndex(c => c.Id == id);
-        _changes[i] = _changes[i] with { Undone = true };
-        Save();
+        lock (_lock)
+        {
+            var i = _changes.FindIndex(c => c.Id == id);
+            _changes[i] = _changes[i] with { Undone = true };
+            Save();
+        }
     }
 
     // Written to a temporary file first: a crash never leaves a half-written journal.

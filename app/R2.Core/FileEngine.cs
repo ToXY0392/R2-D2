@@ -90,6 +90,32 @@ public sealed class FileEngine(PathGuard guard, Journal journal, IRecycleBin bin
         return to;
     }
 
+    /// <summary>Gives an item a new name in its folder. Unlike <see cref="Move"/>, the extension may change.</summary>
+    public string Rename(string path, string name)
+    {
+        var from = guard.Movable(path);
+        RequireExisting(from);
+        name = name.Trim();
+        if (name.Length == 0 || name is "." or ".." || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+            throw new FileRefusedException("Nom impossible : " + name);
+        var to = guard.Writable(Path.Combine(Path.GetDirectoryName(from)!, name));
+        if (to.Equals(from, StringComparison.Ordinal)) return from;
+        if (Path.Exists(to) && !to.Equals(from, StringComparison.OrdinalIgnoreCase)) throw new FileRefusedException("Ce nom existe déjà : " + name);
+        MoveItem(from, to);
+        journal.Add(ChangeKind.Move, from, to);
+        return to;
+    }
+
+    /// <summary>A path in <paramref name="folder"/> that nothing uses: "name", then "name (2)"…</summary>
+    public static string FreeName(string folder, string name, bool isFolder)
+    {
+        var extension = isFolder ? "" : Path.GetExtension(name);
+        var stem = name[..^extension.Length];
+        var path = Path.Combine(folder, name);
+        for (var n = 2; Path.Exists(path); n++) path = Path.Combine(folder, $"{stem} ({n}){extension}");
+        return path;
+    }
+
     /// <summary>Sends to the Recycle Bin. Returns false when the user refused.</summary>
     public bool Recycle(string path)
     {

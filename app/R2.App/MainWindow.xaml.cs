@@ -64,6 +64,7 @@ public partial class MainWindow : Window
         var data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "R2");
         Directory.CreateDirectory(data);
         _journal = new Journal(Path.Combine(data, "journal.json"));
+        Explorer.Attach(_journal);
         _engine = new FileEngine(PathGuard.ForCurrentUser(), _journal, new WindowsRecycleBin(), Confirm);
         var http = new HttpClient { Timeout = TimeSpan.FromMinutes(3) };
         var url = Environment.GetEnvironmentVariable("R2_LMS") ?? "http://127.0.0.1:1234";
