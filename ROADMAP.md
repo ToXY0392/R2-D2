@@ -16,6 +16,7 @@
 - [x] Step 5 — Permissions and first-run screen
 - [x] Interface — console panels, menu drawer with the settings, start-up animation
 - [ ] Step 6 — Installer, start with Windows, model downloads (built; not tried on a clean PC)
+- [ ] Step 7 — Complete file explorer: browse, act, search and preview, work with R2 ([plan](docs/PLAN-windows-app.md#step-7--the-file-explorer))
 - [ ] Study — R2 sound databases: licences first, no download yet
 
 ## Draft app (JavaScript) — blocking fixes only

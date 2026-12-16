@@ -68,6 +68,7 @@ dotnet publish app/R2.App -c Release -o "$env:LOCALAPPDATA\R2\app"
 | 5 | Permissions and first-run screen | ✅ |
 | 6 | Installer and model downloads (built; not tried on a clean PC) | ⏳ |
 | UI | Console interface | ✅ |
+| 7 | Complete file explorer | ⏳ planned |
 
 On the last run, 24 of 25 test sentences succeeded on the real model; 20 of them were used for tuning. Details: [plan](docs/PLAN-windows-app.md) · [roadmap](ROADMAP.md) · [specifications](SPECIFICATIONS.md) · [app](app/README.md).
 
