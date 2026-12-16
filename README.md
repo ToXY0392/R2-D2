@@ -27,32 +27,47 @@
 | **Safety** | Allowed folders, no silent overwrite, confirmed deletion to the Recycle Bin, undo journal |
 | **Interface** | Windows 11 window, voice and keyboard, R2's synthesized beeps |
 
-*In development. A working JavaScript draft is in this repository.*
+*First viable base. No installer yet: see [Try it from the code](#-try-it-from-the-code).*
 
 ---
 
-## ✦ What R2 is becoming
+## ✦ What R2 does today
 
-A **Windows 11 application in C#** where a small droid **manages your files**: you ask, he copies, moves, renames and recycles. Everything runs on your PC.
+A **Windows 11 application in C#** where a small droid **manages your files**. Everything runs on your PC.
 
-> **Status: started.** The file engine exists ([app/](app/README.md)); the model connection works in a console; there is no window yet. The repository also holds a working [draft](#-the-current-draft) in JavaScript.
+- 🗂️ **Files** — list, search, read (text, PDF, DOCX, XLSX), create, copy, move, rename. The application finds the real files from the names you say.
+- 🛡️ **Permissions** — on first launch you tick what R2 may do: read, change, Recycle Bin. Only reading is ticked at first. Deleting asks you inside the chat; changes are journaled and can be undone.
+- 🎙️ **Voice** — continuous listening, transcribed on your PC (in French).
+- 🔊 **Still R2** — synthesized beeps, French subtitles, starfield and holographic wave.
 
-- 🗂️ **Files** — the model understands you; the application finds the real files and acts. Deleting goes to the Recycle Bin after your OK, and changes are journaled.
-- 🔊 **Still R2** — synthesized beeps, French subtitles, yellow and holo blue, calm behaviour.
-- 🔒 **Local** — no account, no API key; model file under 10 GB.
+⚠️ Once "create, move, rename, copy" is ticked, R2 does it **without asking**. A badly understood sentence can put a file in the wrong place; "Annuler l’action" takes it back.
+
+## ✦ Try it from the code
+
+There is **no download or installer yet**. You need Windows 11 x64, [Git](https://git-scm.com/), the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), and [LM Studio](https://lmstudio.ai/) (open it once) with **Ministral 3 14B Instruct 2512** (about 9.6 GB). The speech model below is about 550 MB.
+
+```powershell
+git clone https://github.com/ToXY0392/R2-D2.git
+cd R2-D2
+New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\R2\models"
+curl.exe -L -o "$env:LOCALAPPDATA\R2\models\ggml-large-v3-turbo-q5_0.bin" https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin
+dotnet publish app/R2.App -c Release -o "$env:LOCALAPPDATA\R2\app"
+& "$env:LOCALAPPDATA\R2\app\R2.exe"
+```
+
+R2 starts LM Studio's server and loads the model itself. These steps have not been tried on a clean PC.
 
 ## ✦ Where it stands
 
-| Step | Content |
-|---|---|
-| 0 | Model trial: Ministral 3 14B kept |
-| 1 | C# file engine with journal and undo |
-| 2 | Model connection: at least 9 sentences out of 10 |
-| 3 | Windows 11 window with R2's look and beeps |
-| 4 | Local speech-to-text |
-| 5 | Installer for a clean PC |
+| Step | Content | State |
+|---|---|---|
+| 0–2 | Model trial, file engine, model connection | ✅ |
+| 3 | Window with R2's look, beeps, document reading | ✅ |
+| 4 | Local speech-to-text | ✅ |
+| 5 | Permissions and first-run screen | ✅ |
+| 6 | Installer for a clean PC | ⏳ next |
 
-Steps 1 and 2 are done. Details: [plan](docs/PLAN-windows-app.md) · [roadmap](ROADMAP.md) · [specifications](SPECIFICATIONS.md).
+On the last run, 24 of 25 test sentences succeeded on the real model; 20 of them were used for tuning. Details: [plan](docs/PLAN-windows-app.md) · [roadmap](ROADMAP.md) · [specifications](SPECIFICATIONS.md) · [app](app/README.md).
 
 ## ✦ The current draft
 
@@ -70,7 +85,7 @@ The installer downloads Node.js, LM Studio, the model (9.6 GB) and a Star Wars e
 
 ## ✦ Docs
 
-[AGENTS.md](AGENTS.md) for AI agents · [SKILLS.md](SKILLS.md) what the draft can do · [STATUS_REPORT.md](STATUS_REPORT.md) current state
+[AGENTS.md](AGENTS.md) for AI agents · [SKILLS.md](SKILLS.md) what R2 can do · [STATUS_REPORT.md](STATUS_REPORT.md) current state
 
 ---
 

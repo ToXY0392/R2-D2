@@ -1,6 +1,20 @@
 # R2's skills
 
-What the **current draft** can do. The Windows 11 rewrite ([plan](docs/PLAN-windows-app.md)) brings the file skills first.
+## The Windows 11 application
+
+| Skill | Permission |
+|---|---|
+| Talk and listen (continuous, transcribed on the PC), synthesized beeps and French subtitles | — |
+| List folders, search by name, read text, PDF, DOCX and XLSX | Read |
+| Create folders and text files, move, rename, copy; never overwrites | Change |
+| Send to the Recycle Bin, confirmed inside the chat | Recycle Bin |
+| Journal and undo | — |
+
+Lore, achievements, USB watch, the drive list and the Mini Explorer exist only in the draft. Plan: [docs/PLAN-windows-app.md](docs/PLAN-windows-app.md).
+
+## The draft
+
+What the **JavaScript draft** can do.
 How to teach him a new one: [`.claude/skills/r2-new-skill`](.claude/skills/r2-new-skill/SKILL.md)
 
 ## ✅ Operational
@@ -29,4 +43,4 @@ Tool and permission names are the French identifiers used in `local/server.js`.
 
 ## 🛠️ Next
 
-See [ROADMAP.md](ROADMAP.md) and the GitHub Project **R2-D2 Roadmap**: first the C# file engine (with undo), then reliable tool calls, the Windows 11 window, local voice and the installer. Automations and integrations come later.
+See [ROADMAP.md](ROADMAP.md) and the GitHub Project **R2-D2 Roadmap**: the installer is next. Automations and integrations come later.

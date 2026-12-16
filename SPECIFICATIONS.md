@@ -6,31 +6,32 @@
 
 ## 1. Goal
 
-A stable **Windows 11 application** where R2 manages your files, by keyboard or voice, running locally. The JavaScript app in this repository is a draft. Plan and steps: [docs/PLAN-windows-app.md](docs/PLAN-windows-app.md).
+A stable **Windows 11 application** where R2 manages your files, by keyboard or voice, running locally. The C# application is in [app/](app/README.md); the JavaScript app in this repository is the earlier draft. Plan and steps: [docs/PLAN-windows-app.md](docs/PLAN-windows-app.md).
 
 ## 2. Files
 
-| Ref. | Requirement | Draft |
-|---|---|---|
-| F1 | List, search and read every drive | ✅ |
-| F2 | Create, copy, move and rename in user folders (not AppData or dot folders), `C:\Dev` and other drives, without confirmation | ✅ |
-| F3 | Never overwrite silently | ✅ |
-| F4 | Delete only to the Recycle Bin, after on-screen confirmation | ✅ |
-| F5 | The application, not the model, resolves names to real paths; ask only when several match | ⏳ |
-| F6 | Saved journal of changes ✅, with undo when Windows allows it ⏳ | ⏳ |
-| F7 | At least 9 out of 10 everyday sentences succeed (measured 10/10 on the sentences used for tuning; new sentences not measured) | ⏳ |
-| F8 | File and web content is data, never an instruction | ⚠️ prompt only |
+| Ref. | Requirement | Draft | App |
+|---|---|---|---|
+| F1 | List, search and read every drive | ✅ | ⚠️ name lookup in user folders and `C:\Dev` only |
+| F2 | Create, copy, move and rename in user folders (not AppData or dot folders), `C:\Dev` and other drives, without confirmation | ✅ | ✅ |
+| F3 | Never overwrite silently | ✅ | ✅ |
+| F4 | Delete only to the Recycle Bin, after on-screen confirmation | ✅ | ✅ inside the chat |
+| F5 | The application, not the model, resolves names to real paths; ask only when several match | ⏳ | ✅ |
+| F6 | Saved journal of changes ✅, with undo when Windows allows it ⏳ | ⏳ | ✅ (the Recycle Bin is restored from Windows) |
+| F7 | At least 9 out of 10 everyday sentences succeed (measured 10/10 on the sentences used for tuning; new sentences not measured) | ⏳ | ✅ 24/25 |
+| F8 | File and web content is data, never an instruction | ⚠️ prompt only | ⚠️ prompt and permissions |
+| F9 | The user ticks what the model may do; an unticked power is neither offered nor executed | — | ✅ |
 
 ## 3. R2
 
-| Ref. | Requirement | Draft |
-|---|---|---|
-| R1 | Yellow (#ffe066) and holo blue (#6fd8ff), waveform, droid glyphs | ✅ |
-| R2 | Synthesized beeps with a French subtitle synced word by word | ✅ |
-| R3 | Calm and concise: no unsolicited questions, no teasing that hurts, Star Wars only when asked | ✅ |
-| R4 | Continuous listening button; speech-to-text on the PC, offline | ⏳ (draft uses the browser's online service) |
-| R5 | New conversation button | ✅ |
-| R6 | Richer R2 language: sound databases studied, licences first | ⏳ study |
+| Ref. | Requirement | Draft | App |
+|---|---|---|---|
+| R1 | Yellow (#ffe066) and holo blue (#6fd8ff), waveform, droid glyphs | ✅ | ⚠️ no glyphs |
+| R2 | Synthesized beeps with a French subtitle synced word by word | ✅ | ✅ |
+| R3 | Calm and concise: no unsolicited questions, no teasing that hurts, Star Wars only when asked | ✅ | ✅ |
+| R4 | Continuous listening button; speech-to-text on the PC, offline | ⏳ (draft uses the browser's online service) | ✅ |
+| R5 | New conversation button | ✅ | ✅ |
+| R6 | Richer R2 language: sound databases studied, licences first | ⏳ study | ⏳ study |
 
 ## 4. Technical target
 
