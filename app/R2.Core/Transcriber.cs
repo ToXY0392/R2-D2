@@ -1,13 +1,17 @@
 using System.Text;
+using System.Text.RegularExpressions;
 using Whisper.net;
 
 namespace R2.Core;
 
 /// <summary>French speech to text on this PC, with Whisper. The sound never leaves the machine.</summary>
-public sealed class Transcriber : IDisposable
+public sealed partial class Transcriber : IDisposable
 {
     public static string DefaultModel { get; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "R2", "models", "ggml-large-v3-turbo-q5_0.bin");
+
+    /// <summary>A small model, many times faster, only to show a sentence while it is spoken. Optional.</summary>
+    public static string PreviewModel { get; } = Path.Combine(Path.GetDirectoryName(DefaultModel)!, "ggml-base-q5_1.bin");
 
     private readonly WhisperFactory _factory;
 
@@ -38,8 +42,12 @@ public sealed class Transcriber : IDisposable
         var flat = NameResolver.Flat(text);
         var noise = text.StartsWith('[') || text.StartsWith('(') || text.StartsWith('*')
             || flat.Contains("sous-titr") || flat.Contains("merci d'avoir regarde") || !text.Any(char.IsLetter);
-        return noise ? "" : text;
+        // On a poor recording Whisper sometimes loops on one sentence: once is enough.
+        return noise ? "" : Loop().Replace(text, "$1");
     }
+
+    [GeneratedRegex(@"(\S.{6,}?)(?:[\s""«»]+\1){2,}")]
+    private static partial Regex Loop();
 
     public void Dispose() => _factory.Dispose();
 }

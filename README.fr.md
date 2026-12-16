@@ -48,7 +48,7 @@ Une **application Windows 11 en C#** où un petit droïde **gère tes fichiers**
 
 - 🗂️ **Fichiers** — lister, chercher, lire (texte, PDF, DOCX, XLSX), créer, copier, déplacer, renommer. L’application trouve les vrais fichiers à partir des noms que tu dis.
 - 🛡️ **Permissions** — au premier lancement, tu coches ce que R2 a le droit de faire : lire, modifier, Corbeille. Seule la lecture est cochée au départ. La suppression te demande ton accord dans la conversation ; les changements sont journalisés et peuvent être annulés.
-- 🎙️ **Voix** — écoute continue, transcrite sur ton PC.
+- 🎙️ **Voix** — clique sur le micro, parle, reclique pour envoyer. Ta phrase s’écrit pendant que tu la dis, transcrite sur ton PC.
 - 🔊 **Toujours R2** — bips synthétisés, sous-titres en français, champ d’étoiles et onde holographique.
 - 🖥️ **Interface console** — animation de démarrage, panneaux holographiques à coins coupés, menu coulissant qui contient les réglages, et une carte qui montre ce que fait R2 : en veille, réception, calcul en cours, transmission.
 
@@ -68,13 +68,14 @@ flowchart LR
 
 ## ⬢ Séquence d’allumage · Essayer depuis le code
 
-Il n’y a **pas encore de téléchargement**. Il faut Windows 11 x64, [Git](https://git-scm.com/), le [SDK .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0) et [LM Studio](https://lmstudio.ai/) (à ouvrir une fois) avec **Ministral 3 14B Instruct 2512** (environ 9,6 Go). Le modèle vocal ci-dessous pèse environ 550 Mo.
+Il n’y a **pas encore de téléchargement**. Il faut Windows 11 x64, [Git](https://git-scm.com/), le [SDK .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0) et [LM Studio](https://lmstudio.ai/) (à ouvrir une fois) avec **Ministral 3 14B Instruct 2512** (environ 9,6 Go). Les deux modèles vocaux ci-dessous pèsent environ 550 Mo et 60 Mo (le petit sert seulement à afficher ta phrase pendant que tu parles).
 
 ```powershell
 git clone https://github.com/ToXY0392/R2-D2.git
 cd R2-D2
 New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\R2\models"
 curl.exe -L -o "$env:LOCALAPPDATA\R2\models\ggml-large-v3-turbo-q5_0.bin" https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin
+curl.exe -L -o "$env:LOCALAPPDATA\R2\models\ggml-base-q5_1.bin" https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base-q5_1.bin
 dotnet publish app/R2.App -c Release -o "$env:LOCALAPPDATA\R2\app"
 & "$env:LOCALAPPDATA\R2\app\R2.exe"
 ```
@@ -92,7 +93,7 @@ dotnet publish app/R2.App -c Release -o "$env:LOCALAPPDATA\R2\app"
 | 4 | Transcription vocale locale | ![FAIT](https://img.shields.io/badge/-FAIT-6fd8ff?style=flat-square) |
 | 5 | Permissions et écran de première utilisation | ![FAIT](https://img.shields.io/badge/-FAIT-6fd8ff?style=flat-square) |
 | UI | Interface console | ![FAIT](https://img.shields.io/badge/-FAIT-6fd8ff?style=flat-square) |
-| — | Fiabilité : aucune action annoncée sans être faite | ![ENSUITE](https://img.shields.io/badge/-ENSUITE-ffe066?style=flat-square) |
+| — | Fiabilité : aucune action annoncée sans être faite (fait) ; banc avec de vraies phrases | ![ENSUITE](https://img.shields.io/badge/-ENSUITE-ffe066?style=flat-square) |
 | 7 | Explorateur de fichiers complet | ![PRÉVU](https://img.shields.io/badge/-PR%C3%89VU-ff4a3d?style=flat-square) |
 | 6 | Installeur et téléchargement des modèles (écrits ; pas essayés sur un PC neuf) | ![À ESSAYER](https://img.shields.io/badge/-%C3%80%20ESSAYER-ffe066?style=flat-square) |
 

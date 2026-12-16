@@ -12,7 +12,7 @@
 
 - [x] Steps 0 to 2 — Model trial (Ministral 3 14B), file engine with journal and undo, model tool calls ([app/](app/README.md))
 - [x] Step 3 — Windows 11 window with R2's look, beeps and subtitles; PDF, DOCX and XLSX reading
-- [x] Step 4 — Local speech-to-text with continuous listening
+- [x] Step 4 — Local speech-to-text: click to talk, click to send, with a live preview
 - [x] Step 5 — Permissions and first-run screen
 - [x] Interface — console panels, menu drawer with the settings, start-up animation
 
@@ -20,7 +20,7 @@
 
 ## Next, in this order
 
-1. [ ] Reliability — R2 never announces an action that was not done; bench with the owner's real sentences (#117)
+1. [ ] Reliability — R2 never announces an action that was not done (done, #139); bench with the owner's real sentences (#117)
 2. [ ] Step 7a, 7b — File explorer: browse, then act ([plan](docs/PLAN-windows-app.md#step-7--the-file-explorer))
 3. [ ] Step 7c, 7d — File explorer: search and preview, then work with R2
 4. [ ] Everyday speech: context, loose names, the user's words

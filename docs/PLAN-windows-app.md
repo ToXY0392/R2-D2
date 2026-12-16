@@ -1,6 +1,6 @@
 # R2 for Windows 11 — project plan
 
-> Date: 2026-12-16 · Status: steps 0 to 5 and the console interface done ([app/](../app/README.md)). Next: reliability, then the file explorer (step 7). Step 6 (installer) is built and postponed: no other PC to try it on. Ministral 3 14B kept.
+> Date: 2026-12-16 · Status: steps 0 to 5 and the console interface done ([app/](../app/README.md)). Next: the rest of reliability (#117), then the file explorer (step 7). Step 6 (installer, which does not download the small preview model yet) is built and postponed: no other PC to try it on. Ministral 3 14B kept.
 
 ## Goal
 
@@ -27,7 +27,7 @@ A stable Windows 11 application: R2 manages your files. The current JavaScript a
 | 1 | C# file engine, no AI: list, search, copy, move, rename, recycle, journal, undo, allowed folders | All tests pass, including the path safety cases of the current app |
 | 2 | Model connection and tool calls | Done: 24/25 on each of three runs (console). PDF, DOCX and XLSX reading not ported yet |
 | 3 | Windows 11 window with R2's look, beeps and subtitles; new conversation, confirmation inside the chat, journal, document reading | Done: the owner uses it |
-| 4 | Local speech-to-text, continuous listening, microphone settings | Done: the owner confirmed it works |
+| 4 | Local speech-to-text (click to talk, live preview), microphone settings | Done: the owner confirmed it works |
 | 5 | Permissions and first-run screen | Done: an unticked power is neither offered to the model nor executed |
 | 6 | Installer ([installer/](../installer/R2.iss)), start with Windows (unticked), model downloads inside R2 | Built and tried on the development PC; still to succeed on a clean PC |
 | 7 | A complete file explorer inside R2 ([below](#step-7--the-file-explorer)) | The owner does his everyday file work in it |
@@ -43,7 +43,7 @@ A stable Windows 11 application: R2 manages your files. The current JavaScript a
 
 Step numbers are names, not the order.
 
-1. **Reliability.** The application compares the reply with the actions really done, so R2 cannot claim one that did not happen. Bench with the owner's real sentences (#117).
+1. **Reliability.** The application compares the reply with the actions really done, so R2 cannot claim one that did not happen (done, #139). Still open: a bench with the owner's real sentences (#117).
 2. **Step 7**, the file explorer: 7a, 7b, then 7c, 7d.
 3. Everyday speech, then R2 and Windows.
 4. More powers, then automations and memory.

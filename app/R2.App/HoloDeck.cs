@@ -46,11 +46,38 @@ public sealed class HoloDeck : Grid
         // The microphone meter only shows while R2-D2 listens: at any other time it would look like a stuck loading bar.
         var state = State();
         var listening = state == "RÉCEPTION";
-        Write(dc, state, Yellow, 13, new Point(24, h - (listening ? 56 : 40)));
-        if (!listening) return;
+        var preparing = state == Preparing;
+        Write(dc, state, Yellow, 13, new Point(24, h - (listening || preparing ? 56 : 40)));
+        if (!listening && !preparing) return;
         const int Segments = 16;
         var room = (w - 48 + 3) / Segments;
-        for (var i = 0; i < Segments; i++) dc.DrawRectangle(i < Level * Segments ? Holo : Faint, null, new Rect(24 + i * room, h - 30, room - 3, 5));
+        // While R2-D2 gets ready, a light runs back and forth along the bar and his wheel turns: nothing looks frozen.
+        var t = still ? 0 : _clock.Elapsed.TotalSeconds;
+        var head = (Segments - 1) * (1 - Math.Abs(t * .9 % 2 - 1));
+        for (var i = 0; i < Segments; i++)
+        {
+            var bar = new Rect(24 + i * room, h - 30, room - 3, 5);
+            dc.DrawRectangle(listening && i < Level * Segments ? Holo : Faint, null, bar);
+            if (!preparing) continue;
+            dc.PushOpacity(Math.Max(0, 1 - Math.Abs(i - head) / 3));
+            dc.DrawRectangle(Holo, null, bar);
+            dc.Pop();
+        }
+        if (preparing) Wheel(dc, new Point(w - 46, h - 50), 13, t * 200);
+    }
+
+    public const string Preparing = "MISE EN ROUTE";
+
+    private static void Wheel(DrawingContext dc, Point centre, double radius, double angle)
+    {
+        dc.DrawEllipse(null, new Pen(Holo, 1.6), centre, radius, radius);
+        var stroke = new Pen(Yellow, 2.2) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
+        for (var i = 0; i < 3; i++)
+        {
+            var a = (angle + i * 120) * Math.PI / 180;
+            var (x, y) = (Math.Cos(a), Math.Sin(a));
+            dc.DrawLine(stroke, new Point(centre.X + x * radius * .25, centre.Y + y * radius * .25), new Point(centre.X + x * radius * .72, centre.Y + y * radius * .72));
+        }
     }
 
     private void Write(DrawingContext dc, string text, Brush brush, double size, Point at) =>

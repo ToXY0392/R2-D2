@@ -107,7 +107,7 @@
                 <Button x:Name="ListenButton" Style="{StaticResource CutKey}" DockPanel.Dock="Left" Margin="0,0,8,0" Click="OnListen"
                         ToolTip="Écouter" AutomationProperties.Name="Écouter" Tag="M12,3 A3,3 0 0 1 15,6 V11 A3,3 0 0 1 9,11 V6 A3,3 0 0 1 12,3 Z M5,11 A7,7 0 0 0 19,11 M12,18 V21 M9,21 H15" />
                 <Grid>
-                    <TextBlock x:Name="Hint" Text="Écris à R2-D2…" IsHitTestVisible="False" VerticalAlignment="Center" Margin="26,0,8,0" FontSize="16" Foreground="#776FD8FF">
+                    <TextBlock x:Name="Hint" Text="Écrire à R2-D2…" IsHitTestVisible="False" VerticalAlignment="Center" Margin="26,0,8,0" FontSize="16" Foreground="#776FD8FF">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock">
                                 <Setter Property="Visibility" Value="Collapsed" />
