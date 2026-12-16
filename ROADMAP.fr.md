@@ -29,6 +29,11 @@
 
 Seulement quand le gestionnaire est stable : surveillance et tri de dossiers (#15), tâches planifiées (#14), lancement de programmes (#13), routines et rapport quotidien (#23, #24).
 
+## Plus tard — Intégrations
+
+- Intégration Spotify légère (#83)
+- Utilisation autonome d’Internet dans le navigateur de ton choix, comme Chrome (#84)
+
 ## Plus tard — Le reste
 
 Coque native Tauri et installeur MSI (fusionnés, pas encore validés), thèmes (#59), transcription locale (#44), précision du lore (#7, #35, #37), mémoire (#57), Storybook (#63), cœur Rust (#45 à #47).
