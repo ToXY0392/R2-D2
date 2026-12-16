@@ -28,10 +28,23 @@ public sealed class Browser
     public bool CanGoUp => Path.GetDirectoryName(Current) is not null;
 
     /// <summary>Ready drives and USB sticks. Network drives stay out until studied.</summary>
-    public static IReadOnlyList<(string Path, string Name)> Drives() =>
-        DriveInfo.GetDrives().Where(d => d.DriveType != DriveType.Network && d.IsReady)
-            .Select(d => (d.Name, (d.VolumeLabel.Length > 0 ? d.VolumeLabel : d.DriveType == DriveType.Removable ? "Clé USB" : "Disque") + " (" + d.Name.TrimEnd('\\') + ")"))
-            .ToList();
+    /// <remarks>Slow while a stick is being mounted: never call it on the interface thread.</remarks>
+    public static IReadOnlyList<(string Path, string Name)> Drives()
+    {
+        var drives = new List<(string, string)>();
+        foreach (var d in DriveInfo.GetDrives())
+        {
+            try
+            {
+                if (d.DriveType == DriveType.Network || !d.IsReady) continue;
+                var label = d.VolumeLabel.Length > 0 ? d.VolumeLabel : d.DriveType == DriveType.Removable ? "Clé USB" : "Disque";
+                drives.Add((d.Name, label + " (" + d.Name.TrimEnd('\\') + ")"));
+            }
+            // Pulled out while being read.
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
+        }
+        return drives;
+    }
 
     /// <summary>The full path of an existing local folder, or a refusal in French.</summary>
     public static string Folder(string path)

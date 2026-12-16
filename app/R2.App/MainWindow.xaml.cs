@@ -19,7 +19,6 @@ public partial class MainWindow : Window
     private readonly Journal _journal;
     private readonly LmStudio _studio;
     private readonly DroidVoice _voice = new();
-    private ExplorerWindow? _explorer;
     // Raised when a new sentence replaces the one R2 is saying.
     private int _speech;
     private Microphone? _microphone;
@@ -53,6 +52,7 @@ public partial class MainWindow : Window
         // The console sits on the right when there is room beside the conversation, on top otherwise.
         SizeChanged += (_, _) =>
         {
+            FitDrawer();
             var beside = ActualWidth >= 1250;
             DockPanel.SetDock(Deck, beside ? Dock.Right : Dock.Top);
             Deck.Width = beside ? 320 : double.NaN;
@@ -77,7 +77,6 @@ public partial class MainWindow : Window
             _microphone?.Dispose();
             _setup?.Dispose();
             _models?.Stop();
-            _explorer?.Close();
         };
         // The model is loaded as soon as the window opens, so the first request does not wait.
         Loaded += async (_, _) =>
@@ -91,19 +90,6 @@ public partial class MainWindow : Window
             // Without a model there is nothing to load: the card says what to do.
             if (_models is null || ModelDownload.Language.Present) await RunAsync(async () => await EnsureModelAsync() ? "" : ModelMissing);
         };
-    }
-
-    // One explorer at a time, beside the conversation.
-    private void OnFiles(object sender, RoutedEventArgs e)
-    {
-        if (_explorer is null)
-        {
-            _explorer = new ExplorerWindow();
-            _explorer.Closed += (_, _) => _explorer = null;
-            _explorer.Show();
-        }
-        if (_explorer.WindowState == WindowState.Minimized) _explorer.WindowState = WindowState.Normal;
-        _explorer.Activate();
     }
 
     // Called by the file engine on a worker thread, which waits for the buttons in the chat.
@@ -399,7 +385,7 @@ public partial class MainWindow : Window
         };
         _setup = setup;
         SettingsHost.Content = setup;
-        ShowPage(settings: true);
+        ShowPage(SettingsPage);
         if (!_drawerOpen) ShowDrawer(true);
     }
 

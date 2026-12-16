@@ -8,8 +8,8 @@ using R2.Core;
 
 namespace R2.App;
 
-/// <summary>The file explorer: it only reads, and works without the model.</summary>
-public partial class ExplorerWindow : Window
+/// <summary>The file explorer, a page of the drawer: it only reads, and works without the model.</summary>
+public partial class ExplorerPage : UserControl
 {
     private const string ListIcon = "M4,7 H5 M9,7 H20 M4,12 H5 M9,12 H20 M4,17 H5 M9,17 H20", GridIcon = "M4,4 H10 V10 H4 Z M14,4 H20 V10 H14 Z M4,14 H10 V20 H4 Z M14,14 H20 V20 H14 Z";
 
@@ -22,8 +22,9 @@ public partial class ExplorerWindow : Window
     private bool _descending, _icons;
     // Raised at every listing, so that a slow folder cannot overwrite the next one.
     private int _listing;
+    private bool _readingDrives;
 
-    public ExplorerWindow()
+    public ExplorerPage()
     {
         InitializeComponent();
         foreach (var name in new[] { "Nom", "Date", "Taille", "Type" }) SortBox.Items.Add(name);
@@ -32,18 +33,24 @@ public partial class ExplorerWindow : Window
         ShowView();
         foreach (var (name, path) in UserFolders.Places)
             if (Directory.Exists(path)) Tree.Items.Add(Node(path, name));
-        ShowDrives();
-        // USB sticks come and go while the window is open.
-        _drives.Tick += (_, _) => ShowDrives();
-        _drives.Start();
+        // USB sticks come and go while the page is shown.
+        _drives.Tick += (_, _) => _ = ShowDrivesAsync();
         // Many changes in a row make one refresh.
         _refresh.Tick += (_, _) => { _refresh.Stop(); _ = ShowAsync(); };
-        Loaded += (_, _) => Open(() => { });
-        Closed += (_, _) =>
+        // A hidden page watches nothing, so that a stick can be ejected.
+        IsVisibleChanged += (_, _) =>
         {
+            if (IsVisible)
+            {
+                _drives.Start();
+                _ = ShowDrivesAsync();
+                Open(() => { });
+                return;
+            }
             _refresh.Stop();
             _drives.Stop();
             _watcher?.Dispose();
+            _watcher = null;
         };
     }
 
@@ -57,7 +64,6 @@ public partial class ExplorerWindow : Window
             return;
         }
         Address.Text = _browser.Current;
-        Title = "R2-D2 — " + _browser.Current;
         BackKey.IsEnabled = _browser.CanGoBack;
         ForwardKey.IsEnabled = _browser.CanGoForward;
         UpKey.IsEnabled = _browser.CanGoUp;
@@ -120,10 +126,14 @@ public partial class ExplorerWindow : Window
         return node;
     }
 
-    private void ShowDrives()
+    // Read in the background: a stick being mounted can take seconds to answer.
+    private async Task ShowDrivesAsync()
     {
-        var drives = Browser.Drives();
-        if (drives.Select(d => d.Path).SequenceEqual(_driveNodes.Select(n => (string)n.Tag))) return;
+        if (_readingDrives) return;
+        _readingDrives = true;
+        var current = _browser.Current;
+        var (drives, lost) = await Task.Run(() => (Browser.Drives(), !Directory.Exists(current)));
+        _readingDrives = false;
         foreach (var node in _driveNodes.Where(n => drives.All(d => d.Path != (string)n.Tag)).ToList())
         {
             _driveNodes.Remove(node);
@@ -136,8 +146,8 @@ public partial class ExplorerWindow : Window
             _driveNodes.Add(node);
             Tree.Items.Add(node);
         }
-        // The stick being looked at was pulled out.
-        if (!Directory.Exists(_browser.Current)) Open(() => _browser.Go(UserFolders.Places["Profil"]));
+        // The folder being looked at is gone: its stick was pulled out.
+        if (lost && current == _browser.Current) Open(() => _browser.Go(UserFolders.Places["Profil"]));
     }
 
     private void ShowView()

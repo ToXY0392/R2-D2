@@ -142,6 +142,15 @@
                         Tag="M5,3 H19 V21 H5 Z M8,8 H16 M8,12 H16 M8,16 H13" />
             </StackPanel>
         </ScrollViewer>
+        <!-- The file explorer is another page of the drawer. -->
+        <DockPanel x:Name="FilesPage" Visibility="Collapsed">
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="10,12,6,14">
+                <Button Style="{StaticResource CutKey}" Width="56" Click="OnBack" ToolTip="Retour au menu"
+                        AutomationProperties.Name="Retour au menu" Tag="M20,12 H5 M11,6 L5,12 L11,18" />
+                <TextBlock Text="Fichiers" FontSize="18" Foreground="{StaticResource Holo}" Margin="14,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+            <r2:ExplorerPage x:Name="Explorer" Margin="6,0,6,6" />
+        </DockPanel>
         <!-- The settings are a second page of the same drawer. -->
         <DockPanel x:Name="SettingsPage" Visibility="Collapsed">
             <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="10,12,6,14">
