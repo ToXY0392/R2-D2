@@ -2,13 +2,11 @@
 
 <img src="docs/assets/title.svg" alt="R2-D2 — a local astromech droid for your Windows PC" width="640">
 
-[![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0a0d18?style=for-the-badge&logo=windows&logoColor=6fd8ff)](#-episode-iv--the-hardware)
-[![Node.js](https://img.shields.io/badge/Node.js-LTS-0a0d18?style=for-the-badge&logo=nodedotjs&logoColor=ffe066)](https://nodejs.org)
-[![LM Studio](https://img.shields.io/badge/LM%20Studio-local%20AI-0a0d18?style=for-the-badge&logoColor=6fd8ff)](https://lmstudio.ai)
-[![Model](https://img.shields.io/badge/Ministral%203-14B%20Q5__K__M-0a0d18?style=for-the-badge&logoColor=ffe066)](https://huggingface.co/mistralai/Ministral-3-14B-Instruct-2512-GGUF)
-[![Tests](https://img.shields.io/github/actions/workflow/status/ToXY0392/R2-D2/test.yml?branch=main&style=for-the-badge&label=tests&labelColor=0a0d18&color=1d4fa3)](https://github.com/ToXY0392/R2-D2/actions/workflows/test.yml)
-[![Cloud](https://img.shields.io/badge/Cloud-none-0a0d18?style=for-the-badge&logoColor=6fd8ff)](#-episode-vii--privacy)
-[![License](https://img.shields.io/badge/License-MIT-0a0d18?style=for-the-badge&logoColor=ffe066)](LICENSE)
+![Windows](https://img.shields.io/badge/Windows%2011-0a0d18?style=for-the-badge&logoColor=6fd8ff)
+![CSharp](https://img.shields.io/badge/C%23-.NET%2010-0a0d18?style=for-the-badge&logoColor=ffe066)
+![Model](https://img.shields.io/badge/Qwen%203.5-9B-0a0d18?style=for-the-badge&logoColor=6fd8ff)
+![Status](https://img.shields.io/badge/status-planned-0a0d18?style=for-the-badge&logoColor=ffe066)
+![License](https://img.shields.io/badge/License-MIT-0a0d18?style=for-the-badge&logoColor=ffe066)
 
 🇬🇧 English · [🇫🇷 Français](README.fr.md)
 
@@ -28,26 +26,32 @@ Luckily, his translation module prints every word in **yellow subtitles**.
 
 ---
 
-> **Direction:** R2 is becoming a stable **Windows 11 application in C#** that manages your files ([plan](docs/PLAN-windows-app.md), [roadmap](ROADMAP.md)). The new app is not started. **Everything below describes the current draft**, in JavaScript, which gets blocking fixes only.
+## ✦ What R2 is becoming
 
-## ✦ Episode I — What R2 does
+A **Windows 11 application in C#** where a small droid **manages your files**: you ask, he copies, moves, renames and recycles. Everything runs on your PC.
 
-| | |
+> **Status: planned.** The new application is not started. The repository currently holds a working [draft](#-the-current-draft) in JavaScript.
+
+- 🗂️ **Files** — the model understands you; the application finds the real files and acts. Deleting goes to the Recycle Bin after your OK, and changes are journaled.
+- 🔊 **Still R2** — synthesized beeps, French subtitles, yellow and holo blue, calm behaviour.
+- 🔒 **Local** — no account, no API key; model file under 10 GB.
+
+## ✦ Where it stands
+
+| Step | Content |
 |---|---|
-| 🔊 **Talks like R2** | Every answer is a stream of synthesized beeps, whistles and razzes (Web Audio, no film audio). The French subtitle appears word by word, synced to the beeps. |
-| 🌌 **Knows the galaxy** | A local copy of the French Star Wars Wiki (~35 000 pages), searched only when you ask about Star Wars. |
-| 🗂️ **Handles your files** | Lists, reads and searches every drive (USB sticks announced when plugged in). Reads **PDF, Word and Excel**. Finds duplicates. Creates, moves and renames in your folders; deletes **only** to the Recycle Bin, **after you click OK**. |
-| 🛰️ **Watches the PC** | CPU, memory and disks in the Chip tab. Windows notifications signed R2. |
-| 🎙️ **Listens** | Click the headset, speak; each sentence is sent after a pause, and listening stays on until you click again. |
-| 🧠 **Remembers** | Your conversation survives a reload. |
-| 🔁 **Never stays down** | If LM Studio stops, R2 restarts it and answers anyway. |
-| 🏆 **Hides secrets** | Achievements, a reflex mini-game, a 10-question quiz… and the name of his creator, written in droid glyphs until you earn it. |
+| 0 | Try Qwen 3.5 9B |
+| 1 | C# file engine with journal and undo |
+| 2 | Model connection: at least 9 sentences out of 10 |
+| 3 | Windows 11 window with R2's look and beeps |
+| 4 | Local speech-to-text |
+| 5 | Installer for a clean PC |
 
-## ✦ Episode II — Personality
+No step is done yet. Details: [plan](docs/PLAN-windows-app.md) · [roadmap](ROADMAP.md) · [specifications](SPECIFICATIONS.md).
 
-R2 is calm and helpful: short answers, no unsolicited questions, Star Wars only when you ask.
+## ✦ The current draft
 
-## ✦ Episode III — Install, one command
+A Node.js and HTML app using LM Studio with Ministral 3 14B. It gets blocking fixes only. Known limit: it succeeds 7 times out of 10 on everyday file sentences.
 
 ```powershell
 git clone https://github.com/ToXY0392/R2-D2.git
@@ -55,72 +59,16 @@ cd R2-D2
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-The installer does everything (and can be rerun safely):
-Node.js → LM Studio → Ministral 3 14B model (9.6 GB) → allowed folders → document readers → interface → encyclopedia (~20 min) → `R2.exe` + **R2-D2** shortcut on your Desktop and Start menu.
+The installer downloads Node.js, LM Studio, the model (9.6 GB) and a Star Wars encyclopedia. Options: `-SkipEncyclo`, `-SkipModel`, `-WriteRoot "D:\MyFolder"`.
 
-Options: `-WriteRoot "D:\MyFolder"` · `-SkipEncyclo` · `-SkipModel`
+⚠️ The draft moves, renames and copies in your user folders, `C:\Dev` and other drives **without asking**. A badly understood request can put a file in the wrong place.
 
-> 🤖 **Using an AI agent?** Give it this repo's URL and say *"install it"*. Everything it needs is in [AGENTS.md](AGENTS.md).
+## ✦ Docs
 
-## ✦ Episode IV — The hardware
-
-| | Minimum | Recommended (tested) |
-|---|---|---|
-| OS | Windows 10 64-bit | Windows 11 |
-| GPU | any (CPU fallback, slow) | 12–16 GB VRAM, tested on **AMD RX 7900 GRE 16 GB** |
-| RAM | 16 GB | 32 GB |
-| Disk | 15 GB free | SSD |
-| Speed | — | ~16 tokens/s, first word in ~0.4 s |
-
-## ✦ Episode V — Use
-
-Double-click **R2-D2**. Tap the pulsing dot to wake him up.
-
-- ⌨️ **Write**: the screen button.
-- 🎙️ **Speak**: the holo headset button.
-- 🤖 **Control center**: the R2 icon, top-left.
-  **R2** (name, volume, achievements, mini-game) · **Files** (mini Explorer) · **Chip** (model, speed, PC health, encyclopedia) · **System** (permissions, language, theme, autostart).
-- 🇬🇧 The interface is French by default; switch to English in **System**.
-
-## ✦ Episode VI — Permissions
-
-Nothing happens without a ticked box in **System → Permissions**:
-
-| Permission | Default | What it allows |
-|---|---|---|
-| Read | ✅ | List, read, search all drives; read documents; find duplicates |
-| Write | ✅ | Create / write / move in your user folders, `C:\Dev` and other drives |
-| Recycle Bin | ⬜ | Send to Recycle Bin (confirmed on screen every time) |
-| Restart AI | ✅ | Restart LM Studio when it stops |
-| Notifications | ✅ | Show Windows notifications |
-| Encyclopedia | ✅ | Weekly read-only update from the wiki |
-
-## ✦ Episode VII — Privacy
-
-Your conversations, files and model stay on your PC. The only network traffic: the one-time downloads at install, and the encyclopedia updates (if allowed).
-
-## ✦ Episode VIII — Inside the droid
-
-```
-index.html          the droid: UI, beeps, subtitles, quiz, drawer
-local/server.js     the bridge (port 8787): LM Studio streaming, tools, permissions, watchdog
-local/encyclo.js    the archives: wiki download, updates, BM25 search + alias.json
-local/docs.js       document readers (PDF, Word, Excel) in an isolated process
-local/test/         contract tests, run on Windows by GitHub Actions
-local/exe/          R2.exe launcher (C#), icon, shortcuts
-install.ps1         full installation
-```
-
-Next: the C# rewrite. See the [plan](docs/PLAN-windows-app.md).
-
-## ✦ Episode IX — Docs and branches
-
-[SPECIFICATIONS.md](SPECIFICATIONS.md) specifications · [SKILLS.md](SKILLS.md) what R2 can do · [ROADMAP.md](ROADMAP.md) where he's going · [AGENTS.md](AGENTS.md) for AI agents · [docs/PLAN-windows-app.md](docs/PLAN-windows-app.md) the Windows 11 plan
-
-`main` stable · `dev/integration` integration · `feat/*` work in progress. `main` and `dev/integration` only change through a pull request with green tests.
+[AGENTS.md](AGENTS.md) for AI agents · [SKILLS.md](SKILLS.md) what the draft can do · [STATUS_REPORT.md](STATUS_REPORT.md) current state
 
 ---
 
-<sub>Unofficial, non-commercial fan project. Star Wars and R2-D2 are trademarks of Lucasfilm Ltd. No Star Wars logos, music, film audio or artwork are included: all sounds are synthesized. Encyclopedia content: [Star Wars Wiki FR](https://starwars.fandom.com/fr), CC BY-SA 3.0, downloaded at install time. Model: Ministral 3 by Mistral AI, Apache 2.0.</sub>
+<sub>Unofficial, non-commercial fan project. Star Wars and R2-D2 are trademarks of Lucasfilm Ltd. No Star Wars logos, music, film audio or artwork are included: all sounds are synthesized. The draft downloads content from [Star Wars Wiki FR](https://starwars.fandom.com/fr) (CC BY-SA 3.0).</sub>
 
 <div align="center"><b>May the Force be with you.</b> 🔵⚪</div>
