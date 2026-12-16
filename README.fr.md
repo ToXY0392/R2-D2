@@ -5,7 +5,7 @@
 ![Windows](https://img.shields.io/badge/Windows%2011-0a0d18?style=for-the-badge&logoColor=6fd8ff)
 ![CSharp](https://img.shields.io/badge/C%23-.NET%2010-0a0d18?style=for-the-badge&logoColor=ffe066)
 ![Model](https://img.shields.io/badge/Qwen%203.5-9B-0a0d18?style=for-the-badge&logoColor=6fd8ff)
-![Status](https://img.shields.io/badge/statut-pr%C3%A9vu-0a0d18?style=for-the-badge&logoColor=ffe066)
+![Status](https://img.shields.io/badge/statut-en%20d%C3%A9veloppement-0a0d18?style=for-the-badge&logoColor=ffe066)
 ![License](https://img.shields.io/badge/License-MIT-0a0d18?style=for-the-badge&logoColor=ffe066)
 
 [🇬🇧 English](README.md) · 🇫🇷 Français
@@ -27,7 +27,7 @@
 | **Sécurité** | Dossiers autorisés, aucun écrasement silencieux, suppression confirmée vers la Corbeille, journal avec annulation |
 | **Interface** | Fenêtre Windows 11, voix et clavier, bips synthétisés de R2 |
 
-*En conception. Un brouillon fonctionnel en JavaScript est dans ce dépôt.*
+*En développement. Un brouillon fonctionnel en JavaScript est dans ce dépôt.*
 
 ---
 
@@ -35,7 +35,7 @@
 
 Une **application Windows 11 en C#** où un petit droïde **gère tes fichiers** : tu demandes, il copie, déplace, renomme et met à la Corbeille. Tout reste sur ton PC.
 
-> **Statut : prévu.** La nouvelle application n’est pas commencée. Le dépôt contient pour l’instant un [brouillon](#-le-brouillon-actuel) fonctionnel en JavaScript.
+> **Statut : commencé.** Le moteur de fichiers existe ([app/](app/README.md)) ; pas encore de fenêtre ni de connexion au modèle. Le dépôt contient aussi un [brouillon](#-le-brouillon-actuel) fonctionnel en JavaScript.
 
 - 🗂️ **Fichiers** — le modèle te comprend ; l’application trouve les vrais fichiers et agit. La suppression va à la Corbeille après ton OK, et les changements sont journalisés.
 - 🔊 **Toujours R2** — bips synthétisés, sous-titres en français, jaune et bleu holo, comportement calme.
@@ -52,7 +52,7 @@ Une **application Windows 11 en C#** où un petit droïde **gère tes fichiers**
 | 4 | Transcription vocale locale |
 | 5 | Installeur pour un PC neuf |
 
-Aucune étape n’est faite. Détails : [plan](docs/PLAN-windows-app.md) (en anglais) · [roadmap](ROADMAP.fr.md) · [cahier des charges](SPECIFICATIONS.fr.md).
+L’étape 1 est faite. Détails : [plan](docs/PLAN-windows-app.md) (en anglais) · [roadmap](ROADMAP.fr.md) · [cahier des charges](SPECIFICATIONS.fr.md).
 
 ## ✦ Le brouillon actuel
 

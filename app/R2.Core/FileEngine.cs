@@ -1,0 +1,171 @@
+using Microsoft.VisualBasic.FileIO;
+
+namespace R2.Core;
+
+public sealed record Entry(string Path, bool IsFolder, long Size);
+
+/// <summary>
+/// Every file operation of R2. Nothing is ever overwritten, deletion goes to the Recycle Bin
+/// after <paramref name="confirm"/> accepted it, and every change is journaled.
+/// </summary>
+public sealed class FileEngine(PathGuard guard, Journal journal, IRecycleBin bin, Func<string, bool> confirm)
+{
+    private static readonly HashSet<string> Skipped = new(StringComparer.OrdinalIgnoreCase)
+        { "Windows", "AppData", "node_modules", ".git", "$Recycle.Bin", "System Volume Information" };
+
+    public IReadOnlyList<Entry> List(string folder)
+    {
+        var dir = new DirectoryInfo(PathGuard.Full(folder));
+        if (!dir.Exists) throw new FileRefusedException("Dossier introuvable : " + folder);
+        return dir.EnumerateFileSystemInfos().Select(ToEntry).OrderByDescending(e => e.IsFolder).ThenBy(e => e.Path, StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    /// <summary>Breadth-first by name, so that shallow folders are seen before deep trees use up the budget.</summary>
+    public IReadOnlyList<Entry> Search(string folder, string name, int limit = 50, int maxDepth = 6, TimeSpan? budget = null)
+    {
+        if (string.IsNullOrWhiteSpace(name)) throw new FileRefusedException("Nom à chercher manquant.");
+        var until = DateTime.UtcNow + (budget ?? TimeSpan.FromSeconds(8));
+        var found = new List<Entry>();
+        var queue = new Queue<(DirectoryInfo Dir, int Depth)>();
+        queue.Enqueue((new DirectoryInfo(PathGuard.Full(folder)), 0));
+        var options = new EnumerationOptions { IgnoreInaccessible = true, AttributesToSkip = 0 };
+        while (queue.Count > 0 && found.Count < limit && DateTime.UtcNow < until)
+        {
+            var (dir, depth) = queue.Dequeue();
+            if (!dir.Exists) continue;
+            foreach (var item in dir.EnumerateFileSystemInfos("*", options))
+            {
+                if (Skipped.Contains(item.Name)) continue;
+                if (found.Count < limit && item.Name.Contains(name, StringComparison.OrdinalIgnoreCase)) found.Add(ToEntry(item));
+                if (item is DirectoryInfo sub && sub.LinkTarget is null && depth < maxDepth) queue.Enqueue((sub, depth + 1));
+            }
+        }
+        return found;
+    }
+
+    public string CreateFolder(string path)
+    {
+        var target = guard.Writable(path);
+        if (Path.Exists(target)) throw new FileRefusedException("Existe déjà : " + path);
+        Directory.CreateDirectory(target);
+        journal.Add(ChangeKind.CreateFolder, target);
+        return target;
+    }
+
+    /// <summary>Copies a file or folder. An existing folder as destination receives it under its own name.</summary>
+    public string Copy(string source, string destination)
+    {
+        var from = PathGuard.Full(source);
+        RequireExisting(from);
+        var to = Destination(from, destination);
+        if (Directory.Exists(from)) CopyFolder(new DirectoryInfo(from), to);
+        else
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(to)!);
+            File.Copy(from, to, overwrite: false);
+        }
+        journal.Add(ChangeKind.Copy, from, to);
+        return to;
+    }
+
+    /// <summary>Moves or renames a file or folder.</summary>
+    public string Move(string source, string destination)
+    {
+        var from = guard.Movable(source);
+        RequireExisting(from);
+        var to = Destination(from, destination);
+        MoveItem(from, to);
+        journal.Add(ChangeKind.Move, from, to);
+        return to;
+    }
+
+    /// <summary>Sends to the Recycle Bin. Returns false when the user refused.</summary>
+    public bool Recycle(string path)
+    {
+        var target = guard.Movable(path);
+        RequireExisting(target);
+        if (!confirm(target)) return false;
+        bin.Send(target);
+        journal.Add(ChangeKind.Recycle, target);
+        return true;
+    }
+
+    /// <summary>Reverts the latest change that can be reverted. Recycled items are restored from Windows' Recycle Bin.</summary>
+    public string Undo()
+    {
+        var last = journal.Changes.LastOrDefault(c => !c.Undone && c.Kind != ChangeKind.Recycle)
+            ?? throw new FileRefusedException("Rien à annuler.");
+        string done;
+        switch (last.Kind)
+        {
+            case ChangeKind.Move:
+                var from = guard.Movable(last.Destination!);
+                var back = guard.Writable(last.Source);
+                RequireExisting(from);
+                if (Path.Exists(back) && !from.Equals(back, StringComparison.OrdinalIgnoreCase)) throw new FileRefusedException("Annulation impossible, l’emplacement d’origine est occupé : " + back);
+                MoveItem(from, back);
+                done = "Remis à sa place : " + back;
+                break;
+            case ChangeKind.Copy:
+                var copy = guard.Movable(last.Destination!);
+                RequireExisting(copy);
+                if (!confirm(copy)) return "Annulation refusée.";
+                bin.Send(copy);
+                done = "Copie mise à la Corbeille : " + copy;
+                break;
+            default:
+                var folder = guard.Movable(last.Source);
+                if (!Directory.Exists(folder) || Directory.EnumerateFileSystemEntries(folder).Any()) throw new FileRefusedException("Annulation impossible, le dossier n’est plus vide : " + folder);
+                Directory.Delete(folder);
+                done = "Dossier vide retiré : " + folder;
+                break;
+        }
+        journal.MarkUndone(last.Id);
+        return done;
+    }
+
+    // Resolves the destination and refuses anything that would overwrite, recurse or rename by mistake.
+    private string Destination(string from, string destination)
+    {
+        var to = guard.Writable(destination);
+        if (Directory.Exists(to) && !to.Equals(from, StringComparison.OrdinalIgnoreCase)) to = guard.Writable(Path.Combine(to, Path.GetFileName(from)));
+        if (Path.Exists(to) && !to.Equals(from, StringComparison.OrdinalIgnoreCase)) throw new FileRefusedException("La destination existe déjà : " + to);
+        if (to.Equals(from, StringComparison.Ordinal)) throw new FileRefusedException("La source et la destination sont identiques.");
+        // "Into Archive" when Archive does not exist would turn the file into an extension-less file named Archive.
+        if (File.Exists(from) && Path.HasExtension(from) && !Path.HasExtension(to)) throw new FileRefusedException("Le dossier de destination n’existe pas : " + to);
+        if (Directory.Exists(from) && !to.Equals(from, StringComparison.OrdinalIgnoreCase) && PathGuard.IsInside(to, from)) throw new FileRefusedException("Impossible de placer un dossier dans lui-même.");
+        return to;
+    }
+
+    private static void MoveItem(string from, string to)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(to)!);
+        if (from.Equals(to, StringComparison.OrdinalIgnoreCase))
+        {
+            // Change of letter case only.
+            if (Directory.Exists(from)) Directory.Move(from, to); else File.Move(from, to);
+        }
+        else if (Directory.Exists(from)) FileSystem.MoveDirectory(from, to, overwrite: false);
+        else FileSystem.MoveFile(from, to, overwrite: false);
+    }
+
+    // Links found inside a copied folder are not followed: they could lead anywhere.
+    private static void CopyFolder(DirectoryInfo from, string to)
+    {
+        Directory.CreateDirectory(to);
+        foreach (var item in from.EnumerateFileSystemInfos("*", new EnumerationOptions { AttributesToSkip = 0, IgnoreInaccessible = false }))
+        {
+            if (item.LinkTarget is not null) continue;
+            var target = Path.Combine(to, item.Name);
+            if (item is DirectoryInfo sub) CopyFolder(sub, target);
+            else ((FileInfo)item).CopyTo(target, overwrite: false);
+        }
+    }
+
+    private static void RequireExisting(string path)
+    {
+        if (!Path.Exists(path)) throw new FileRefusedException("Introuvable : " + path);
+    }
+
+    private static Entry ToEntry(FileSystemInfo item) => new(item.FullName, item is DirectoryInfo, item is FileInfo f ? f.Length : 0);
+}
