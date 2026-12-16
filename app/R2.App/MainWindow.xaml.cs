@@ -14,6 +14,8 @@ public partial class MainWindow : Window
 {
     private readonly FileEngine _engine;
     private readonly ModelClient _client;
+    private readonly Journal _journal;
+    private readonly LmStudio _studio;
     private readonly DroidVoice _voice = new();
     // Raised when a new sentence replaces the one R2 is saying.
     private int _speech;
@@ -25,12 +27,16 @@ public partial class MainWindow : Window
         InitializeComponent();
         var data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "R2");
         Directory.CreateDirectory(data);
-        _engine = new FileEngine(PathGuard.ForCurrentUser(), new Journal(Path.Combine(data, "journal.json")), new WindowsRecycleBin(), Confirm);
+        _journal = new Journal(Path.Combine(data, "journal.json"));
+        _engine = new FileEngine(PathGuard.ForCurrentUser(), _journal, new WindowsRecycleBin(), Confirm);
         var http = new HttpClient { Timeout = TimeSpan.FromMinutes(3) };
-        _client = new ModelClient(http, Environment.GetEnvironmentVariable("R2_LMS") ?? "http://127.0.0.1:1234",
-            Environment.GetEnvironmentVariable("R2_MODEL") ?? "ministral-3-14b", new FileTools(_engine, UserFolders.SearchRoots), UserFolders.Places);
+        var url = Environment.GetEnvironmentVariable("R2_LMS") ?? "http://127.0.0.1:1234";
+        var model = Environment.GetEnvironmentVariable("R2_MODEL") ?? "ministral-3-14b";
+        _client = new ModelClient(http, url, model, new FileTools(_engine, UserFolders.SearchRoots), UserFolders.Places);
+        _studio = new LmStudio(http, url, model, Environment.GetEnvironmentVariable("R2_LMS_KEY") ?? "ministral-3-14b-instruct-2512");
         Closing += (_, _) => _waiting.ForEach(w => w.TrySetResult(false));
-        Loaded += (_, _) => Input.Focus();
+        // The model is loaded as soon as the window opens, so the first request does not wait.
+        Loaded += async (_, _) => await RunAsync(async () => await EnsureModelAsync() ? "" : ModelMissing);
     }
 
     // Called by the file engine on a worker thread, which waits for the buttons in the chat.
@@ -73,10 +79,36 @@ public partial class MainWindow : Window
         if (text.Length == 0 || !SendButton.IsEnabled) return;
         Input.Clear();
         Add(Line(text), "UserBubble", HorizontalAlignment.Right);
-        await RunAsync(async () => await _client.AskAsync(text));
+        await RunAsync(async () => await EnsureModelAsync() ? await _client.AskAsync(text) : ModelMissing);
     }
 
     private async void OnUndo(object sender, RoutedEventArgs e) => await RunAsync(() => Task.FromResult(_engine.Undo()));
+
+    private string ModelMissing => "HUMEUR: triste\nLe modèle n’est pas disponible. Ouvre LM Studio et vérifie que Ministral est téléchargé.\n" + _studio.LastError;
+
+    private async Task<bool> EnsureModelAsync()
+    {
+        if (await _studio.IsReadyAsync()) return true;
+        await Dispatcher.InvokeAsync(() => Busy.Text = "R2 démarre LM Studio et charge le modèle, patiente…");
+        var ready = await _studio.EnsureAsync();
+        await Dispatcher.InvokeAsync(() => Busy.Text = "R2 réfléchit…");
+        return ready;
+    }
+
+    // The latest changes, shown in the chat like everything else.
+    private void OnJournal(object sender, RoutedEventArgs e)
+    {
+        static string Describe(Change c) => c.At.ToLocalTime().ToString("dd/MM HH:mm") + "  " + c.Kind switch
+        {
+            ChangeKind.CreateFolder => "Dossier créé : " + c.Source,
+            ChangeKind.CreateFile => "Fichier créé : " + c.Source,
+            ChangeKind.Copy => "Copié : " + c.Source + " → " + c.Destination,
+            ChangeKind.Move => "Déplacé : " + c.Source + " → " + c.Destination,
+            _ => "Mis à la Corbeille : " + c.Source
+        } + (c.Undone ? "  (annulé)" : "");
+        var lines = _journal.Changes.TakeLast(15).Reverse().Select(Describe).ToList();
+        Add(Line(lines.Count == 0 ? "Journal vide." : "Dernières actions :\n" + string.Join('\n', lines)), "R2Bubble", HorizontalAlignment.Left);
+    }
 
     private void OnMute(object sender, RoutedEventArgs e)
     {

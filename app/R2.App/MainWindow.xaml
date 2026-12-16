@@ -11,6 +11,7 @@
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
             <Button x:Name="NewButton" DockPanel.Dock="Right" Content="Nouvelle conversation" Click="OnNew" />
             <Button x:Name="MuteButton" DockPanel.Dock="Right" Content="Couper le son" Margin="0,0,8,0" Click="OnMute" />
+            <Button x:Name="JournalButton" DockPanel.Dock="Right" Content="Journal" Margin="0,0,8,0" Click="OnJournal" />
             <Button x:Name="UndoButton" DockPanel.Dock="Right" Content="Annuler l’action" Margin="0,0,8,0" Click="OnUndo" />
             <TextBlock Text="R2" FontSize="24" FontWeight="Bold" Foreground="{StaticResource Holo}" VerticalAlignment="Center" />
         </DockPanel>
@@ -20,7 +21,7 @@
             <TextBox x:Name="Input" AutomationProperties.Name="Message" KeyDown="OnKey" />
         </DockPanel>
 
-        <TextBlock x:Name="Busy" DockPanel.Dock="Bottom" Text="R2 réfléchit…" Margin="2,8,0,0"
+        <TextBlock x:Name="Busy" DockPanel.Dock="Bottom" Text="R2 réfléchit…" TextWrapping="Wrap" Margin="2,8,0,0"
                    Foreground="{StaticResource Holo}" Visibility="Collapsed" />
 
         <!-- Room for the wave. -->
