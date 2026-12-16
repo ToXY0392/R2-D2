@@ -1,5 +1,9 @@
 using System.IO.Compression;
 using R2.Core;
+using UglyToad.PdfPig.Content;
+using UglyToad.PdfPig.Core;
+using UglyToad.PdfPig.Fonts.Standard14Fonts;
+using UglyToad.PdfPig.Writer;
 using Xunit;
 
 namespace R2.Core.Tests;
@@ -40,6 +44,25 @@ public sealed class DocumentReaderTests : IDisposable
             ("xl/sharedStrings.xml", """<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><si><t>pain</t></si></sst>"""),
             ("xl/worksheets/sheet1.xml", """<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row><c t="s"><v>0</v></c><c><v>2</v></c></row></sheetData></worksheet>"""));
         Assert.Equal("Feuille : Courses\npain\t2", DocumentReader.Read(path, 100));
+    }
+
+    [Fact]
+    public void Pdf_words_are_read()
+    {
+        var builder = new PdfDocumentBuilder();
+        var page = builder.AddPage(PageSize.A4);
+        page.AddText("Facture du mois", 12, new PdfPoint(50, 700), builder.AddStandard14Font(Standard14Font.Helvetica));
+        var path = Path.Combine(_zone, "a.pdf");
+        File.WriteAllBytes(path, builder.Build());
+        Assert.Equal("Facture du mois", DocumentReader.Read(path, 100));
+    }
+
+    [Fact]
+    public void A_damaged_pdf_is_refused()
+    {
+        var path = Path.Combine(_zone, "x.pdf");
+        File.WriteAllText(path, "pas un PDF");
+        Assert.Throws<FileRefusedException>(() => DocumentReader.Read(path, 100));
     }
 
     [Theory]

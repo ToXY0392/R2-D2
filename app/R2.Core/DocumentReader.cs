@@ -2,10 +2,11 @@ using System.IO.Compression;
 using System.Text;
 using System.Xml;
 using System.Xml.Linq;
+using UglyToad.PdfPig;
 
 namespace R2.Core;
 
-/// <summary>Text of a DOCX or XLSX document, read without Office and without running anything in it.</summary>
+/// <summary>Text of a PDF, DOCX or XLSX document, read without Office and without running anything in it.</summary>
 public static class DocumentReader
 {
     private const long MaxFileBytes = 20 * 1024 * 1024;
@@ -18,6 +19,7 @@ public static class DocumentReader
     public static string Read(string path, int limit)
     {
         if (new FileInfo(path).Length > MaxFileBytes) throw new FileRefusedException("Document trop volumineux : limite de 20 Mo.");
+        if (Path.GetExtension(path).Equals(".pdf", StringComparison.OrdinalIgnoreCase)) return ReadPdf(path, limit);
         try
         {
             using var zip = ZipFile.OpenRead(path);
@@ -30,6 +32,27 @@ public static class DocumentReader
         {
             throw new FileRefusedException("Document illisible ou abîmé.");
         }
+    }
+
+    private static string ReadPdf(string path, int limit)
+    {
+        var text = new StringBuilder();
+        try
+        {
+            using var pdf = PdfDocument.Open(path);
+            foreach (var page in pdf.GetPages())
+            {
+                text.AppendJoin(' ', page.GetWords().Select(w => w.Text)).Append('\n');
+                if (text.Length > limit) break;
+            }
+        }
+        // The library raises many exception types on a damaged or protected file.
+        catch (Exception e) when (e is not OutOfMemoryException)
+        {
+            throw new FileRefusedException("PDF illisible, abîmé ou protégé par un mot de passe.");
+        }
+        if (string.IsNullOrWhiteSpace(text.ToString())) return "(Aucun texte : ce PDF ne contient que des images.)";
+        return text.Length > limit ? text.ToString(0, limit) + "\n…(tronqué)" : text.ToString().TrimEnd();
     }
 
     private static void ReadWord(ZipArchive zip, StringBuilder text, int limit)
