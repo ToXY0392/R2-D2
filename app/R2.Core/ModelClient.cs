@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
@@ -8,11 +9,11 @@ namespace R2.Core;
 public sealed partial class ModelClient(HttpClient http, string baseUrl, string model, FileTools tools, IReadOnlyDictionary<string, string> places)
 {
     private const string Persona = """
-        Tu es R2, assistant calme et efficace pour Windows. Réponds en français, avec gentillesse : jamais moqueur, agressif ni insistant.
+        Tu es R2-D2, assistant calme et efficace pour Windows. Réponds en français, avec gentillesse : jamais moqueur, agressif ni insistant.
         Réponds exactement à la demande, puis arrête-toi. Sois bref : une à trois phrases.
         Ne pose AUCUNE question, sauf s’il manque une information indispensable.
         N’affirme jamais qu’une action est faite sans l’avoir réellement effectuée.
-        Pas d’onomatopées ni de didascalies. Humeur au choix : joie, fier, curieux, triste, chuchote.
+        Jamais d’onomatopées (bip, boup), de didascalies ni d’emoji : uniquement des mots. Humeur au choix : joie, fier, curieux, triste, chuchote.
         FORMAT STRICT, sans JSON ni Markdown :
         Ligne 1 : HUMEUR: <une humeur>
         Lignes suivantes : une phrase par ligne, 110 caractères maximum chacune.
@@ -35,9 +36,9 @@ public sealed partial class ModelClient(HttpClient http, string baseUrl, string 
             Message("assistant", "HUMEUR: curieux\nCompris.")
         };
         foreach (var (role, content) in _history.TakeLast(12)) messages.Add((JsonNode)Message(role, content));
-        messages.Add((JsonNode)Message("user", text));
-
         var asked = NameResolver.Flat(text);
+        messages.Add((JsonNode)Message("user", AboutTime().IsMatch(asked) ? text + Today() : text));
+
         var reply = new StringBuilder();
         bool acted = false, nudged = false;
         var forcedRound = -1;
@@ -75,6 +76,10 @@ public sealed partial class ModelClient(HttpClient http, string baseUrl, string 
         return reply.ToString();
     }
 
+    // The model has no clock: without this it answers with the year of its training.
+    // It is only added to questions about time: on file requests it made the model pick its tools less well.
+    private static string Today() => "\nNOUS SOMMES LE " + DateTime.Now.ToString("dddd d MMMM yyyy, HH:mm", CultureInfo.GetCultureInfo("fr-FR")) + ".";
+
     private string Forbidden()
     {
         var off = new List<string>();
@@ -111,6 +116,9 @@ public sealed partial class ModelClient(HttpClient http, string baseUrl, string 
 
     [GeneratedRegex(@"(^|, )(deplace|copie|renomme|cree|supprime|mets|range|fais une copie)\b")]
     private static partial Regex ActionAsked();
+
+    [GeneratedRegex(@"\b(date|jour|heure|mois|annee|semaine|aujourd'hui|demain|hier|quand|age)\b")]
+    private static partial Regex AboutTime();
 
     [GeneratedRegex(@"\b(supprime|corbeille|jette)")]
     private static partial Regex Recycling();

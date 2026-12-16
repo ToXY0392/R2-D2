@@ -27,7 +27,7 @@
 | **Sécurité** | Dossiers autorisés, aucun écrasement silencieux, suppression confirmée vers la Corbeille, journal avec annulation |
 | **Interface** | Fenêtre Windows 11, voix et clavier, bips synthétisés de R2 |
 
-*Première base viable. Pas encore d’installeur : voir [Essayer depuis le code](#-essayer-depuis-le-code).*
+*Base viable avec son interface console. Pas encore de téléchargement : voir [Essayer depuis le code](#-essayer-depuis-le-code).*
 
 ---
 
@@ -39,12 +39,13 @@ Une **application Windows 11 en C#** où un petit droïde **gère tes fichiers**
 - 🛡️ **Permissions** — au premier lancement, tu coches ce que R2 a le droit de faire : lire, modifier, Corbeille. Seule la lecture est cochée au départ. La suppression te demande ton accord dans la conversation ; les changements sont journalisés et peuvent être annulés.
 - 🎙️ **Voix** — écoute continue, transcrite sur ton PC.
 - 🔊 **Toujours R2** — bips synthétisés, sous-titres en français, champ d’étoiles et onde holographique.
+- 🖥️ **Interface console** — animation de démarrage, panneaux holographiques à coins coupés, menu coulissant qui contient les réglages, et une carte qui montre ce que fait R2 : en veille, réception, calcul en cours, transmission.
 
 ⚠️ Une fois « créer, déplacer, renommer, copier » coché, R2 le fait **sans demander**. Une phrase mal comprise peut placer un fichier au mauvais endroit ; « Annuler l’action » le remet en place.
 
 ## ✦ Essayer depuis le code
 
-Il n’y a **pas encore de téléchargement ni d’installeur**. Il faut Windows 11 x64, [Git](https://git-scm.com/), le [SDK .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0) et [LM Studio](https://lmstudio.ai/) (à ouvrir une fois) avec **Ministral 3 14B Instruct 2512** (environ 9,6 Go). Le modèle vocal ci-dessous pèse environ 550 Mo.
+Il n’y a **pas encore de téléchargement**. Il faut Windows 11 x64, [Git](https://git-scm.com/), le [SDK .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0) et [LM Studio](https://lmstudio.ai/) (à ouvrir une fois) avec **Ministral 3 14B Instruct 2512** (environ 9,6 Go). Le modèle vocal ci-dessous pèse environ 550 Mo.
 
 ```powershell
 git clone https://github.com/ToXY0392/R2-D2.git
@@ -55,7 +56,7 @@ dotnet publish app/R2.App -c Release -o "$env:LOCALAPPDATA\R2\app"
 & "$env:LOCALAPPDATA\R2\app\R2.exe"
 ```
 
-R2 démarre lui-même le serveur de LM Studio et charge le modèle. Ces étapes n’ont pas été essayées sur un PC neuf.
+`installer\build.ps1` fabrique un installeur par utilisateur, `installer\out\R2-Setup.exe` (il faut [Inno Setup 6](https://jrsoftware.org/isinfo.php)). R2 démarre lui-même le serveur de LM Studio et charge le modèle. Ces étapes n’ont pas été essayées sur un PC neuf.
 
 ## ✦ Où on en est
 
@@ -65,7 +66,8 @@ R2 démarre lui-même le serveur de LM Studio et charge le modèle. Ces étapes 
 | 3 | Fenêtre avec le visuel et les bips de R2, lecture de documents | ✅ |
 | 4 | Transcription vocale locale | ✅ |
 | 5 | Permissions et écran de première utilisation | ✅ |
-| 6 | Installeur pour un PC neuf | ⏳ ensuite |
+| 6 | Installeur et téléchargement des modèles (écrits ; pas essayés sur un PC neuf) | ⏳ |
+| UI | Interface console | ✅ |
 
 Au dernier passage, 24 phrases d’essai sur 25 ont réussi avec le vrai modèle ; 20 d’entre elles ont servi au réglage. Détails : [plan](docs/PLAN-windows-app.md) (en anglais) · [roadmap](ROADMAP.fr.md) · [cahier des charges](SPECIFICATIONS.fr.md) · [application](app/README.md) (en anglais).
 

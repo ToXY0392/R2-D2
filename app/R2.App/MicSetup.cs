@@ -45,7 +45,7 @@ public sealed class MicSetup : StackPanel, IDisposable
         all.Click += (_, _) => _read.IsChecked = _write.IsChecked = _recycle.IsChecked = true;
         var privacy = new Button { Content = "Confidentialité du micro (Windows)", Margin = new Thickness(0, 8, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
         privacy.Click += (_, _) => Process.Start(new ProcessStartInfo("ms-settings:privacy-microphone") { UseShellExecute = true });
-        Children.Add(Text("Ce que R2 a le droit de faire"));
+        Children.Add(Text("Ce que R2-D2 a le droit de faire"));
         Children.Add(_read);
         Children.Add(_write);
         Children.Add(_recycle);

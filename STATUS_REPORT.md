@@ -4,9 +4,9 @@
 
 ## Direction
 
-Rewrite as a stable Windows 11 application in C# / .NET 10 (WPF), with Ministral 3 14B: [docs/PLAN-windows-app.md](docs/PLAN-windows-app.md). **Steps 0 to 5 are done**, the first viable base: file engine, model, window, document reading, continuous local speech-to-text, permission boxes and first-run screen (`app/`, `dotnet test app/R2.slnx`, 52 tests). Sentence bench (`dotnet run --project app/R2.Cli -- bench`): 24/25 on the last run; 20 of the sentences were used for tuning. Next: the installer (step 6).
+Rewrite as a stable Windows 11 application in C# / .NET 10 (WPF), with Ministral 3 14B: [docs/PLAN-windows-app.md](docs/PLAN-windows-app.md). **Steps 0 to 5 and the console interface are done**: file engine, model, window, document reading, continuous local speech-to-text, permission boxes and first-run screen, holographic panels, menu drawer and start-up animation (`app/`, `dotnet test app/R2.slnx`, 62 tests). Sentence bench (`dotnet run --project app/R2.Cli -- bench`): 24/25 on the last run; 20 of the sentences were used for tuning. Step 6, the installer, is built (`installer/build.ps1`); next: try it on a clean PC.
 
-Known limits of the new app: an ambiguous sentence ("I want to find note.txt in Archive without removing it") only searches instead of copying; no installer yet, so another PC needs the .NET 10 SDK, LM Studio and both models; the undo button and the Recycle Bin acceptance button have not been clicked in tests.
+Known limits of the new app: an ambiguous sentence ("I want to find note.txt in Archive without removing it") only searches instead of copying; the installer has not succeeded on a clean PC and no release is published for download; the undo button, the Recycle Bin acceptance button and most motion of the new interface have not been clicked in tests; the small-window layout is barely checked. The date is given to the model only with questions about time, because on file requests it lowered the bench.
 
 ## Current draft
 

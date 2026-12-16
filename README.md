@@ -27,7 +27,7 @@
 | **Safety** | Allowed folders, no silent overwrite, confirmed deletion to the Recycle Bin, undo journal |
 | **Interface** | Windows 11 window, voice and keyboard, R2's synthesized beeps |
 
-*First viable base. No installer yet: see [Try it from the code](#-try-it-from-the-code).*
+*Viable base with its console interface. No download yet: see [Try it from the code](#-try-it-from-the-code).*
 
 ---
 
@@ -39,12 +39,13 @@ A **Windows 11 application in C#** where a small droid **manages your files**. E
 - 🛡️ **Permissions** — on first launch you tick what R2 may do: read, change, Recycle Bin. Only reading is ticked at first. Deleting asks you inside the chat; changes are journaled and can be undone.
 - 🎙️ **Voice** — continuous listening, transcribed on your PC (in French).
 - 🔊 **Still R2** — synthesized beeps, French subtitles, starfield and holographic wave.
+- 🖥️ **Console interface** — start-up animation, cut-corner holographic panels, a sliding menu that holds the settings, and a card that shows what R2 is doing: standby, reception, computing, transmission.
 
 ⚠️ Once "create, move, rename, copy" is ticked, R2 does it **without asking**. A badly understood sentence can put a file in the wrong place; "Annuler l’action" takes it back.
 
 ## ✦ Try it from the code
 
-There is **no download or installer yet**. You need Windows 11 x64, [Git](https://git-scm.com/), the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), and [LM Studio](https://lmstudio.ai/) (open it once) with **Ministral 3 14B Instruct 2512** (about 9.6 GB). The speech model below is about 550 MB.
+There is **no download yet**. You need Windows 11 x64, [Git](https://git-scm.com/), the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), and [LM Studio](https://lmstudio.ai/) (open it once) with **Ministral 3 14B Instruct 2512** (about 9.6 GB). The speech model below is about 550 MB.
 
 ```powershell
 git clone https://github.com/ToXY0392/R2-D2.git
@@ -55,7 +56,7 @@ dotnet publish app/R2.App -c Release -o "$env:LOCALAPPDATA\R2\app"
 & "$env:LOCALAPPDATA\R2\app\R2.exe"
 ```
 
-R2 starts LM Studio's server and loads the model itself. These steps have not been tried on a clean PC.
+`installer\build.ps1` builds a per-user installer, `installer\out\R2-Setup.exe` (needs [Inno Setup 6](https://jrsoftware.org/isinfo.php)). R2 starts LM Studio's server and loads the model itself. These steps have not been tried on a clean PC.
 
 ## ✦ Where it stands
 
@@ -65,7 +66,8 @@ R2 starts LM Studio's server and loads the model itself. These steps have not be
 | 3 | Window with R2's look, beeps, document reading | ✅ |
 | 4 | Local speech-to-text | ✅ |
 | 5 | Permissions and first-run screen | ✅ |
-| 6 | Installer for a clean PC | ⏳ next |
+| 6 | Installer and model downloads (built; not tried on a clean PC) | ⏳ |
+| UI | Console interface | ✅ |
 
 On the last run, 24 of 25 test sentences succeeded on the real model; 20 of them were used for tuning. Details: [plan](docs/PLAN-windows-app.md) · [roadmap](ROADMAP.md) · [specifications](SPECIFICATIONS.md) · [app](app/README.md).
 
