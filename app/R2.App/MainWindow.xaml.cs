@@ -19,6 +19,9 @@ public partial class MainWindow : Window
     private readonly DroidVoice _voice = new();
     // Raised when a new sentence replaces the one R2 is saying.
     private int _speech;
+    private Microphone? _microphone;
+    private Transcriber? _transcriber;
+    private bool _working, _speaking;
     // Confirmations shown in the chat and not answered yet.
     private readonly List<TaskCompletionSource<bool>> _waiting = [];
 
@@ -34,7 +37,11 @@ public partial class MainWindow : Window
         var model = Environment.GetEnvironmentVariable("R2_MODEL") ?? "ministral-3-14b";
         _client = new ModelClient(http, url, model, new FileTools(_engine, UserFolders.SearchRoots), UserFolders.Places);
         _studio = new LmStudio(http, url, model, Environment.GetEnvironmentVariable("R2_LMS_KEY") ?? "ministral-3-14b-instruct-2512");
-        Closing += (_, _) => _waiting.ForEach(w => w.TrySetResult(false));
+        Closing += (_, _) =>
+        {
+            _waiting.ForEach(w => w.TrySetResult(false));
+            _microphone?.Dispose();
+        };
         // The model is loaded as soon as the window opens, so the first request does not wait.
         Loaded += async (_, _) => await RunAsync(async () => await EnsureModelAsync() ? "" : ModelMissing);
     }
@@ -110,6 +117,66 @@ public partial class MainWindow : Window
         Add(Line(lines.Count == 0 ? "Journal vide." : "Dernières actions :\n" + string.Join('\n', lines)), "R2Bubble", HorizontalAlignment.Left);
     }
 
+    // The button switches continuous listening on and off.
+    private async void OnListen(object sender, RoutedEventArgs e)
+    {
+        if (_microphone is not null)
+        {
+            _microphone.Dispose();
+            _microphone = null;
+            ListenButton.Content = "Écouter";
+            return;
+        }
+        ListenButton.IsEnabled = false;
+        ListenButton.Content = "Préparation…";
+        try
+        {
+            _transcriber ??= await Task.Run(() => new Transcriber(Transcriber.DefaultModel));
+            var microphone = new Microphone { Deaf = _working || _speaking };
+            microphone.Heard += samples => Dispatcher.InvokeAsync(() => OnHeardAsync(microphone, samples));
+            microphone.Start();
+            _microphone = microphone;
+            ListenButton.Content = "J’écoute (arrêter)";
+        }
+        // The audio and speech libraries raise their own exception types: any failure is shown.
+        catch (Exception error)
+        {
+            ListenButton.Content = "Écouter";
+            Add(Line("Écoute impossible : " + error.Message), "R2Bubble", HorizontalAlignment.Left, "Yellow");
+        }
+        finally
+        {
+            ListenButton.IsEnabled = true;
+        }
+    }
+
+    private async Task OnHeardAsync(Microphone microphone, float[] samples)
+    {
+        if (microphone != _microphone || _working) return;
+        microphone.Deaf = true;
+        try
+        {
+            var text = await Task.Run(() => _transcriber!.TranscribeAsync(samples));
+            if (text.Length == 0 || microphone != _microphone || _working) return;
+            Add(Line(text), "UserBubble", HorizontalAlignment.Right);
+            await RunAsync(async () => await EnsureModelAsync() ? await _client.AskAsync(text) : ModelMissing);
+        }
+        catch (Exception error)
+        {
+            Add(Line("Transcription impossible : " + error.Message), "R2Bubble", HorizontalAlignment.Left, "Yellow");
+        }
+        finally
+        {
+            Hearing();
+        }
+    }
+
+    // R2 does not listen to itself.
+    private void Hearing()
+    {
+        if (_microphone is not null) _microphone.Deaf = _working || _speaking;
+    }
+
     private void OnMute(object sender, RoutedEventArgs e)
     {
         _voice.Muted = !_voice.Muted;
@@ -154,6 +221,8 @@ public partial class MainWindow : Window
     private void SetBusy(bool busy)
     {
         SendButton.IsEnabled = UndoButton.IsEnabled = NewButton.IsEnabled = !busy;
+        _working = busy;
+        Hearing();
         Busy.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
         if (!busy) Input.Focus();
     }
@@ -180,6 +249,8 @@ public partial class MainWindow : Window
     private async Task SayAsync(string reply)
     {
         var speech = ++_speech;
+        _speaking = true;
+        Hearing();
         var found = Regex.Match(reply, @"HUMEUR\s*:\s*(\w+)");
         var mood = DroidVoice.Of(found.Success ? NameResolver.Flat(found.Groups[1].Value) : "curieux");
         // Markdown marks are not rendered.
@@ -202,5 +273,11 @@ public partial class MainWindow : Window
                 if (speech == _speech) await Task.Delay(pause);
             }
         }
+        if (speech != _speech) return;
+        // Leave the last beep and its echo fade before listening again.
+        await Task.Delay(600);
+        if (speech != _speech) return;
+        _speaking = false;
+        Hearing();
     }
 }

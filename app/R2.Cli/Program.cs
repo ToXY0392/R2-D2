@@ -11,6 +11,18 @@ using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(3) };
 var places = UserFolders.Places.ToDictionary();
 var roots = UserFolders.SearchRoots.ToList();
 
+if (args is ["entendre", var wav])
+{
+    // Transcribes a 16 kHz mono 16-bit WAV file, to check the speech model.
+    var bytes = File.ReadAllBytes(wav);
+    var start = bytes.AsSpan().IndexOf("data"u8) + 8;
+    var samples = Enumerable.Range(0, (bytes.Length - start) / 2).Select(i => BitConverter.ToInt16(bytes, start + i * 2) / 32768f).ToArray();
+    using var transcriber = new Transcriber(Transcriber.DefaultModel);
+    var watch = System.Diagnostics.Stopwatch.StartNew();
+    var heard = await transcriber.TranscribeAsync(samples);
+    Console.WriteLine($"{heard}\n{samples.Length / 16000.0:0.0} s de son, transcrit en {watch.Elapsed.TotalSeconds:0.0} s");
+    return 0;
+}
 if (args is ["bench"]) return await Bench.RunAsync(http, url, model, places, roots);
 
 var data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "R2");
