@@ -9,8 +9,10 @@
 | Create folders and text files, move, rename, copy; never overwrites | Change |
 | Send to the Recycle Bin, confirmed inside the chat | Recycle Bin |
 | Journal and undo | — |
+| Progress bar in the conversation for long copies and moves, with a stop button | — |
+| File explorer in the menu (work in progress): browse drives and sticks, open, copy, move, rename, Recycle Bin, drag and drop | the user’s own clicks |
 
-Lore, achievements, USB watch, the drive list and the Mini Explorer exist only in the draft. Plan: [docs/PLAN-windows-app.md](docs/PLAN-windows-app.md).
+Lore, achievements and the USB announcements exist only in the draft. Plan: [docs/PLAN-windows-app.md](docs/PLAN-windows-app.md).
 
 ## The draft
 

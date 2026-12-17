@@ -1,6 +1,6 @@
 # R2 for Windows 11 — project plan
 
-> Date: 2026-12-16 · Status: steps 0 to 5 and the console interface done ([app/](../app/README.md)). Next: the rest of reliability (#117), then the file explorer (step 7). Step 6 (installer, which does not download the small preview model yet) is built and postponed: no other PC to try it on. Ministral 3 14B kept.
+> Date: 2026-12-17 · Status: steps 0 to 5, the console interface and reliability done ([app/](../app/README.md)). **Step 7, the file explorer, is a work in progress**: first version of 7a and 7b delivered; design, 7c and 7d to do. Step 6 (installer, which does not download the small preview model yet) is built and postponed: no other PC to try it on. Ministral 3 14B kept.
 
 ## Goal
 
@@ -36,15 +36,16 @@ A stable Windows 11 application: R2 manages your files. The current JavaScript a
 
 - One shape everywhere: cut corners, a blue line doubled by a yellow one (panels, keys, cards).
 - A card on the right holds the wave and says what R2 is doing: EN VEILLE, RÉCEPTION, CALCUL EN COURS, TRANSMISSION.
-- The menu is a drawer sliding from the left; the settings are its second page.
+- The menu is a drawer sliding from the left; the settings and the file explorer are other pages of it.
+- A long copy or move shows a yellow segmented bar in the conversation, without a card, and on the console card.
 - R2 starts on his own with a short animation; a click or a key skips it. Windows' "show animations" setting turns the motion off.
 
 ## Order from now on
 
 Step numbers are names, not the order.
 
-1. **Reliability.** The application compares the reply with the actions really done, so R2 cannot claim one that did not happen (done, #139). Still open: a bench with the owner's real sentences (#117).
-2. **Step 7**, the file explorer: 7a, 7b, then 7c, 7d.
+1. **Reliability.** Done: the application compares the reply with the actions really done (#139); a [bench](bench/README.md) with the owner's real sentences (#117).
+2. **Step 7**, the file explorer, in progress: 7a and 7b (first version), then 7c, 7d.
 3. Everyday speech, then R2 and Windows.
 4. More powers, then automations and memory.
 5. **Step 6**, much later: try the installer on a clean PC, then publish it.
@@ -63,10 +64,12 @@ A real explorer in the console style, opened from the menu, working without the 
 
 | Part | Content |
 |---|---|
-| 7a Browse | Drives and USB sticks, quick access (Desktop, Documents, Downloads, Pictures), folder tree, address bar, back, forward, up; list and icon views, sorting; live refresh when the disk changes |
-| 7b Act | Open with the default program; new folder, copy, cut, paste, rename, move, Recycle Bin, undo; several items at once; drag and drop; context menu; keyboard shortcuts; progress and cancel on long copies |
+| 7a Browse (first version) | Drives and USB sticks, quick access (Desktop, Documents, Downloads, Pictures), folder tree, address bar, back, forward, up; list and icon views, sorting; live refresh when the disk changes |
+| 7b Act (first version) | Open with the default program; new folder, copy, cut, paste, rename, move, Recycle Bin, undo; several items at once; drag and drop; context menu; keyboard shortcuts; progress and cancel on long copies |
 | 7c Find and see | Search by name, type and date; preview of text, images, PDF, DOCX and XLSX; properties (size, dates, path); hidden items on demand; ZIP: open, extract, compress |
 | 7d With R2 | "Ask R2" on a selection ("sort these", "what is in this one?"); R2 shows what he found or changed in the explorer |
+
+Where 7a and 7b stand: the explorer lives in the drawer; hidden and dot items are not shown; a pasted or dropped item with a taken name becomes "name (2)"; drives other than the system one are re-read every 2 s instead of watched, so that a stick can be ejected. Appearance and layout are to be reviewed with the owner.
 
 Rules: nothing is overwritten without asking; deletion goes to the Recycle Bin after confirmation and is refused on drives without one; system folders are read-only. The permission boxes limit what the **model** may do, not the user's own clicks. Network paths stay refused until studied.
 

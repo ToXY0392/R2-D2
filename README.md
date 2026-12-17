@@ -47,6 +47,8 @@
 A **Windows 11 application in C#** where a small droid **manages your files**. Everything runs on your PC.
 
 - 🗂️ **Files** — list, search, read (text, PDF, DOCX, XLSX), create, copy, move, rename. The application finds the real files from the names you say.
+- 🧭 **File explorer (work in progress)** — in the menu: drives and USB sticks, folder tree, list and icons, open, copy, move, rename, Recycle Bin, undo, drag and drop. It works without the model. Its design, search, preview and "Ask R2" are still to come.
+- 📊 **Progress** — a long copy or move shows a yellow bar in the conversation, with a button to stop it.
 - 🛡️ **Permissions** — on first launch you tick what R2 may do: read, change, Recycle Bin. Only reading is ticked at first. Deleting asks you inside the chat; changes are journaled and can be undone.
 - 🎙️ **Voice** — click the microphone, speak, click again to send. Your sentence appears as you say it, transcribed on your PC (in French).
 - 🔊 **Still R2** — synthesized beeps, French subtitles, starfield and holographic wave.
@@ -93,11 +95,11 @@ dotnet publish app/R2.App -c Release -o "$env:LOCALAPPDATA\R2\app"
 | 4 | Local speech-to-text | ![DONE](https://img.shields.io/badge/-DONE-6fd8ff?style=flat-square) |
 | 5 | Permissions and first-run screen | ![DONE](https://img.shields.io/badge/-DONE-6fd8ff?style=flat-square) |
 | UI | Console interface | ![DONE](https://img.shields.io/badge/-DONE-6fd8ff?style=flat-square) |
-| — | Reliability: no action claimed that was not done (done); bench with real sentences | ![NEXT](https://img.shields.io/badge/-NEXT-ffe066?style=flat-square) |
-| 7 | Complete file explorer | ![PLANNED](https://img.shields.io/badge/-PLANNED-ff4a3d?style=flat-square) |
+| — | Reliability: no action claimed that was not done; a bench with real sentences | ![DONE](https://img.shields.io/badge/-DONE-6fd8ff?style=flat-square) |
+| 7 | Complete file explorer: browsing and actions work, the rest is to come | ![IN PROGRESS](https://img.shields.io/badge/-IN%20PROGRESS-ffe066?style=flat-square) |
 | 6 | Installer and model downloads (built; not tried on a clean PC) | ![TO TRY](https://img.shields.io/badge/-TO%20TRY-ffe066?style=flat-square) |
 
-On the last run, 24 of 25 test sentences succeeded on the real model; 20 of them were used for tuning. Details: [plan](docs/PLAN-windows-app.md) · [roadmap](ROADMAP.md) · [specifications](SPECIFICATIONS.md) · [app](app/README.md).
+On the last run, 34 of 40 test sentences succeeded on the real model; 10 of them were used for tuning, 15 are the owner’s own wordings. Details: [bench](docs/bench/README.md) · [plan](docs/PLAN-windows-app.md) · [roadmap](ROADMAP.md) · [specifications](SPECIFICATIONS.md) · [app](app/README.md).
 
 <img src="docs/assets/divider.svg" alt="" width="100%">
 
@@ -120,7 +122,7 @@ The installer downloads Node.js, LM Studio, the model (9.6 GB) and a Star Wars e
 
 ## ⬢ Data bank · Docs
 
-[AGENTS.md](AGENTS.md) for AI agents · [SKILLS.md](SKILLS.md) what R2 can do · [STATUS_REPORT.md](STATUS_REPORT.md) current state
+[AGENTS.md](AGENTS.md) for AI agents · [SKILLS.md](SKILLS.md) what R2 can do · [sentence bench](docs/bench/README.md) · [STATUS_REPORT.md](STATUS_REPORT.md) current state
 
 ---
 

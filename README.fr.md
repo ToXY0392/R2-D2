@@ -47,6 +47,8 @@
 Une **application Windows 11 en C#** où un petit droïde **gère tes fichiers**. Tout reste sur ton PC.
 
 - 🗂️ **Fichiers** — lister, chercher, lire (texte, PDF, DOCX, XLSX), créer, copier, déplacer, renommer. L’application trouve les vrais fichiers à partir des noms que tu dis.
+- 🧭 **Explorateur de fichiers (en chantier)** — dans le menu : lecteurs et clés USB, arbre des dossiers, liste et icônes, ouvrir, copier, déplacer, renommer, Corbeille, annuler, glisser-déposer. Il fonctionne sans le modèle. Son design, la recherche, l’aperçu et « Demander à R2 » restent à venir.
+- 📊 **Avancement** — une copie ou un déplacement long affiche une barre jaune dans la conversation, avec un bouton pour l’arrêter.
 - 🛡️ **Permissions** — au premier lancement, tu coches ce que R2 a le droit de faire : lire, modifier, Corbeille. Seule la lecture est cochée au départ. La suppression te demande ton accord dans la conversation ; les changements sont journalisés et peuvent être annulés.
 - 🎙️ **Voix** — clique sur le micro, parle, reclique pour envoyer. Ta phrase s’écrit pendant que tu la dis, transcrite sur ton PC.
 - 🔊 **Toujours R2** — bips synthétisés, sous-titres en français, champ d’étoiles et onde holographique.
@@ -93,11 +95,11 @@ dotnet publish app/R2.App -c Release -o "$env:LOCALAPPDATA\R2\app"
 | 4 | Transcription vocale locale | ![FAIT](https://img.shields.io/badge/-FAIT-6fd8ff?style=flat-square) |
 | 5 | Permissions et écran de première utilisation | ![FAIT](https://img.shields.io/badge/-FAIT-6fd8ff?style=flat-square) |
 | UI | Interface console | ![FAIT](https://img.shields.io/badge/-FAIT-6fd8ff?style=flat-square) |
-| — | Fiabilité : aucune action annoncée sans être faite (fait) ; banc avec de vraies phrases | ![ENSUITE](https://img.shields.io/badge/-ENSUITE-ffe066?style=flat-square) |
-| 7 | Explorateur de fichiers complet | ![PRÉVU](https://img.shields.io/badge/-PR%C3%89VU-ff4a3d?style=flat-square) |
+| — | Fiabilité : aucune action annoncée sans être faite ; banc avec de vraies phrases | ![FAIT](https://img.shields.io/badge/-FAIT-6fd8ff?style=flat-square) |
+| 7 | Explorateur de fichiers complet : parcourir et agir fonctionnent, le reste est à venir | ![EN CHANTIER](https://img.shields.io/badge/-EN%20CHANTIER-ffe066?style=flat-square) |
 | 6 | Installeur et téléchargement des modèles (écrits ; pas essayés sur un PC neuf) | ![À ESSAYER](https://img.shields.io/badge/-%C3%80%20ESSAYER-ffe066?style=flat-square) |
 
-Au dernier passage, 24 phrases d’essai sur 25 ont réussi avec le vrai modèle ; 20 d’entre elles ont servi au réglage. Détails : [plan](docs/PLAN-windows-app.md) (en anglais) · [roadmap](ROADMAP.fr.md) · [cahier des charges](SPECIFICATIONS.fr.md) · [application](app/README.md) (en anglais).
+Au dernier passage, 34 phrases d’essai sur 40 ont réussi avec le vrai modèle ; 10 d’entre elles ont servi au réglage, 15 sont les formulations du propriétaire. Détails : [banc](docs/bench/README.md) (en anglais) · [plan](docs/PLAN-windows-app.md) (en anglais) · [roadmap](ROADMAP.fr.md) · [cahier des charges](SPECIFICATIONS.fr.md) · [application](app/README.md) (en anglais).
 
 <img src="docs/assets/divider.svg" alt="" width="100%">
 

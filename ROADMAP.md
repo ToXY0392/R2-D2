@@ -15,18 +15,19 @@
 - [x] Step 4 — Local speech-to-text: click to talk, click to send, with a live preview
 - [x] Step 5 — Permissions and first-run screen
 - [x] Interface — console panels, menu drawer with the settings, start-up animation
+- [x] Reliability — R2 never announces an action that was not done (#139); bench with the owner's real sentences (#117)
 
 <img src="docs/assets/divider.svg" alt="" width="100%">
 
 ## Next, in this order
 
-1. [ ] Reliability — R2 never announces an action that was not done (done, #139); bench with the owner's real sentences (#117)
-2. [ ] Step 7a, 7b — File explorer: browse, then act ([plan](docs/PLAN-windows-app.md#step-7--the-file-explorer))
-3. [ ] Step 7c, 7d — File explorer: search and preview, then work with R2
-4. [ ] Everyday speech: context, loose names, the user's words
-5. [ ] R2 and Windows: the bickering couple
-6. [ ] More powers, one box each, unticked by default: open programs, run commands, terminal with an administrator mode (#105, #13)
-7. [ ] Automations (#14, #15, #23, #24), memory (#57)
+1. [ ] **Step 7, file explorer: work in progress** ([plan](docs/PLAN-windows-app.md#step-7--the-file-explorer))
+   - 7a browse and 7b act: first version delivered (#140, #141); design and layout to review
+   - 7c search and preview (#142), then 7d work with R2 (#143): to do
+2. [ ] Everyday speech: context, loose names, the user's words
+3. [ ] R2 and Windows: the bickering couple
+4. [ ] More powers, one box each, unticked by default: open programs, run commands, terminal with an administrator mode (#105, #13)
+5. [ ] Automations (#14, #15, #23, #24), memory (#57)
 
 <img src="docs/assets/divider.svg" alt="" width="100%">
 

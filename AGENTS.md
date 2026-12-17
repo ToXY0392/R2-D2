@@ -5,7 +5,7 @@ Read this file fully before acting. Everything in this repo is in English (code,
 
 ## 0. Direction
 
-The project is being rewritten as a **Windows 11 application in C# / .NET 10 (WPF)**: read [docs/PLAN-windows-app.md](docs/PLAN-windows-app.md) first. Steps 0 to 5 are done in `app/` (window, documents, local speech, permissions; see [app/README.md](app/README.md); tests: `dotnet test app/R2.slnx`; sentence bench: `dotnet run --project app/R2.Cli -- bench`). The console interface is done. Next: the rest of reliability (#117), then the file explorer (step 7). The installer (step 6, `installer/build.ps1`) is built and postponed: no other PC to try it on. The JavaScript app described below is a **draft**: blocking fixes only. Keep R2's look, beeps and calm behaviour. Download nothing (models, sounds, SDKs) without the owner's agreement.
+The project is being rewritten as a **Windows 11 application in C# / .NET 10 (WPF)**: read [docs/PLAN-windows-app.md](docs/PLAN-windows-app.md) first. Steps 0 to 5, the console interface and reliability are done in `app/` (see [app/README.md](app/README.md); tests: `dotnet test app/R2.slnx`; sentence bench: `dotnet run --project app/R2.Cli -- bench`, results kept in [docs/bench](docs/bench/README.md)). Step 7, the file explorer, is a **work in progress** (browse and act delivered; design, 7c and 7d to do). The installer (step 6, `installer/build.ps1`) is built and postponed: no other PC to try it on. The JavaScript app described below is a **draft**: blocking fixes only. Keep R2's look, beeps and calm behaviour. Download nothing (models, sounds, SDKs) without the owner's agreement.
 
 ## 1. Install the draft from A to Z
 
