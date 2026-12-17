@@ -7,6 +7,7 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 using R2.Core;
 
 namespace R2.App;
@@ -19,6 +20,9 @@ public partial class MainWindow : Window
     private readonly Journal _journal;
     private readonly LmStudio _studio;
     private readonly DroidVoice _voice = new();
+    // Copies and moves under way, with their line once they last long enough to have one.
+    private readonly List<(Operation Operation, DateTime Since, OperationLine? Line)> _operations = [];
+    private readonly DispatcherTimer _follow = new() { Interval = TimeSpan.FromMilliseconds(200) };
     // Raised when a new sentence replaces the one R2 is saying.
     private int _speech;
     private Microphone? _microphone;
@@ -48,10 +52,11 @@ public partial class MainWindow : Window
         Scroll.ScrollChanged += (_, _) => Scroll.OpacityMask = Scroll.ScrollableHeight > 0 && _waiting.Count == 0 ? fade : null;
         // The wave keeps the same place on a small window and on a full screen.
         Startup.Done += () => OnBoot(this, new RoutedEventArgs());
-        Deck.State = () => _preparing ? HoloDeck.Preparing : _working ? "CALCUL EN COURS" : _speaking ? "TRANSMISSION" : _microphone is not null ? "RÉCEPTION" : "EN VEILLE";
+        Deck.State = () => _preparing ? HoloDeck.Preparing : _microphone is null && Running() is { } running ? running : _working ? "CALCUL EN COURS" : _speaking ? "TRANSMISSION" : _microphone is not null ? "RÉCEPTION" : "EN VEILLE";
         // The console sits on the right when there is room beside the conversation, on top otherwise.
         SizeChanged += (_, _) =>
         {
+            FitDrawer();
             var beside = ActualWidth >= 1250;
             DockPanel.SetDock(Deck, beside ? Dock.Right : Dock.Top);
             Deck.Width = beside ? 320 : double.NaN;
@@ -63,7 +68,9 @@ public partial class MainWindow : Window
         var data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "R2");
         Directory.CreateDirectory(data);
         _journal = new Journal(Path.Combine(data, "journal.json"));
-        _engine = new FileEngine(PathGuard.ForCurrentUser(), _journal, new WindowsRecycleBin(), Confirm);
+        Explorer.Attach(_journal, Follow);
+        _engine = new FileEngine(PathGuard.ForCurrentUser(), _journal, new WindowsRecycleBin(), Confirm) { Started = Follow };
+        _follow.Tick += (_, _) => ShowOperations();
         var http = new HttpClient { Timeout = TimeSpan.FromMinutes(3) };
         var url = Environment.GetEnvironmentVariable("R2_LMS") ?? "http://127.0.0.1:1234";
         var model = Environment.GetEnvironmentVariable("R2_MODEL") ?? "ministral-3-14b";
@@ -76,6 +83,9 @@ public partial class MainWindow : Window
             _microphone?.Dispose();
             _setup?.Dispose();
             _models?.Stop();
+            // An unfinished copy is removed before the window goes.
+            _operations.ForEach(o => o.Operation.Stop());
+            SpinWait.SpinUntil(() => _operations.All(o => o.Operation.Outcome is not null), 3000);
         };
         // The model is loaded as soon as the window opens, so the first request does not wait.
         Loaded += async (_, _) =>
@@ -89,6 +99,39 @@ public partial class MainWindow : Window
             // Without a model there is nothing to load: the card says what to do.
             if (_models is null || ModelDownload.Language.Present) await RunAsync(async () => await EnsureModelAsync() ? "" : ModelMissing);
         };
+    }
+
+    // Called by the file engines on their working thread.
+    private void Follow(Operation operation) => Dispatcher.BeginInvoke(() =>
+    {
+        _operations.Add((operation, DateTime.UtcNow, null));
+        _follow.Start();
+    });
+
+    // A short operation shows nothing.
+    private void ShowOperations()
+    {
+        for (var i = _operations.Count - 1; i >= 0; i--)
+        {
+            var (operation, since, line) = _operations[i];
+            if (line is null && operation.Outcome is null && DateTime.UtcNow - since > TimeSpan.FromMilliseconds(500))
+            {
+                _operations[i] = (operation, since, line = new OperationLine(operation));
+                // Straight in the conversation, without the frame of a card.
+                Thread.Children.Add(line);
+                Scroll.ScrollToEnd();
+            }
+            line?.Refresh();
+            if (operation.Outcome is not null) _operations.RemoveAt(i);
+        }
+        if (_operations.Count == 0) _follow.Stop();
+    }
+
+    // What the console says while a long operation runs.
+    private string? Running()
+    {
+        var shown = _operations.FirstOrDefault(o => o.Line is not null && o.Operation.Outcome is null).Operation;
+        return shown is null ? null : $"{shown.Verb.ToUpperInvariant()} EN COURS {shown.Fraction:P0}";
     }
 
     // Called by the file engine on a worker thread, which waits for the buttons in the chat.
@@ -384,7 +427,7 @@ public partial class MainWindow : Window
         };
         _setup = setup;
         SettingsHost.Content = setup;
-        ShowPage(settings: true);
+        ShowPage(SettingsPage);
         if (!_drawerOpen) ShowDrawer(true);
     }
 

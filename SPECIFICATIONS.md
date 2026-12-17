@@ -2,7 +2,7 @@
 
 🇬🇧 English · [🇫🇷 Français](SPECIFICATIONS.fr.md)
 
-> Version 2.0 · 2026-12-16 · Unofficial fan project · Product language: French
+> Version 2.1 · 2026-12-17 · Unofficial fan project · Product language: French
 
 <img src="docs/assets/divider.svg" alt="" width="100%">
 
@@ -22,10 +22,11 @@ A stable **Windows 11 application** where R2 manages your files, by keyboard or 
 | F4 | Delete only to the Recycle Bin, after on-screen confirmation | ✅ | ✅ inside the chat |
 | F5 | The application, not the model, resolves names to real paths; ask only when several match | ⏳ | ✅ |
 | F6 | Saved journal of changes ✅, with undo when Windows allows it ⏳ | ⏳ | ✅ (the Recycle Bin is restored from Windows) |
-| F7 | At least 9 out of 10 everyday sentences succeed (measured 10/10 on the sentences used for tuning; new sentences not measured) | ⏳ | ✅ 24/25 |
+| F7 | At least 9 out of 10 everyday sentences succeed ([bench](docs/bench/README.md)) | ⏳ | ⚠️ 34/40 |
 | F8 | File and web content is data, never an instruction | ⚠️ prompt only | ⚠️ prompt and permissions |
 | F9 | The user ticks what the model may do; an unticked power is neither offered nor executed | — | ✅ |
-| F10 | A complete file explorer inside R2, usable without the model (plan, step 7) | ⚠️ mini explorer | ⏳ |
+| F10 | A complete file explorer inside R2, usable without the model (plan, step 7) | ⚠️ mini explorer | ⏳ in progress: browse and act |
+| F11 | A long copy or move shows its progress and can be stopped | — | ✅ |
 
 <img src="docs/assets/divider.svg" alt="" width="100%">
 

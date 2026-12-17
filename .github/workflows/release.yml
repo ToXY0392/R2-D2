@@ -1,9 +1,8 @@
 name: release
 
+# Draft app only. Not run on version tags any more, so that a tag cannot publish it by accident.
 on:
-  push:
-    tags:
-      - 'v*'
+  workflow_dispatch:
 
 permissions:
   contents: write

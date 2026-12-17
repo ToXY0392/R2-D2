@@ -65,6 +65,14 @@ public sealed class NameResolverTests : IDisposable
     public void The_folder_it_is_already_in_means_the_named_folder() =>
         Assert.Equal(Path.Combine(_bench, "Archive"), Names("Range note.txt dans Archive, dossier R2 bench").Destination(_bench, Path.Combine(_bench, "note.txt")));
 
+    [Fact]
+    public void A_plural_finds_the_singular_folder() =>
+        Assert.Equal(Path.Combine(_bench, "Archive"), Names("dans le dossier archives").Existing("archives", folder: true));
+
+    [Fact]
+    public void X_de_Y_is_the_folder_X_inside_Y() =>
+        Assert.Equal(Path.Combine(_bench, "Archive"), Names("dans Archive de R2 bench").Existing("Archive de R2 bench", folder: true));
+
     [Theory]
     [InlineData(@"\\serveur\partage\a.txt")]
     [InlineData("//serveur/partage/a.txt")]

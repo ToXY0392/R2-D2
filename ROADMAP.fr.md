@@ -15,18 +15,19 @@
 - [x] Étape 4 — Transcription vocale locale : un clic pour parler, un clic pour envoyer, avec aperçu en direct
 - [x] Étape 5 — Permissions et écran de première utilisation
 - [x] Interface — panneaux de console, menu coulissant avec les réglages, animation de démarrage
+- [x] Fiabilité — R2 n'annonce jamais une action qui n'a pas été faite (#139) ; banc avec les vraies phrases du propriétaire (#117)
 
 <img src="docs/assets/divider.svg" alt="" width="100%">
 
 ## Ensuite, dans cet ordre
 
-1. [ ] Fiabilité — R2 n'annonce jamais une action qui n'a pas été faite (fait, #139) ; banc avec les vraies phrases du propriétaire (#117)
-2. [ ] Étape 7a, 7b — Explorateur de fichiers : parcourir, puis agir ([plan](docs/PLAN-windows-app.md#step-7--the-file-explorer))
-3. [ ] Étape 7c, 7d — Explorateur : chercher et prévisualiser, puis travailler avec R2
-4. [ ] Le langage courant : contexte, noms approximatifs, les mots de l'utilisateur
-5. [ ] R2 et Windows : le couple qui se chamaille
-6. [ ] Pouvoirs en plus, une case chacun, décochée par défaut : ouvrir des programmes, lancer des commandes, terminal avec mode administrateur (#105, #13)
-7. [ ] Automatisations (#14, #15, #23, #24), mémoire (#57)
+1. [ ] **Étape 7, explorateur de fichiers : en chantier** ([plan](docs/PLAN-windows-app.md#step-7--the-file-explorer))
+   - 7a parcourir et 7b agir : première version livrée (#140, #141) ; design et mise en page à revoir
+   - 7c chercher et prévisualiser (#142), puis 7d travailler avec R2 (#143) : à faire
+2. [ ] Le langage courant : contexte, noms approximatifs, les mots de l'utilisateur
+3. [ ] R2 et Windows : le couple qui se chamaille
+4. [ ] Pouvoirs en plus, une case chacun, décochée par défaut : ouvrir des programmes, lancer des commandes, terminal avec mode administrateur (#105, #13)
+5. [ ] Automatisations (#14, #15, #23, #24), mémoire (#57)
 
 <img src="docs/assets/divider.svg" alt="" width="100%">
 

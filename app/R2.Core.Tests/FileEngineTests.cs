@@ -32,6 +32,73 @@ public sealed class FileEngineTests : IDisposable
         _engine = new FileEngine(guard, _journal, new FakeBin(store), _ => _accept);
     }
 
+    [Fact]
+    public void A_taken_name_gets_a_number()
+    {
+        File.WriteAllText(Path.Combine(_zone, "a.txt"), "1");
+        Directory.CreateDirectory(Path.Combine(_zone, "v1.2"));
+        Assert.Equal(Path.Combine(_zone, "a (2).txt"), FileEngine.FreeName(_zone, "a.txt", isFolder: false));
+        Assert.Equal(Path.Combine(_zone, "v1.2 (2)"), FileEngine.FreeName(_zone, "v1.2", isFolder: true));
+        Assert.Equal(Path.Combine(_zone, "b.txt"), FileEngine.FreeName(_zone, "b.txt", isFolder: false));
+    }
+
+    [Fact]
+    public void Rename_may_drop_the_extension_never_overwrites_and_can_be_undone()
+    {
+        var a = Path.Combine(_zone, "a.txt");
+        File.WriteAllText(a, "1");
+        File.WriteAllText(Path.Combine(_zone, "b.txt"), "2");
+        Assert.Throws<FileRefusedException>(() => _engine.Rename(a, "b.txt"));
+        Assert.Throws<FileRefusedException>(() => _engine.Rename(a, @"..\a.txt"));
+        Assert.Equal(Path.Combine(_zone, "notes"), _engine.Rename(a, "notes"));
+        _engine.Undo();
+        Assert.True(File.Exists(a));
+    }
+
+    [Fact]
+    public void A_copy_counts_its_bytes_and_a_stopped_one_leaves_nothing()
+    {
+        var from = Directory.CreateDirectory(Path.Combine(_zone, "gros")).FullName;
+        File.WriteAllBytes(Path.Combine(from, "a.bin"), new byte[3_000_000]);
+        File.WriteAllText(Path.Combine(from, "b.txt"), "12345");
+        File.SetAttributes(Path.Combine(from, "b.txt"), FileAttributes.ReadOnly);
+        var total = 0L;
+        _engine.Copy(from, Path.Combine(_zone, "copie"), n => total += n);
+        Assert.Equal(FileEngine.SizeOf(from), total);
+
+        using var stop = new CancellationTokenSource();
+        var to = Path.Combine(_zone, "arretee");
+        Assert.ThrowsAny<OperationCanceledException>(() => _engine.Copy(from, to, _ => stop.Cancel(), stop.Token));
+        Assert.False(Directory.Exists(to));
+        Assert.DoesNotContain(_journal.Changes, c => c.Destination == to);
+        File.SetAttributes(Path.Combine(from, "b.txt"), FileAttributes.Normal);
+        File.SetAttributes(Path.Combine(_zone, "copie", "b.txt"), FileAttributes.Normal);
+    }
+
+    [Fact]
+    public void A_move_to_another_drive_reports_itself_and_removes_the_original_only_when_complete()
+    {
+        var engine = new FileEngine(new PathGuard([_zone], [], _zone), _journal, new WindowsRecycleBin(), _ => false) { Crosses = (_, _) => true };
+        var seen = new List<Operation>();
+        engine.Started = seen.Add;
+        var from = Directory.CreateDirectory(Path.Combine(_zone, "lot")).FullName;
+        Directory.CreateDirectory(Path.Combine(from, "vide"));
+        File.WriteAllText(Path.Combine(from, "a.txt"), "123");
+
+        using var stop = new CancellationTokenSource();
+        stop.Cancel();
+        var to = Path.Combine(_zone, "ailleurs");
+        Assert.ThrowsAny<OperationCanceledException>(() => engine.Move(from, to, cancel: stop.Token));
+        Assert.True(File.Exists(Path.Combine(from, "a.txt")));
+        Assert.False(Directory.Exists(to));
+
+        engine.Move(from, to);
+        Assert.False(Directory.Exists(from));
+        Assert.True(Directory.Exists(Path.Combine(to, "vide")));
+        Assert.Equal("123", File.ReadAllText(Path.Combine(to, "a.txt")));
+        Assert.Equal(("Déplacement", "Terminé.", 1d), (seen[^1].Verb, seen[^1].Outcome, seen[^1].Fraction));
+    }
+
     public void Dispose()
     {
         // Junctions first, so that the cleanup never follows them.

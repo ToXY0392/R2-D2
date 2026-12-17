@@ -1,12 +1,12 @@
 # R2-D2 — Status report
 
-> Date: 2026-12-16 · Repository: https://github.com/ToXY0392/R2-D2 · Read `AGENTS.md` before changing anything.
+> Date: 2026-12-17 · Repository: https://github.com/ToXY0392/R2-D2 · Read `AGENTS.md` before changing anything.
 
 ## Direction
 
-Rewrite as a stable Windows 11 application in C# / .NET 10 (WPF), with Ministral 3 14B: [docs/PLAN-windows-app.md](docs/PLAN-windows-app.md). **Steps 0 to 5 and the console interface are done**: file engine, model, window, document reading, local speech-to-text (click to talk, live preview), permission boxes and first-run screen, holographic panels, menu drawer and start-up animation (`app/`, `dotnet test app/R2.slnx`, 82 tests). Sentence bench (`dotnet run --project app/R2.Cli -- bench`): 24/25 on the last run; 20 of the sentences were used for tuning. A reply claiming an action that was not done is now corrected. Next: the bench with real sentences (#117), then the file explorer (step 7). Step 6, the installer, is built (`installer/build.ps1`) and postponed: no other PC to try it on.
+Rewrite as a stable Windows 11 application in C# / .NET 10 (WPF), with Ministral 3 14B: [docs/PLAN-windows-app.md](docs/PLAN-windows-app.md). **Steps 0 to 5, the console interface and reliability are done**. **Step 7, the file explorer, is a work in progress**: it lives in the menu drawer and can browse (drives, sticks, tree, list and icons) and act (open, copy, move, rename, Recycle Bin, undo, drag and drop); long copies and moves show a yellow bar in the conversation. 94 tests. Sentence bench ([results](docs/bench/README.md)): 34/40 in its folder inside the repository (37/40 with the former one on the Desktop: the model is sensitive to long paths). Next: finish step 7 (design, search and preview, work with R2). Step 6, the installer, is built (`installer/build.ps1`) and postponed: no other PC to try it on.
 
-Known limits of the new app: an ambiguous sentence ("I want to find note.txt in Archive without removing it") only searches instead of copying; the installer has not succeeded on a clean PC and no release is published for download; the undo button, the Recycle Bin acceptance button and most motion of the new interface have not been clicked in tests; the small-window layout is barely checked. The date is given to the model only with questions about time, because on file requests it lowered the bench.
+Known limits of the new app: an ambiguous sentence ("I want to find note.txt in Archive without removing it") only searches instead of copying; the installer has not succeeded on a clean PC and no release is published for download; in the explorer, column sorting, tree expansion and most keyboard shortcuts were not tried on screen; a move to another drive was only checked by tests; on a slow USB stick, stopping a copy can take a minute; the small-window layout is barely checked. The date is given to the model only with questions about time, because on file requests it lowered the bench.
 
 ## Current draft
 
