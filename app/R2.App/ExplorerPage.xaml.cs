@@ -72,7 +72,8 @@ public partial class ExplorerPage : UserControl
         };
     }
 
-    public void Attach(Journal journal) => _engine = new FileEngine(PathGuard.ForCurrentUser(), journal, new WindowsRecycleBin(), Confirm);
+    public void Attach(Journal journal, Action<Operation> started) =>
+        _engine = new FileEngine(PathGuard.ForCurrentUser(), journal, new WindowsRecycleBin(), Confirm) { Started = started };
 
     // Every move goes through here: a refusal is written at the bottom and nothing changes.
     private void Open(Action move)
@@ -417,7 +418,8 @@ public partial class ExplorerPage : UserControl
         {
             await Change(engine =>
             {
-                if (!move) total = sources.Sum(FileEngine.SizeOf);
+                // A move on the same drive writes nothing.
+                total = sources.Where(s => !move || !string.Equals(Path.GetPathRoot(s), Path.GetPathRoot(folder), StringComparison.OrdinalIgnoreCase)).Sum(FileEngine.SizeOf);
                 return Paste(engine, sources, folder, move, n => Interlocked.Add(ref done, n), stop.Token);
             });
         }
@@ -521,7 +523,7 @@ public partial class ExplorerPage : UserControl
             if (move && folder.Equals(Path.GetDirectoryName(from), StringComparison.OrdinalIgnoreCase)) continue;
             var to = FileEngine.FreeName(folder, Path.GetFileName(from), Directory.Exists(from));
             cancel.ThrowIfCancellationRequested();
-            yield return move ? engine.Move(from, to) : engine.Copy(from, to, copied, cancel);
+            yield return move ? engine.Move(from, to, copied, cancel) : engine.Copy(from, to, copied, cancel);
         }
     }
 

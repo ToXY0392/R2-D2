@@ -75,6 +75,30 @@ public sealed class FileEngineTests : IDisposable
         File.SetAttributes(Path.Combine(_zone, "copie", "b.txt"), FileAttributes.Normal);
     }
 
+    [Fact]
+    public void A_move_to_another_drive_reports_itself_and_removes_the_original_only_when_complete()
+    {
+        var engine = new FileEngine(new PathGuard([_zone], [], _zone), _journal, new WindowsRecycleBin(), _ => false) { Crosses = (_, _) => true };
+        var seen = new List<Operation>();
+        engine.Started = seen.Add;
+        var from = Directory.CreateDirectory(Path.Combine(_zone, "lot")).FullName;
+        Directory.CreateDirectory(Path.Combine(from, "vide"));
+        File.WriteAllText(Path.Combine(from, "a.txt"), "123");
+
+        using var stop = new CancellationTokenSource();
+        stop.Cancel();
+        var to = Path.Combine(_zone, "ailleurs");
+        Assert.ThrowsAny<OperationCanceledException>(() => engine.Move(from, to, cancel: stop.Token));
+        Assert.True(File.Exists(Path.Combine(from, "a.txt")));
+        Assert.False(Directory.Exists(to));
+
+        engine.Move(from, to);
+        Assert.False(Directory.Exists(from));
+        Assert.True(Directory.Exists(Path.Combine(to, "vide")));
+        Assert.Equal("123", File.ReadAllText(Path.Combine(to, "a.txt")));
+        Assert.Equal(("Déplacement", "Terminé.", 1d), (seen[^1].Verb, seen[^1].Outcome, seen[^1].Fraction));
+    }
+
     public void Dispose()
     {
         // Junctions first, so that the cleanup never follows them.

@@ -87,7 +87,7 @@ public sealed class FileTools(FileEngine engine, IReadOnlyList<string> roots)
                     return "ERREUR : outil inconnu.";
             }
         }
-        catch (Exception e) when (e is FileRefusedException or IOException or UnauthorizedAccessException or JsonException or ArgumentException or NotSupportedException)
+        catch (Exception e) when (e is FileRefusedException or IOException or UnauthorizedAccessException or JsonException or ArgumentException or NotSupportedException or OperationCanceledException)
         {
             return "ERREUR : " + e.Message;
         }
