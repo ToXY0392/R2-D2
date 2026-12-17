@@ -7,6 +7,7 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using R2.Core;
 
@@ -50,21 +51,10 @@ public partial class MainWindow : Window
         var fade = Scroll.OpacityMask;
         Scroll.OpacityMask = null;
         Scroll.ScrollChanged += (_, _) => Scroll.OpacityMask = Scroll.ScrollableHeight > 0 && _waiting.Count == 0 ? fade : null;
-        // The wave keeps the same place on a small window and on a full screen.
+        // The start-up screen says when it is over.
         Startup.Done += () => OnBoot(this, new RoutedEventArgs());
-        Deck.State = () => _preparing ? HoloDeck.Preparing : _microphone is null && Running() is { } running ? running : _working ? "CALCUL EN COURS" : _speaking ? "TRANSMISSION" : _microphone is not null ? "RÉCEPTION" : "EN VEILLE";
-        // The console sits on the right when there is room beside the conversation, on top otherwise.
-        SizeChanged += (_, _) =>
-        {
-            FitDrawer();
-            var beside = ActualWidth >= 1250;
-            DockPanel.SetDock(Deck, beside ? Dock.Right : Dock.Top);
-            Deck.Width = beside ? 320 : double.NaN;
-            Deck.Height = beside ? 280 : 160;
-            Deck.Margin = new Thickness(beside ? 14 : 0, beside ? 10 : 0, beside ? 32 : 0, 10);
-            Balance.Width = beside ? 320 + 14 + 32 : 0;
-            Deck.VerticalAlignment = beside ? VerticalAlignment.Top : VerticalAlignment.Stretch;
-        };
+        Deck.State = () => _preparing ? HoloDeck.Preparing : _microphone is null && Running() is { } running ? running : _working ? "CALCUL EN COURS" : _speaking ? "TRANSMISSION" : _microphone is not null ? "RÉCEPTION" : "EN ATTENTE";
+        SizeChanged += (_, _) => FitDrawer();
         var data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "R2");
         Directory.CreateDirectory(data);
         _journal = new Journal(Path.Combine(data, "journal.json"));
@@ -131,32 +121,64 @@ public partial class MainWindow : Window
     private string? Running()
     {
         var shown = _operations.FirstOrDefault(o => o.Line is not null && o.Operation.Outcome is null).Operation;
-        return shown is null ? null : $"{shown.Verb.ToUpperInvariant()} EN COURS {shown.Fraction:P0}";
+        return shown is null ? null : $"{shown.Verb.ToUpperInvariant()} {shown.Fraction:P0}";
     }
 
     // Called by the file engine on a worker thread, which waits for the buttons in the chat.
+    private static readonly string[] Grumbles =
+    [
+        "Encore du ménage… Je peux le jeter ?",
+        "Bip. Vous voulez que je jette ça, vraiment ?",
+        "Je range, je range… et maintenant je jette. Je peux ?",
+        "Soit. Mais c’est vous qui décidez, pas moi.",
+    ];
+
     private bool Confirm(string path)
     {
         var answer = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         Dispatcher.Invoke(() =>
         {
             _waiting.Add(answer);
-            var yes = new Button { Content = "Mettre à la Corbeille", Margin = new Thickness(0, 8, 8, 0) };
-            var no = new Button { Content = "Garder", Margin = new Thickness(0, 8, 0, 0) };
-            var buttons = new StackPanel { Orientation = Orientation.Horizontal, Children = { yes, no } };
-            var card = new StackPanel { Children = { Line("Mettre à la Corbeille ?\n" + path), buttons } };
+            // Two lines in the text, like the progress of a copy: what, then two keys under it.
+            var blue = (Brush)FindResource("Holo");
+            // The same keys as the settings.
+            var yes = new Button { Content = "Mettre à la Corbeille", Margin = new Thickness(0, 0, 10, 0) };
+            var no = new Button { Content = "Garder" };
+            var keys = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 8, 0, 0), Children = { yes, no } };
+            var line = new TextBlock { TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, FontSize = 15, ToolTip = path };
+            line.Inlines.Add(new Run("Corbeille ?  ") { Foreground = blue, FontWeight = FontWeights.Bold });
+            line.Inlines.Add(new Run(Path.GetFileName(path)) { Foreground = (Brush)FindResource("Text") });
+            var ask = new StackPanel { Margin = new Thickness(0, 4, 0, 14), Children = { line, keys } };
+            // The keys slide up and appear, then the first key breathes gently until he gets an answer.
+            keys.RenderTransform = new TranslateTransform(0, 10);
+            keys.Opacity = 0;
+            keys.RenderTransform.BeginAnimation(TranslateTransform.YProperty, Motion(0, 380, new CubicEase { EasingMode = EasingMode.EaseOut }));
+            var appear = Motion(1, 380);
+            appear.Completed += (_, _) =>
+            {
+                keys.BeginAnimation(OpacityProperty, null);
+                keys.Opacity = 1;
+                if (answer.Task.IsCompleted) return;
+                yes.BeginAnimation(OpacityProperty, new DoubleAnimation(.6, 1, TimeSpan.FromMilliseconds(900)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase() });
+            };
+            keys.BeginAnimation(OpacityProperty, appear);
             void Answer(bool accepted)
             {
                 _waiting.Remove(answer);
-                card.Children.Remove(buttons);
-                card.Children.Add(Line(accepted ? "Accepté." : "Refusé, rien n’est supprimé."));
+                yes.BeginAnimation(OpacityProperty, null);
+                ask.Children.Remove(keys);
+                line.Inlines.Add(new Run(accepted ? "   Accepté." : "   Refusé, rien n’est supprimé.") { Foreground = new SolidColorBrush(accepted ? Color.FromRgb(0x7C, 0xE3, 0x8B) : Color.FromRgb(0xFF, 0x8A, 0x65)), FontWeight = FontWeights.Bold });
                 answer.TrySetResult(accepted);
             }
             yes.Click += (_, _) => Answer(true);
             no.Click += (_, _) => Answer(false);
-            Add(card, HorizontalAlignment.Left);
-            var mood = DroidVoice.Of("curieux");
-            Deck.Play(_voice.Speak(mood, "Corbeille ?", opening: false), mood);
+            // He grumbles before he asks: throwing things away is never his favourite job.
+            var grumble = Grumbles[Random.Shared.Next(Grumbles.Length)];
+            Add(Line(grumble), HorizontalAlignment.Left);
+            Thread.Children.Add(ask);
+            Scroll.ScrollToEnd();
+            var mood = DroidVoice.Of("colere");
+            Deck.Play(_voice.Speak(mood, grumble, opening: false), mood);
         });
         return answer.Task.GetAwaiter().GetResult();
     }

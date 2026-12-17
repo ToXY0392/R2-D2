@@ -4,7 +4,7 @@ using System.Windows.Media;
 
 namespace R2.App;
 
-/// <summary>Deep stars and the holographic wave that follows R2's voice.</summary>
+/// <summary>Deep stars, and the logic display of R2: small lamps that follow his voice.</summary>
 public sealed class HoloView : FrameworkElement
 {
     private static readonly Color Rest = Color.FromRgb(0x6f, 0xd8, 0xff);
@@ -13,7 +13,10 @@ public sealed class HoloView : FrameworkElement
     private readonly Random _random = new();
     private readonly double[][] _stars;
     private float[] _voice = [];
-    private double _voiceStart, _volume = 1, _swing = .05, _scale;
+    private double _voiceStart, _volume = 1, _shuffled;
+    private const int Columns = 19, Rows = 5;
+    // One brightness per lamp.
+    private readonly double[] _lamps = new double[Columns * Rows];
     private Color _target = Rest, _shown = Rest;
 
     public HoloView()
@@ -29,15 +32,14 @@ public sealed class HoloView : FrameworkElement
     /// <summary>False when only the stars are drawn.</summary>
     public bool Wave { get; set; } = true;
 
-    /// <summary>Height of the middle of the wave, from the top.</summary>
-    public double WaveY { get; set; } = 120;
+    /// <summary>True while R2 thinks: the lamps change much faster.</summary>
+    public bool Thinking { get; set; }
 
     public void Play(float[] voice, Mood mood)
     {
         _voice = voice;
         _voiceStart = _clock.Elapsed.TotalSeconds;
         _volume = mood.Volume;
-        _swing = mood.Swing;
         _target = (Color)ColorConverter.ConvertFromString(mood.Colour);
     }
 
@@ -59,32 +61,44 @@ public sealed class HoloView : FrameworkElement
         if (!Wave) return;
         var at = (int)((now - _voiceStart) * DroidVoice.Rate);
         var talking = at >= 0 && at < _voice.Length;
-        _scale += ((talking ? _swing : .05) - _scale) * .09;
         var goal = talking ? _target : Rest;
-        var mix = still ? 1 : .08;
+        var mix = still ? 1 : .15;
         _shown = Color.FromRgb((byte)(_shown.R + (goal.R - _shown.R) * mix), (byte)(_shown.G + (goal.G - _shown.G) * mix), (byte)(_shown.B + (goal.B - _shown.B) * mix));
 
-        for (var layer = 0; layer < 3; layer++)
+        // The lamps jump from one pattern to the next, never smoothly: an old machine at work.
+        if (now - _shuffled > (talking ? .09 : Thinking ? .07 : .45) && (!still || talking || _shuffled == 0))
         {
-            var line = new StreamGeometry();
-            using (var path = line.Open())
+            _shuffled = now;
+            for (var i = 0; i < _lamps.Length; i++)
+                if (talking || Thinking || _random.NextDouble() < .3) _lamps[i] = _random.NextDouble();
+        }
+
+        var cell = Math.Min((w - 8) / Columns, (h - 8) / Rows);
+        dc.DrawRectangle(Shade(Color.FromRgb(0x02, 0x05, 0x0C), 1), new Pen(Shade(Rest, .35), 1), new Rect(.5, .5, w - 1, h - 1));
+        double x0 = (w - Columns * cell) / 2, y0 = (h - Rows * cell) / 2;
+        for (var column = 0; column < Columns; column++)
+        {
+            // While he beeps, each column rises from the middle row with its own slice of the sound.
+            var loud = 0.0;
+            if (talking)
             {
-                const int Points = 220;
-                for (var i = 0; i <= Points; i++)
-                {
-                    var envelope = Math.Sin(Math.PI * i / Points);
-                    var v = still ? 0 : Math.Sin(i * .09 + now * 1000 / 700 + layer) * .08;
-                    if (talking) v += _voice[Math.Min(_voice.Length - 1, at + i * 9)] / Math.Max(_volume, .05);
-                    // The crests stay inside the view, glow included, and taper off towards both ends: nothing is cut flat.
-                    var room = Math.Max(4, h / 2 - 10);
-                    var point = new Point(i / (double)Points * w, WaveY + Math.Tanh(v * _scale * 2.2) * envelope * room * (1 - layer * .25) + (layer - 1) * 3);
-                    if (i == 0) path.BeginFigure(point, false, false); else path.LineTo(point, true, false);
-                }
+                var from = Math.Min(_voice.Length - 1, at + column * 110);
+                for (var k = from; k < Math.Min(_voice.Length, from + 220); k += 4) loud = Math.Max(loud, Math.Abs(_voice[k]));
+                loud = Math.Min(1, loud / Math.Max(_volume, .05));
             }
-            var alpha = layer == 0 ? 230 : 60;
-            // A wide faint stroke under the line stands for the glow.
-            dc.DrawGeometry(null, new Pen(new SolidColorBrush(Color.FromArgb((byte)(alpha / 6), _shown.R, _shown.G, _shown.B)), 10) { LineJoin = PenLineJoin.Round }, line);
-            dc.DrawGeometry(null, new Pen(new SolidColorBrush(Color.FromArgb((byte)alpha, _shown.R, _shown.G, _shown.B)), 2) { LineJoin = PenLineJoin.Round }, line);
+            for (var row = 0; row < Rows; row++)
+            {
+                var lamp = _lamps[column * Rows + row];
+                var reached = talking && Math.Abs(row - Rows / 2) <= loud * (Rows / 2) * (.6 + lamp * .8);
+                // At rest most lamps are dim, some blue, a few white, like the front of his dome.
+                var colour = talking ? _shown : lamp > .86 ? Color.FromRgb(0xEE, 0xF7, 0xFF) : Rest;
+                var light = reached ? 1 : talking ? .1 : lamp > (Thinking ? .45 : .6) ? .35 + lamp * .65 : .1;
+                var centre = new Point(x0 + (column + .5) * cell, y0 + (row + .5) * cell);
+                if (light > .5) dc.DrawEllipse(Shade(colour, light * .25), null, centre, cell * .62, cell * .62);
+                dc.DrawEllipse(Shade(colour, light), null, centre, cell * .34, cell * .34);
+            }
         }
     }
+
+    private static SolidColorBrush Shade(Color colour, double opacity) => new(Color.FromArgb((byte)(Math.Clamp(opacity, 0, 1) * 255), colour.R, colour.G, colour.B));
 }

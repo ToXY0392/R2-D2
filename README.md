@@ -28,7 +28,7 @@
 
 *Viable base with its console interface. No download yet: see [Try it from the code](#-ignition-sequence--try-it-from-the-code).*
 
-<div align="center"><img src="docs/assets/screenshot.png" alt="The R2 window: menu key, console card with the wave, chat bar" width="820"></div>
+<div align="center"><img src="docs/assets/screenshot.png" alt="The R2 window: menu key, state card with the logic lamps, chat bar" width="820"></div>
 
 ```text
 > ASTROMECH ........... ONLINE
@@ -51,8 +51,8 @@ A **Windows 11 application in C#** where a small droid **manages your files**. E
 - 📊 **Progress** — a long copy or move shows a yellow bar in the conversation, with a button to stop it.
 - 🛡️ **Permissions** — on first launch you tick what R2 may do: read, change, Recycle Bin. Only reading is ticked at first. Deleting asks you inside the chat; changes are journaled and can be undone.
 - 🎙️ **Voice** — click the microphone, speak, click again to send. Your sentence appears as you say it, transcribed on your PC (in French).
-- 🔊 **Still R2** — synthesized beeps, French subtitles, starfield and holographic wave.
-- 🖥️ **Console interface** — start-up animation, cut-corner holographic panels, a sliding menu that holds the settings, and a card that shows what R2 is doing: standby, reception, computing, transmission.
+- 🔊 **Still R2** — synthesized beeps, French subtitles, starfield, and a card of small lamps that follows his voice and his mood.
+- 🖥️ **Console interface** — start-up animation, cut-corner holographic panels, a sliding menu that holds the settings, and a card that shows what R2 is doing: waiting, reception, computing, transmission. When he asks to throw something away, he grumbles first.
 
 > [!WARNING]
 > Once "create, move, rename, copy" is ticked, R2 does it **without asking**. A badly understood sentence can put a file in the wrong place; "Annuler l’action" takes it back.

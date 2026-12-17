@@ -51,8 +51,8 @@ Une **application Windows 11 en C#** où un petit droïde **gère tes fichiers**
 - 📊 **Avancement** — une copie ou un déplacement long affiche une barre jaune dans la conversation, avec un bouton pour l’arrêter.
 - 🛡️ **Permissions** — au premier lancement, tu coches ce que R2 a le droit de faire : lire, modifier, Corbeille. Seule la lecture est cochée au départ. La suppression te demande ton accord dans la conversation ; les changements sont journalisés et peuvent être annulés.
 - 🎙️ **Voix** — clique sur le micro, parle, reclique pour envoyer. Ta phrase s’écrit pendant que tu la dis, transcrite sur ton PC.
-- 🔊 **Toujours R2** — bips synthétisés, sous-titres en français, champ d’étoiles et onde holographique.
-- 🖥️ **Interface console** — animation de démarrage, panneaux holographiques à coins coupés, menu coulissant qui contient les réglages, et une carte qui montre ce que fait R2 : en veille, réception, calcul en cours, transmission.
+- 🔊 **Toujours R2** — bips synthétisés, sous-titres en français, champ d’étoiles, et une carte de petites lampes qui suit sa voix et son humeur.
+- 🖥️ **Interface console** — animation de démarrage, panneaux holographiques à coins coupés, menu coulissant qui contient les réglages, et une carte qui montre ce que fait R2 : en attente, réception, calcul en cours, transmission. Quand il demande à jeter quelque chose, il grogne d’abord.
 
 > [!WARNING]
 > Une fois « créer, déplacer, renommer, copier » coché, R2 le fait **sans demander**. Une phrase mal comprise peut placer un fichier au mauvais endroit ; « Annuler l’action » le remet en place.
