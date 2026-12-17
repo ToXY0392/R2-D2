@@ -40,7 +40,7 @@ A stable **Windows 11 application** where R2 manages your files, by keyboard or 
 | R4 | Talk button: click to record, click again to send, with a live preview; speech-to-text on the PC, offline | ⏳ (draft uses the browser's online service) | ✅ |
 | R5 | New conversation button | ✅ | ✅ |
 | R6 | Richer R2 language: sound databases studied, licences first | ⏳ study | ⏳ study |
-| R7 | Console interface: one cut-corner shape, menu drawer, state card, automatic start-up; motion off when Windows animations are off | — | ✅ |
+| R7 | Console interface: one cut-corner shape, menu drawer, state card with logic lamps, automatic start-up; motion off when Windows animations are off | — | ✅ |
 
 <img src="docs/assets/divider.svg" alt="" width="100%">
 

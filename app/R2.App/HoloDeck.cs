@@ -6,82 +6,90 @@ using System.Windows.Media;
 
 namespace R2.App;
 
-/// <summary>The bridge console that holds R2-D2's wave: cut corners, lights, what he is doing, microphone level.</summary>
+/// <summary>The card that says what R2-D2 is doing: his logic displays following his voice in the colour of his mood, the state, and the microphone level.</summary>
 public sealed class HoloDeck : Grid
 {
     private static readonly Typeface Font = new(new FontFamily("Bahnschrift"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
-    private static readonly Brush Holo = Frozen("#6FD8FF"), Faint = Frozen("#336FD8FF"), Yellow = Frozen("#FFE066"), Off = Frozen("#33FFE066");
+    private static readonly Brush Holo = Frozen("#6FD8FF"), Faint = Frozen("#336FD8FF"), Yellow = Frozen("#FFE066"), Red = Frozen("#FF4A3D"), Glass = Frozen("#CC060C18"), Scan = Frozen("#0A6FD8FF");
 
     private readonly Stopwatch _clock = Stopwatch.StartNew();
-    private readonly HoloView _wave = new() { Stars = false, Margin = new Thickness(6, 38, 6, 46), ClipToBounds = true };
+
+    private readonly HoloView _wave = new() { Stars = false, Margin = new Thickness(11, 11, 11, 52), ClipToBounds = true };
 
     public HoloDeck()
     {
         Children.Add(_wave);
-        _wave.SizeChanged += (_, e) => _wave.WaveY = e.NewSize.Height / 2;
         CompositionTarget.Rendering += (_, _) => InvalidateVisual();
     }
 
     /// <summary>What R2-D2 is doing, asked at each frame.</summary>
-    public Func<string> State { get; set; } = () => "EN VEILLE";
+    public Func<string> State { get; set; } = () => "EN ATTENTE";
 
     /// <summary>Microphone level, from 0 to 1.</summary>
     public double Level { get; set; }
 
     public void Play(float[] voice, Mood mood) => _wave.Play(voice, mood);
 
+    public const string Preparing = "MISE EN ROUTE";
+
     protected override void OnRender(DrawingContext dc)
     {
         double w = ActualWidth, h = ActualHeight;
         if (w < 60 || h < 60) return;
         var still = !SystemParameters.ClientAreaAnimation;
+        var t = still ? 0 : _clock.Elapsed.TotalSeconds;
+        Frame(dc, w, h);
 
-        const double Cut = 22;
-        HoloFrame.Draw(dc, w, h, Cut);
-
-        Write(dc, "R2-D2", Holo, 16, new Point(Cut + 2, 13));
-        var blink = still ? 0 : (int)(_clock.Elapsed.TotalSeconds * 1.5) % 3;
-        for (var i = 0; i < 3; i++) dc.DrawEllipse(i == blink ? Yellow : Off, null, new Point(w - Cut - 4 - i * 14, 22), 3.5, 3.5);
-
-        // The microphone meter only shows while R2-D2 listens: at any other time it would look like a stuck loading bar.
         var state = State();
+        _wave.Thinking = state == "CALCUL EN COURS";
+        // The logic displays show the activity: the state itself only changes colour when he thinks.
+
         var listening = state == "RÉCEPTION";
         var preparing = state == Preparing;
-        Write(dc, state, Yellow, 13, new Point(24, h - (listening || preparing ? 56 : 40)));
+        // Centred between the lamps and the bottom line; higher when the bar needs the room below.
+        Write(dc, state, state == "CALCUL EN COURS" ? Red : Yellow, 17, w, listening || preparing ? h - 47 : h - 39);
+        // The bar only shows while R2-D2 listens or gets ready: at any other time it would look stuck.
         if (!listening && !preparing) return;
         const int Segments = 16;
         var room = (w - 48 + 3) / Segments;
-        // While R2-D2 gets ready, a light runs back and forth along the bar and his wheel turns: nothing looks frozen.
-        var t = still ? 0 : _clock.Elapsed.TotalSeconds;
+        // While he gets ready, a light runs back and forth along the bar: nothing looks frozen.
         var head = (Segments - 1) * (1 - Math.Abs(t * .9 % 2 - 1));
         for (var i = 0; i < Segments; i++)
         {
-            var bar = new Rect(24 + i * room, h - 30, room - 3, 5);
+            var bar = new Rect(24 + i * room, h - 20, room - 3, 5);
             dc.DrawRectangle(listening && i < Level * Segments ? Holo : Faint, null, bar);
             if (!preparing) continue;
             dc.PushOpacity(Math.Max(0, 1 - Math.Abs(i - head) / 3));
             dc.DrawRectangle(Holo, null, bar);
             dc.Pop();
         }
-        if (preparing) Wheel(dc, new Point(w - 46, h - 50), 13, t * 200);
     }
 
-    public const string Preparing = "MISE EN ROUTE";
-
-    private static void Wheel(DrawingContext dc, Point centre, double radius, double angle)
+    /// <summary>Square at the top, where the lamps sit; the corners are cut at the bottom only.</summary>
+    internal static void Frame(DrawingContext dc, double w, double h)
     {
-        dc.DrawEllipse(null, new Pen(Holo, 1.6), centre, radius, radius);
-        var stroke = new Pen(Yellow, 2.2) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
-        for (var i = 0; i < 3; i++)
-        {
-            var a = (angle + i * 120) * Math.PI / 180;
-            var (x, y) = (Math.Cos(a), Math.Sin(a));
-            dc.DrawLine(stroke, new Point(centre.X + x * radius * .25, centre.Y + y * radius * .25), new Point(centre.X + x * radius * .72, centre.Y + y * radius * .72));
-        }
+        dc.DrawGeometry(Glass, new Pen(Holo, 1.5), Card(1, 1, w - 2, h - 2, 18));
+        dc.DrawGeometry(null, new Pen(Frozen("#CCFFE066"), 1.2), Card(5, 5, w - 10, h - 10, 15));
+        for (var y = 9.0; y < h - 8; y += 4) dc.DrawRectangle(Scan, null, new Rect(8, y, w - 16, 1));
     }
 
-    private void Write(DrawingContext dc, string text, Brush brush, double size, Point at) =>
-        dc.DrawText(new FormattedText(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, Font, size, brush, VisualTreeHelper.GetDpi(this).PixelsPerDip), at);
+    private static StreamGeometry Card(double x, double y, double w, double h, double cut)
+    {
+        var shape = new StreamGeometry();
+        using (var path = shape.Open())
+        {
+            path.BeginFigure(new Point(x, y), true, true);
+            path.PolyLineTo([new(x + w, y), new(x + w, y + h - cut), new(x + w - cut, y + h), new(x + cut, y + h), new(x, y + h - cut)], true, false);
+        }
+        return shape;
+    }
+
+    // Centred on the card.
+    private void Write(DrawingContext dc, string text, Brush brush, double size, double width, double top)
+    {
+        var line = new FormattedText(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, Font, size, brush, VisualTreeHelper.GetDpi(this).PixelsPerDip);
+        dc.DrawText(line, new Point((width - line.Width) / 2, top));
+    }
 
     private static Brush Frozen(string colour)
     {
