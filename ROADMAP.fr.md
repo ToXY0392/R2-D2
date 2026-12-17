@@ -15,6 +15,7 @@
 - [x] Étape 4 — Transcription vocale locale : un clic pour parler, un clic pour envoyer, avec aperçu en direct
 - [x] Étape 5 — Permissions et écran de première utilisation
 - [x] Interface — panneaux de console, menu coulissant avec les réglages, animation de démarrage
+- [x] Carte d’état — lampes qui suivent sa voix et son humeur ; avancement des copies et déplacements longs dans la conversation ; suppression demandée sur une ligne, en grognant
 - [x] Fiabilité — R2 n'annonce jamais une action qui n'a pas été faite (#139) ; banc avec les vraies phrases du propriétaire (#117)
 
 <img src="docs/assets/divider.svg" alt="" width="100%">

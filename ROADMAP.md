@@ -15,6 +15,7 @@
 - [x] Step 4 — Local speech-to-text: click to talk, click to send, with a live preview
 - [x] Step 5 — Permissions and first-run screen
 - [x] Interface — console panels, menu drawer with the settings, start-up animation
+- [x] State card — logic lamps that follow his voice and mood; progress of long copies and moves in the chat; deletion asked on one line, grumpily
 - [x] Reliability — R2 never announces an action that was not done (#139); bench with the owner's real sentences (#117)
 
 <img src="docs/assets/divider.svg" alt="" width="100%">

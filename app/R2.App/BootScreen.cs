@@ -69,7 +69,7 @@ public sealed class BootScreen : FrameworkElement
         dc.Pop();
 
         // Where the menu key, the console and the chat bar will be.
-        var console = w >= 1250 ? new Rect(w - 365, 78, 318, 279) : new Rect(Math.Max(14, w / 2 - 300), 68, Math.Min(600, w - 28), 160);
+        var console = new Rect(w / 2 - 120, 14, 240, 126); // the state card
         var bar = Math.Min(760, w - 28);
         Rect[] panels = [new(14, 14, 56, 44), console, new((w - bar) / 2, h - 77, bar, 62)];
         for (var i = 0; i < panels.Length; i++)
@@ -80,7 +80,8 @@ public sealed class BootScreen : FrameworkElement
             // It flickers while it lights.
             dc.PushOpacity(on * (on < 1 && (int)(t * 30) % 2 == 0 ? .3 : 1) * (1 - Step(t, 2.35, 2.7)));
             dc.PushTransform(new TranslateTransform(panel.X, panel.Y));
-            HoloFrame.Draw(dc, panel.Width, panel.Height, Math.Min(16, panel.Height / 4));
+            if (panel == console) HoloDeck.Frame(dc, panel.Width, panel.Height);
+            else HoloFrame.Draw(dc, panel.Width, panel.Height, Math.Min(16, panel.Height / 4));
             dc.Pop();
             dc.Pop();
         }

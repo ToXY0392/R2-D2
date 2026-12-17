@@ -35,9 +35,10 @@ A stable Windows 11 application: R2 manages your files. The current JavaScript a
 ## Interface — the console
 
 - One shape everywhere: cut corners, a blue line doubled by a yellow one (panels, keys, cards).
-- A card on the right holds the wave and says what R2 is doing: EN VEILLE, RÉCEPTION, CALCUL EN COURS, TRANSMISSION.
+- A small card at the top centre holds R2's logic lamps (they follow his voice, in the colour of his mood) and says what he is doing: EN ATTENTE, RÉCEPTION, CALCUL EN COURS, TRANSMISSION. Square at the top, cut corners at the bottom.
 - The menu is a drawer sliding from the left; the settings and the file explorer are other pages of it.
-- A long copy or move shows a yellow segmented bar in the conversation, without a card, and on the console card.
+- A long copy or move shows a yellow segmented bar in the conversation, without a card; the card shows its percentage.
+- A deletion is asked on one line in the text, with two keys under it (the same as the settings); R2 grumbles before he asks.
 - R2 starts on his own with a short animation; a click or a key skips it. Windows' "show animations" setting turns the motion off.
 
 ## Order from now on
