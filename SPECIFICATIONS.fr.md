@@ -2,7 +2,7 @@
 
 [🇬🇧 English](SPECIFICATIONS.md) · 🇫🇷 Français
 
-> Version 2.0 · 16/12/2026 · Projet de fan non officiel · Langue du produit : français
+> Version 2.1 · 17/12/2026 · Projet de fan non officiel · Langue du produit : français
 
 <img src="docs/assets/divider.svg" alt="" width="100%">
 
@@ -22,10 +22,11 @@ Une **application Windows 11 stable** où R2 gère tes fichiers, au clavier ou �
 | F4 | Supprimer uniquement vers la Corbeille, après validation à l’écran | ✅ | ✅ dans la conversation |
 | F5 | C’est l’application, pas le modèle, qui trouve les vrais chemins ; elle demande seulement si plusieurs correspondent | ⏳ | ✅ |
 | F6 | Journal conservé ✅, avec annulation quand Windows le permet ⏳ | ⏳ | ✅ (la Corbeille se restaure depuis Windows) |
-| F7 | Au moins 9 phrases courantes sur 10 réussies (mesuré : 10/10 sur les phrases de réglage ; phrases nouvelles non mesurées) | ⏳ | ✅ 24/25 |
+| F7 | Au moins 9 phrases courantes sur 10 réussies ([banc](docs/bench/README.md)) | ⏳ | ⚠️ 34/40 |
 | F8 | Le contenu d’un fichier ou du web est une donnée, jamais une consigne | ⚠️ consigne seulement | ⚠️ consigne et permissions |
 | F9 | L’utilisateur coche ce que le modèle a le droit de faire ; un pouvoir non coché n’est ni proposé ni exécuté | — | ✅ |
-| F10 | Un explorateur de fichiers complet dans R2, utilisable sans le modèle (plan, étape 7) | ⚠️ mini explorateur | ⏳ |
+| F10 | Un explorateur de fichiers complet dans R2, utilisable sans le modèle (plan, étape 7) | ⚠️ mini explorateur | ⏳ en chantier : parcourir et agir |
+| F11 | Une copie ou un déplacement long montre son avancement et peut être arrêté | — | ✅ |
 
 <img src="docs/assets/divider.svg" alt="" width="100%">
 

@@ -30,3 +30,6 @@ app/**/bin/
 app/**/obj/
 
 installer/out/
+
+# Working folder of the sentence bench
+/essais/
