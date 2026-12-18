@@ -76,7 +76,17 @@ canvas#boot{position:fixed;inset:0;z-index:5;background:#02030A;transition:opaci
 #input.ready #csend{background:#FFE066}#input.ready #csend span{background:linear-gradient(180deg,#FFE88A,#F2C230)}#input.ready #csend svg{stroke:#1a1400}
 #input.sent #csend{filter:brightness(1.4)}
 #hintkeys{position:absolute;right:112px;bottom:-16px;font-size:10px;letter-spacing:.14em;color:#3b7a95}
-#input{flex:none;width:780px;max-width:100%;position:relative}#typed{font-size:16px;color:#3b7a95;padding-left:6px;white-space:nowrap}#cwave i{background:#FFE066}#input{flex:none;width:780px;max-width:100%;position:relative}#dbar{position:relative;width:780px;height:72px;background:rgba(2,5,12,.88);box-shadow:inset 0 0 0 1px rgba(111,216,255,.28);box-sizing:border-box}#dots{position:absolute;left:0;top:0}#dtext{position:absolute;left:86px;right:140px;top:0;bottom:0;display:flex;align-items:center;font-size:18px;font-weight:600;color:#FFE066;white-space:nowrap;overflow:hidden}#input.listening #dtext{display:none}#typed{color:#FFE066!important;font-size:18px!important;padding:0!important}#typed.cur.typingnow::after{animation:none}#typed.cur{display:inline-block;width:auto;height:auto;background:none;margin:0}#typed.cur::after{content:"";display:inline-block;width:2px;height:19px;background:#FFE066;margin-left:3px;vertical-align:middle;animation:bl 1s steps(1) infinite}</style></head><body class="boot">
+#input{flex:none;width:780px;max-width:100%;position:relative}#typed{font-size:16px;color:#3b7a95;padding-left:6px;white-space:nowrap}#cwave i{background:#FFE066}#input{flex:none;width:780px;max-width:100%;position:relative}#dbar{position:relative;width:780px;height:72px;background:rgba(2,5,12,.88);box-shadow:inset 0 0 0 1px rgba(111,216,255,.28);box-sizing:border-box}#dots{position:absolute;left:0;top:0}#dtext{position:absolute;left:86px;right:140px;top:0;bottom:0;display:flex;align-items:center;font-size:18px;font-weight:600;color:#FFE066;white-space:nowrap;overflow:hidden}#input.listening #dtext{display:none}#typed{color:#FFE066!important;font-size:18px!important;padding:0!important}#typed.cur.typingnow::after{animation:none}#typed.cur{display:inline-block;width:auto;height:auto;background:none;margin:0}#typed.cur::after{content:"";display:inline-block;width:2px;height:19px;background:#FFE066;margin-left:3px;vertical-align:middle;animation:bl 1s steps(1) infinite}.mdwin{padding:0!important;width:560px;max-width:100%!important;overflow:hidden}
+.mdwin .mdh{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid rgba(111,216,255,.22);font-size:12px;font-weight:700;letter-spacing:.14em;color:#6FD8FF}
+.mdwin .mdh i{width:7px;height:7px;border-radius:50%;background:#6FD8FF;box-shadow:0 0 6px #6FD8FF}.mdwin .mdh span{margin-left:auto;opacity:.55;font-weight:600}
+.mdwin .mdb{padding:12px 18px 14px;max-height:230px;overflow:auto;text-align:left;font-size:15px;color:#E8F6FF;line-height:1.5}
+.mdwin h1{margin:0 0 6px;font-size:20px;color:#FFE066;font-weight:700}.mdwin h2{margin:12px 0 4px;font-size:16px;color:#6FD8FF;font-weight:700}
+.mdwin ul,.mdwin ol{margin:4px 0;padding-left:0;list-style:none}.mdwin li{padding-left:18px;position:relative}
+.mdwin ul li::before{content:"";position:absolute;left:2px;top:.62em;border-left:6px solid #6FD8FF;border-top:4px solid transparent;border-bottom:4px solid transparent}
+.mdwin ol{counter-reset:n}.mdwin ol li{counter-increment:n}.mdwin ol li::before{content:counter(n)".";position:absolute;left:0;color:#FFE066;font-weight:700}
+.mdwin code{background:rgba(111,216,255,.12);padding:1px 6px;color:#FFE066;font-family:Consolas,monospace;font-size:13px}
+.mdwin b{color:#fff}.mdwin .mdb::-webkit-scrollbar{width:6px}.mdwin .mdb::-webkit-scrollbar-track{background:transparent}.mdwin .mdb::-webkit-scrollbar-thumb{background:rgba(111,216,255,.35)}.mdwin .mdb{scrollbar-width:thin;scrollbar-color:rgba(111,216,255,.35) transparent}
+.mdwin h2{text-transform:none;letter-spacing:0;border:0;padding:0}</style></head><body class="boot">
 <canvas id="sky"></canvas>
 <div id="note">Maquette animée · clic = état suivant<br>Carte sans cadre, sans halo</div>
 <div id="app">
@@ -196,7 +206,7 @@ async function say(text){const again=log.lastChild&&log.lastChild.classList.cont
 const script=[
  ['Raconte-moi une blague de droïde.',['Pourquoi les droïdes n’aiment-ils jamais jouer à cache-cache ?','Parce qu’on les trouve toujours… trop visibles.']],
  ['Range Photos 2019 sur la clé.',['Photos 2019 est copié sur la clé.']],
- ['Retrouve la recette de crêpes.',['Trouvé : recette.txt, dans Documents.']]
+ ['Retrouve la recette de crêpes.',['Trouvé : recette.txt, dans Documents.','Je l’ai mise en forme :']]
 ];
 async function loop(){let n=0;const h=document.getElementById('hello');h.style.opacity=0;
  document.body.classList.add('boot');setMode(4);document.getElementById('busy').style.opacity=1;await sleep(4500);document.body.classList.remove('boot');
@@ -205,6 +215,7 @@ async function loop(){let n=0;const h=document.getElementById('hello');h.style.o
  setMode(1);await sleep(3200);setMode(0);await type(q);window.sentAt=performance.now();                         // écoute
  add(q,'b me');setMode(2);await sleep(1800);if(q.startsWith('Range'))await copyDemo();           // calcul
  curMood=MOODS[moodN++%MOODS.length];setMode(3);for(const a of as){await say(a);await sleep(500)} // transmission
+ if(q.startsWith('Retrouve')){const w=add('<div class="mdh"><i></i>recette-crepes.md<span>MARKDOWN</span></div><div class="mdb"><h1>Pâte à crêpes</h1><p style="margin:0">Pour <b>4 personnes</b>, environ 12 crêpes.</p><h2>Ingrédients</h2><ul><li>250 g de farine</li><li>3 œufs</li><li>50 cl de lait</li></ul><h2>Préparation</h2><ol><li>Mélanger la farine et les œufs.</li><li>Ajouter le lait petit à petit.</li><li>Laisser reposer <code>1 h</code> au frais.</li></ol></div>','r2 copycard mdwin');await sleep(4500)}
  if(n%3==2){curMood=moodBy('colere');setMode(3);await say('Encore du ménage… Je peux le jeter ?');const k=add('<div class="b"><span style="color:#fff">Dune (ancienne copie).mkv</span></div><div class="keys"><div class="act go"><span>Mettre à la corbeille</span></div><div class="act no"><span>Annuler</span></div></div>','r2 copycard');k.style.alignSelf='center';k.style.textAlign='center';await sleep(3500)}
  setMode(0);await sleep(2600)}}
 loop();

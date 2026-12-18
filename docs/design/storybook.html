@@ -19,7 +19,17 @@ h2{color:#6FD8FF;font-size:13px;letter-spacing:.2em;text-transform:uppercase;bor
 .act.go>span{color:#1a1400;background:linear-gradient(180deg,#FFE88A,#F2C230)}.act.no>span{color:#6FD8FF;background:#050b1a}
 .state{font-weight:600;font-size:17px;color:#FFE066;text-align:center;margin-top:4px}.pulse{animation:p 1.2s ease-in-out infinite}@keyframes p{50%{opacity:.35}}
 canvas{display:block}
-</style></head><body>
+.mdwin{padding:0;width:560px;max-width:100%;overflow:hidden;background:rgba(2,5,12,.88);border:1px solid rgba(111,216,255,.28)}
+.mdwin .mdh{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid rgba(111,216,255,.22);font-size:12px;font-weight:700;letter-spacing:.14em;color:#6FD8FF}
+.mdwin .mdh i{width:7px;height:7px;border-radius:50%;background:#6FD8FF;box-shadow:0 0 6px #6FD8FF}.mdwin .mdh span{margin-left:auto;opacity:.55;font-weight:600}
+.mdwin .mdb{padding:12px 18px 14px;max-height:230px;overflow:auto;text-align:left;font-size:15px;color:#E8F6FF;line-height:1.5}
+.mdwin h1{margin:0 0 6px;font-size:20px;color:#FFE066;font-weight:700}.mdwin h2{margin:12px 0 4px;font-size:16px;color:#6FD8FF;font-weight:700}
+.mdwin ul,.mdwin ol{margin:4px 0;padding-left:0;list-style:none}.mdwin li{padding-left:18px;position:relative}
+.mdwin ul li::before{content:"";position:absolute;left:2px;top:.62em;border-left:6px solid #6FD8FF;border-top:4px solid transparent;border-bottom:4px solid transparent}
+.mdwin ol{counter-reset:n}.mdwin ol li{counter-increment:n}.mdwin ol li::before{content:counter(n)".";position:absolute;left:0;color:#FFE066;font-weight:700}
+.mdwin code{background:rgba(111,216,255,.12);padding:1px 6px;color:#FFE066;font-family:Consolas,monospace;font-size:13px}
+.mdwin b{color:#fff}.mdwin .mdb::-webkit-scrollbar{width:6px}.mdwin .mdb::-webkit-scrollbar-track{background:transparent}.mdwin .mdb::-webkit-scrollbar-thumb{background:rgba(111,216,255,.35)}.mdwin .mdb{scrollbar-width:thin;scrollbar-color:rgba(111,216,255,.35) transparent}
+.mdwin h2{text-transform:none;letter-spacing:0;border:0;padding:0}</style></head><body>
 <h1>R2-D2 design storybook</h1><p>Every piece of the home screen, in each of its states. Red is reserved for R2's anger. Open in a browser; lamps animate.</p>
 
 <h2>Palette</h2><div class="row">
@@ -30,6 +40,8 @@ canvas{display:block}
 <h2>State card, moods (while he speaks, TRANSMISSION)</h2><p style="color:#6FD8FF;opacity:.7;margin:0 0 12px;font-size:13px">The lamps take the colour of his mood. Brightness follows his volume, activity follows how fast he speaks. Same values as app/R2.App/DroidVoice.cs. Red is only for the two angry ones.</p><div class="row" id="moods"></div>
 
 <h2>Conversation</h2><div class="chat"><div class="b me">Range Photos 2019 sur la clé.</div><div class="y r2">Photos 2019 est copié sur la clé.</div></div>
+
+<h2>Markdown window (in the chat, on R2's side)</h2><div class="row"><div class="cell"><div class="y">Je l’ai mise en forme :</div><div class="mdwin" style="margin-top:10px"><div class="mdh"><i></i>recette-crepes.md<span>MARKDOWN</span></div><div class="mdb"><h1>Pâte à crêpes</h1><p style="margin:0">Pour <b>4 personnes</b>, environ 12 crêpes.</p><h2>Ingrédients</h2><ul><li>250 g de farine</li><li>3 œufs</li><li>50 cl de lait</li></ul><h2>Préparation</h2><ol><li>Mélanger la farine et les œufs.</li><li>Ajouter le lait petit à petit.</li><li>Laisser reposer <code>1 h</code> au frais.</li></ol></div></div></div></div>
 
 <h2>Copy card (runs in the background, aligned with R2)</h2><div class="row" id="copies"></div>
 
