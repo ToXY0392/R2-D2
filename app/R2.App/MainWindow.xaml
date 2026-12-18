@@ -81,6 +81,35 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <!-- The chat bar keys: only lamps, no frame. -->
+        <Style x:Key="LampMicKey" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid Background="Transparent"><r2:MicLamp x:Name="Shell" Active="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" /></Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Shell" Property="Opacity" Value="0.8" /></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.35" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="LampSendKey" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid Background="Transparent"><r2:ArrowLamp x:Name="Shell" Ready="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" /></Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Shell" Property="Opacity" Value="0.8" /></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.35" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <Style x:Key="PlateMain" TargetType="Button" BasedOn="{StaticResource PlateKey}">
             <Setter Property="Background">
                 <Setter.Value>
@@ -105,15 +134,18 @@
         <!-- What R2-D2 is doing, at the very top and in the middle; the menu key stays in the corner. -->
         <r2:HoloDeck x:Name="Deck" DockPanel.Dock="Top" Width="240" Height="126" Margin="0,0,0,10" />
 
-        <!-- One panel: listen, write, send. -->
-        <r2:HoloFrame DockPanel.Dock="Bottom" Margin="0,10,0,0" MaxWidth="760">
-            <DockPanel Margin="10">
-                <Button x:Name="SendButton" Style="{StaticResource CutKey}" DockPanel.Dock="Right" Margin="8,0,0,0" Click="OnSend"
-                        ToolTip="Envoyer" AutomationProperties.Name="Envoyer" Tag="M4,12 H19 M13,6 L19,12 L13,18" />
-                <Button x:Name="ListenButton" Style="{StaticResource CutKey}" DockPanel.Dock="Left" Margin="0,0,8,0" Click="OnListen"
-                        ToolTip="Écouter" AutomationProperties.Name="Écouter" Tag="M12,3 A3,3 0 0 1 15,6 V11 A3,3 0 0 1 9,11 V6 A3,3 0 0 1 12,3 Z M5,11 A7,7 0 0 0 19,11 M12,18 V21 M9,21 H15" />
+        <!-- One strip of lamps: listen, write, send. -->
+        <Grid DockPanel.Dock="Bottom" Margin="0,10,0,0" MaxWidth="780" Height="72">
+            <r2:LampField />
+            <DockPanel Margin="6,0,6,0" VerticalAlignment="Center">
+                <Button x:Name="SendButton" Style="{StaticResource LampSendKey}" DockPanel.Dock="Right" Width="78" Height="56" Margin="6,0,0,0" Click="OnSend"
+                        ToolTip="Envoyer" AutomationProperties.Name="Envoyer" Tag="False" />
+                <Button x:Name="ListenButton" Style="{StaticResource LampMicKey}" DockPanel.Dock="Left" Width="60" Height="60" Margin="0,0,8,0" Click="OnListen"
+                        ToolTip="Écouter" AutomationProperties.Name="Écouter" Tag="False" />
+                <!-- The meter of his voice sits beside the microphone, cut off from the text by a column of lamps. -->
+                <r2:BarWave x:Name="Wave" DockPanel.Dock="Left" Width="150" Height="56" Margin="0,0,6,0" VerticalAlignment="Center" Visibility="Collapsed" IsHitTestVisible="False" />
                 <Grid>
-                    <TextBlock x:Name="Hint" Text="Écrire à R2-D2…" IsHitTestVisible="False" VerticalAlignment="Center" Margin="26,0,8,0" FontSize="16" Foreground="#776FD8FF">
+                    <TextBlock x:Name="Hint" Text="" IsHitTestVisible="False" VerticalAlignment="Center" Margin="4,0,8,0" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource Yellow}" TextTrimming="CharacterEllipsis">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock">
                                 <Setter Property="Visibility" Value="Collapsed" />
@@ -125,8 +157,8 @@
                             </Style>
                         </TextBlock.Style>
                     </TextBlock>
-                    <TextBox x:Name="Input" AutomationProperties.Name="Message" KeyDown="OnKey" Height="44" FontSize="16"
-                             Foreground="{StaticResource Text}" CaretBrush="{StaticResource Yellow}">
+                    <TextBox x:Name="Input" AutomationProperties.Name="Message" KeyDown="OnKey" TextChanged="OnTyped" Height="44" FontSize="17" FontWeight="SemiBold"
+                             Foreground="{StaticResource Yellow}" CaretBrush="{StaticResource Yellow}">
                         <TextBox.Template>
                             <ControlTemplate TargetType="TextBox">
                                 <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" Margin="8,0" />
@@ -135,7 +167,7 @@
                     </TextBox>
                 </Grid>
             </DockPanel>
-        </r2:HoloFrame>
+        </Grid>
 
         <TextBlock x:Name="Busy" DockPanel.Dock="Bottom" Text="R2-D2 démarre LM Studio et charge le modèle, patiente…" TextWrapping="Wrap" Margin="2,8,0,0"
                    Foreground="{StaticResource Holo}" Visibility="Collapsed" />

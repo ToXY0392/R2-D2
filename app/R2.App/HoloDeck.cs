@@ -148,7 +148,8 @@ public sealed class Plate : Decorator
     {
         double w = ActualWidth, h = ActualHeight;
         if (w < 20 || h < 20) return;
-        const double cut = 13, edge = .75;
+        double cut = Math.Min(13, h * .28);
+        const double edge = .75;
         var shape = new StreamGeometry();
         using (var path = shape.Open())
         {
@@ -157,6 +158,147 @@ public sealed class Plate : Decorator
         }
         shape.Freeze();
         dc.DrawGeometry(Fill, new Pen(Stroke, 1.5), shape);
+    }
+}
+
+/// <summary>Round lamps, as on the state card: the chat bar is drawn with them.</summary>
+internal static class Lamp
+{
+    public static readonly Color Blue = Color.FromRgb(0x6F, 0xD8, 0xFF), Yellow = Color.FromRgb(0xFF, 0xE0, 0x66), White = Color.FromRgb(0xEE, 0xF7, 0xFF);
+
+    public static void Draw(DrawingContext dc, Point at, double radius, Color colour, double opacity, bool glow = false)
+    {
+        opacity = Math.Clamp(opacity, 0, 1);
+        if (glow)
+        {
+            dc.DrawEllipse(Paint(colour, opacity * .14), null, at, radius * 2.4, radius * 2.4);
+            dc.DrawEllipse(Paint(colour, opacity * .22), null, at, radius * 1.6, radius * 1.6);
+        }
+        dc.DrawEllipse(Paint(colour, opacity), null, at, radius, radius);
+    }
+
+    private static SolidColorBrush Paint(Color colour, double opacity)
+    {
+        var brush = new SolidColorBrush(Color.FromArgb((byte)(opacity * 255), colour.R, colour.G, colour.B));
+        brush.Freeze();
+        return brush;
+    }
+}
+
+/// <summary>The back of the chat bar: a grid of very faint unlit lamps, no frame.</summary>
+public sealed class LampField : FrameworkElement
+{
+    protected override void OnRender(DrawingContext dc)
+    {
+        for (var x = 10.0; x < ActualWidth; x += 12)
+            for (var y = 10.0; y < ActualHeight; y += 12)
+                Lamp.Draw(dc, new Point(x, y), 1.6, Lamp.Blue, .10);
+    }
+}
+
+/// <summary>The microphone: a big lamp ringed by twelve small ones. While he listens the big one breathes in yellow and a light runs round the ring.</summary>
+public sealed class MicLamp : FrameworkElement
+{
+    public static readonly DependencyProperty ActiveProperty = DependencyProperty.Register(
+        nameof(Active), typeof(bool), typeof(MicLamp), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+
+    private readonly Stopwatch _clock = Stopwatch.StartNew();
+
+    public MicLamp() => CompositionTarget.Rendering += (_, _) =>
+    {
+        if (Active && IsVisible) InvalidateVisual();
+    };
+
+    public bool Active
+    {
+        get => (bool)GetValue(ActiveProperty);
+        set => SetValue(ActiveProperty, value);
+    }
+
+    protected override void OnRender(DrawingContext dc)
+    {
+        var still = !SystemParameters.ClientAreaAnimation;
+        var t = still ? 0 : _clock.Elapsed.TotalSeconds;
+        var centre = new Point(ActualWidth / 2, ActualHeight / 2);
+        var reach = Math.Min(ActualWidth, ActualHeight) / 2 - 5;
+        for (var i = 0; i < 12; i++)
+        {
+            var angle = i / 12.0 * Math.PI * 2 - Math.PI / 2;
+            var at = new Point(centre.X + Math.Cos(angle) * reach, centre.Y + Math.Sin(angle) * reach);
+            if (!Active) Lamp.Draw(dc, at, 2.6, Lamp.Blue, .5);
+            else
+            {
+                var behind = ((t * 3 % 12 - i) % 12 + 12) % 12;
+                Lamp.Draw(dc, at, 2.6, Lamp.Yellow, Math.Max(.15, 1 - behind / 6), true);
+            }
+        }
+        if (Active)
+        {
+            var breath = .65 + .35 * Math.Sin(t * 5);
+            Lamp.Draw(dc, centre, 9, Lamp.Yellow, .6 + .4 * breath, true);
+        }
+        else
+        {
+            Lamp.Draw(dc, centre, 9, Lamp.Blue, .9);
+            Lamp.Draw(dc, new Point(centre.X - 2.5, centre.Y - 2.5), 2.6, Lamp.White, .7);
+        }
+    }
+}
+
+/// <summary>The send key: an arrow of lamps, dim while there is nothing to send, yellow once there is.</summary>
+public sealed class ArrowLamp : FrameworkElement
+{
+    private static readonly string[] Pattern = ["...#....", "....#...", "#######.", "....#...", "...#...."];
+
+    public static readonly DependencyProperty ReadyProperty = DependencyProperty.Register(
+        nameof(Ready), typeof(bool), typeof(ArrowLamp), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+
+    public bool Ready
+    {
+        get => (bool)GetValue(ReadyProperty);
+        set => SetValue(ReadyProperty, value);
+    }
+
+    protected override void OnRender(DrawingContext dc)
+    {
+        double x0 = (ActualWidth - 7 * 10) / 2, y0 = (ActualHeight - 4 * 10) / 2;
+        for (var row = 0; row < Pattern.Length; row++)
+            for (var column = 0; column < Pattern[row].Length; column++)
+                if (Pattern[row][column] == '#')
+                    Lamp.Draw(dc, new Point(x0 + column * 10, y0 + row * 10), 3, Ready ? Lamp.Yellow : Lamp.Blue, Ready ? 1 : .3, Ready);
+    }
+}
+
+/// <summary>The meter of the voice in the chat bar: columns of lamps that rise from the middle row with the sound level, like the state card when he speaks.</summary>
+public sealed class BarWave : FrameworkElement
+{
+    private readonly Stopwatch _clock = Stopwatch.StartNew();
+
+    public BarWave() => CompositionTarget.Rendering += (_, _) =>
+    {
+        if (IsVisible) InvalidateVisual();
+    };
+
+    /// <summary>Microphone level, from 0 to 1.</summary>
+    public Func<double> Level { get; set; } = () => 0;
+
+    protected override void OnRender(DrawingContext dc)
+    {
+        var still = !SystemParameters.ClientAreaAnimation;
+        var t = still ? 0 : _clock.Elapsed.TotalSeconds;
+        var loud = Math.Max(.25, Level());
+        var columns = Math.Max(4, (int)(ActualWidth / 11.5));
+        var top = (ActualHeight - 6 * 7.4) / 2;
+        for (var column = 0; column < columns; column++)
+        {
+            var rise = loud * Math.Abs(Math.Sin(t * 5 + column * .7)) * Math.Abs(Math.Sin(t * 1.9 + column * .23));
+            for (var row = 0; row < 7; row++)
+            {
+                var at = new Point(3 + column * 11.5, top + row * 7.4);
+                if (Math.Abs(row - 3) <= rise * 3.4) Lamp.Draw(dc, at, 2.4, Lamp.Yellow, 1, true);
+                else Lamp.Draw(dc, at, 2.4, Lamp.Blue, .18);
+            }
+        }
     }
 }
 

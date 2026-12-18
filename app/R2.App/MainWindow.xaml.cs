@@ -53,6 +53,7 @@ public partial class MainWindow : Window
         Scroll.ScrollChanged += (_, _) => Scroll.OpacityMask = Scroll.ScrollableHeight > 0 && _waiting.Count == 0 ? fade : null;
         // The start-up screen says when it is over.
         Startup.Done += () => OnBoot(this, new RoutedEventArgs());
+        Wave.Level = () => Deck.Level;
         Thread.LayoutUpdated += (_, _) => Hello.Visibility = Thread.Children.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         Deck.State = () => _preparing ? HoloDeck.Preparing : _microphone is null && Running() is { } running ? running : _working ? "CALCUL EN COURS" : _speaking ? "TRANSMISSION" : _microphone is not null ? "RÉCEPTION" : "EN ATTENTE";
         SizeChanged += (_, _) => FitDrawer();
@@ -122,7 +123,7 @@ public partial class MainWindow : Window
     // A card on the conversation, only to stand out from the sentences: a dark plate with a thin line.
     private static Border Plaque(UIElement content, HorizontalAlignment side) => new()
     {
-        Child = content, HorizontalAlignment = side, MaxWidth = 540, Padding = new Thickness(16, 10, 16, 10), Margin = new Thickness(0, 4, 0, 12),
+        Child = content, HorizontalAlignment = side, MaxWidth = 540, Padding = new Thickness(16, 10, 16, 10), Margin = new Thickness(0, 14, 0, 22),
         Background = new SolidColorBrush(Color.FromArgb(0xE0, 0x02, 0x05, 0x10)), BorderBrush = new SolidColorBrush(Color.FromArgb(0x48, 0x6F, 0xD8, 0xFF)), BorderThickness = new Thickness(1),
     };
 
@@ -371,6 +372,8 @@ public partial class MainWindow : Window
                 _draft.Opacity = .6;
             }
             else _draft.Text = text;
+            // What he hears is also written in the bar, after the meter.
+            Hint.Text = text;
             Scroll.ScrollToEnd();
         }
         // Only a preview: the final transcription reports what goes wrong.
@@ -393,8 +396,14 @@ public partial class MainWindow : Window
         ListenButton.Foreground = (Brush)FindResource(off ? "Holo" : "Yellow");
         ListenButton.ToolTip = state;
         AutomationProperties.SetName(ListenButton, state);
-        Hint.Text = off ? "Écrire à R2-D2…" : state;
+        // Nothing is written in the empty bar while he does not listen.
+        Hint.Text = off ? "" : state;
+        Wave.Visibility = state == Listening ? Visibility.Visible : Visibility.Collapsed;
+        ListenButton.Tag = !off;
     }
+
+    private void OnTyped(object sender, TextChangedEventArgs e) =>
+        SendButton.Tag = Input.Text.Trim().Length > 0;
 
     private void StopListening()
     {
