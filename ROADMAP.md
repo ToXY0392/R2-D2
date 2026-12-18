@@ -25,10 +25,11 @@
 1. [ ] **Step 7, file explorer: work in progress** ([plan](docs/PLAN-windows-app.md#step-7--the-file-explorer))
    - 7a browse and 7b act: first version delivered (#140, #141); design and layout to review
    - 7c search and preview (#142), then 7d work with R2 (#143): to do
-2. [ ] Everyday speech: context, loose names, the user's words
-3. [ ] R2 and Windows: the bickering couple
-4. [ ] More powers, one box each, unticked by default: open programs, run commands, terminal with an administrator mode (#105, #13)
-5. [ ] Automations (#14, #15, #23, #24), memory (#57)
+2. [ ] Design: home screen and animation, start-up, background, lamps, animated divider — scope to be set with you (#172)
+3. [ ] Everyday speech: context, loose names, the user's words
+4. [ ] R2 and Windows: the bickering couple
+5. [ ] More powers, one box each, unticked by default: open programs, run commands, terminal with an administrator mode (#105, #13)
+6. [ ] Automations (#14, #15, #23, #24), memory (#57)
 
 <img src="docs/assets/divider.svg" alt="" width="100%">
 

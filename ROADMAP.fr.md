@@ -25,10 +25,11 @@
 1. [ ] **Étape 7, explorateur de fichiers : en chantier** ([plan](docs/PLAN-windows-app.md#step-7--the-file-explorer))
    - 7a parcourir et 7b agir : première version livrée (#140, #141) ; design et mise en page à revoir
    - 7c chercher et prévisualiser (#142), puis 7d travailler avec R2 (#143) : à faire
-2. [ ] Le langage courant : contexte, noms approximatifs, les mots de l'utilisateur
-3. [ ] R2 et Windows : le couple qui se chamaille
-4. [ ] Pouvoirs en plus, une case chacun, décochée par défaut : ouvrir des programmes, lancer des commandes, terminal avec mode administrateur (#105, #13)
-5. [ ] Automatisations (#14, #15, #23, #24), mémoire (#57)
+2. [ ] Design : écran d'accueil et animation, démarrage, fond, lampes, séparateur animé — périmètre à fixer avec toi (#172)
+3. [ ] Le langage courant : contexte, noms approximatifs, les mots de l'utilisateur
+4. [ ] R2 et Windows : le couple qui se chamaille
+5. [ ] Pouvoirs en plus, une case chacun, décochée par défaut : ouvrir des programmes, lancer des commandes, terminal avec mode administrateur (#105, #13)
+6. [ ] Automatisations (#14, #15, #23, #24), mémoire (#57)
 
 <img src="docs/assets/divider.svg" alt="" width="100%">
 
