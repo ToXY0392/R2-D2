@@ -61,15 +61,15 @@ public sealed class ModelClientTests : IDisposable
         await Client(fake, new()).AskAsync("Crée un dossier Photos.", (_, _, result) => results.Add(result));
         Assert.False(Directory.Exists(Path.Combine(_zone, "Photos")));
         Assert.StartsWith("REFUS", Assert.Single(results));
-        Assert.Equal(["lister_dossier", "lire_fichier", "chercher"], fake.Requests[0]["tools"]!.AsArray().Select(t => t!["function"]!["name"]!.GetValue<string>()));
+        Assert.Equal(["lister_dossier", "lire_fichier", "chercher", "afficher_markdown"], fake.Requests[0]["tools"]!.AsArray().Select(t => t!["function"]!["name"]!.GetValue<string>()));
     }
 
     [Fact]
-    public async Task Nothing_ticked_means_no_tool_at_all()
+    public async Task Nothing_ticked_means_only_the_display_tool()
     {
         var fake = new FakeModel(Text("Je ne peux pas."));
         await Client(fake, new(Read: false)).AskAsync("Copie note.txt");
-        Assert.Null(Assert.Single(fake.Requests)["tools"]);
+        Assert.Equal(["afficher_markdown"], Assert.Single(fake.Requests)["tools"]!.AsArray().Select(t => t!["function"]!["name"]!.GetValue<string>()));
     }
 
     [Fact]

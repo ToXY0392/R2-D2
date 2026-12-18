@@ -38,6 +38,11 @@ public partial class ExplorerPage : UserControl
     // Where a press on an item started, until it turns into a drag or is released.
     private Point? _pressed;
     private BrowserItem? _keptSelection;
+    // Results of a search are shown instead of the folder, and are not re-read.
+    private CancellationTokenSource? _searching;
+    private bool _results;
+    // Shown at the bottom when nothing, or several items, are selected.
+    private string _summary = "";
 
     public ExplorerPage()
     {
@@ -45,6 +50,11 @@ public partial class ExplorerPage : UserControl
         foreach (var name in new[] { "Nom", "Date", "Taille", "Type" }) SortBox.Items.Add(name);
         SortBox.SelectedIndex = 0;
         SortBox.SelectionChanged += (_, _) => SortWith((SortBy)SortBox.SelectedIndex, _descending);
+        foreach (var name in new[] { "Tous types", "Dossiers", "Images", "Documents", "Audio et vidéo", "Archives" }) KindBox.Items.Add(name);
+        foreach (var name in new[] { "Toute date", "24 heures", "7 jours", "30 jours", "1 an" }) DateBox.Items.Add(name);
+        KindBox.SelectedIndex = DateBox.SelectedIndex = 0;
+        Details.SelectionChanged += (_, _) => ShowProperties();
+        Icons.SelectionChanged += (_, _) => ShowProperties();
         ShowView();
         foreach (var (name, path) in UserFolders.Places)
             if (Directory.Exists(path)) Tree.Items.Add(Node(path, name));
@@ -85,6 +95,7 @@ public partial class ExplorerPage : UserControl
             return;
         }
         if (Address.Text != _browser.Current) Say("");
+        EndSearch();
         Address.Text = _browser.Current;
         BackKey.IsEnabled = _browser.CanGoBack;
         ForwardKey.IsEnabled = _browser.CanGoForward;
@@ -97,15 +108,81 @@ public partial class ExplorerPage : UserControl
     {
         var turn = ++_listing;
         var folder = _browser.Current;
-        var (sort, descending) = (_sort, _descending);
+        var (sort, descending, hidden) = (_sort, _descending, HiddenBox.IsChecked == true);
         IReadOnlyList<BrowserItem> items = [];
         string? problem = null;
-        try { items = await Task.Run(() => Browser.Read(folder, sort, descending)); }
+        try { items = await Task.Run(() => Browser.Read(folder, sort, descending, hidden)); }
         catch (FileRefusedException error) { problem = error.Message; }
-        if (turn != _listing) return;
+        if (turn != _listing || _results) return;
         var selected = Selected().Select(i => i.Path).ToList();
         Show(items, selected);
-        Status.Text = problem ?? (items.Count == 1 ? "1 élément" : items.Count + " éléments");
+        _summary = problem ?? (items.Count == 1 ? "1 élément" : items.Count + " éléments");
+        ShowProperties();
+    }
+
+    private void OnHidden(object sender, RoutedEventArgs e) => _ = ShowAsync();
+
+    // Raised at every preview, so that a slow file cannot overwrite the next one.
+    private int _previewing;
+
+    private void OnPreviewBox(object sender, RoutedEventArgs e)
+    {
+        var on = PreviewBox.IsChecked == true;
+        PreviewFrame.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+        PreviewColumn.Width = on ? new GridLength(280) : new GridLength(0);
+        _ = ShowPreviewAsync();
+    }
+
+    private async Task ShowPreviewAsync()
+    {
+        if (PreviewBox.IsChecked != true) return;
+        var turn = ++_previewing;
+        PreviewImage.Visibility = Visibility.Collapsed;
+        PreviewImage.Source = null;
+        PreviewScroll.Visibility = Visibility.Visible;
+        if (Selected() is not [var item])
+        {
+            PreviewText.Text = "";
+            return;
+        }
+        if (item.IsFolder)
+        {
+            PreviewText.Text = "Dossier";
+            return;
+        }
+        if (Preview.IsImage(item.Path))
+        {
+            try
+            {
+                var picture = new System.Windows.Media.Imaging.BitmapImage();
+                picture.BeginInit();
+                picture.UriSource = new Uri(item.Path);
+                picture.DecodePixelWidth = 560;
+                picture.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+                picture.EndInit();
+                PreviewImage.Source = picture;
+                PreviewImage.Visibility = Visibility.Visible;
+                PreviewScroll.Visibility = Visibility.Collapsed;
+            }
+            catch (Exception error) when (error is IOException or NotSupportedException or InvalidOperationException or UnauthorizedAccessException)
+            {
+                PreviewText.Text = "Image illisible.";
+            }
+            return;
+        }
+        PreviewText.Text = "…";
+        var text = await Task.Run(() => Preview.Text(item.Path));
+        if (turn == _previewing) PreviewText.Text = text ?? "Pas d'aperçu pour ce type de fichier.";
+    }
+
+    // One selected item: its properties at the bottom; otherwise the count.
+    private void ShowProperties()
+    {
+        _ = ShowPreviewAsync();
+        if (_results && Selected().Count != 1) return;
+        Status.Text = Selected() is [var item]
+            ? item.Path + "  ·  " + (item.IsFolder ? "Dossier" : item.SizeText + " (" + item.Size.ToString("N0") + " octets)") + "  ·  modifié le " + item.Modified.ToString("dd/MM/yyyy HH:mm")
+            : _summary;
     }
 
     private ListBox List => _icons ? Icons : Details;
@@ -157,11 +234,11 @@ public partial class ExplorerPage : UserControl
     private async Task RereadAsync()
     {
         var folder = _browser.Current;
-        if (_busy || OnSystemDrive(folder) || Details.ItemsSource is not IReadOnlyList<BrowserItem> shown) return;
-        var (sort, descending) = (_sort, _descending);
+        if (_busy || _results || OnSystemDrive(folder) || Details.ItemsSource is not IReadOnlyList<BrowserItem> shown) return;
+        var (sort, descending, hidden) = (_sort, _descending, HiddenBox.IsChecked == true);
         try
         {
-            var items = await Task.Run(() => Browser.Read(folder, sort, descending));
+            var items = await Task.Run(() => Browser.Read(folder, sort, descending, hidden));
             if (folder == _browser.Current && !items.SequenceEqual(shown)) await ShowAsync();
         }
         catch (FileRefusedException) { }
@@ -327,6 +404,27 @@ public partial class ExplorerPage : UserControl
         await Change(engine => name.Length == 0 || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0
             ? throw new FileRefusedException("Nom impossible : " + name)
             : [engine.CreateFolder(Path.Combine(folder, name))]);
+    }
+
+    private async void OnCompress(object sender, RoutedEventArgs e)
+    {
+        var sources = Selected().Select(i => i.Path).ToArray();
+        if (sources.Length == 0) return;
+        var folder = _browser.Current;
+        var stem = sources.Length == 1 ? Path.GetFileNameWithoutExtension(sources[0]) : Path.GetFileName(folder.TrimEnd('\\'));
+        var proposed = Path.GetFileName(FileEngine.FreeName(folder, (stem.Length > 0 ? stem : "Archive") + ".zip", isFolder: false));
+        if (!await Ask("Nom de l'archive ZIP", "Compresser", proposed)) return;
+        var name = Answer.Text.Trim();
+        if (!name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) name += ".zip";
+        await Change(engine => name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0
+            ? throw new FileRefusedException("Nom impossible : " + name)
+            : [engine.Compress(sources, Path.Combine(folder, name))]);
+    }
+
+    private async void OnExtract(object sender, RoutedEventArgs e)
+    {
+        if (Selected() is not [{ IsFolder: false } zip]) return;
+        await Change(engine => [engine.Extract(zip.Path)]);
     }
 
     private async void OnRename(object sender, RoutedEventArgs e)
@@ -535,6 +633,7 @@ public partial class ExplorerPage : UserControl
             {
                 "one" => count == 1,
                 "some" => count > 0,
+                "zip" => Selected() is [{ IsFolder: false } one] && Path.GetExtension(one.Path).Equals(".zip", StringComparison.OrdinalIgnoreCase),
                 "paste" => Clipboard.ContainsFileDropList(),
                 _ => true
             };
@@ -559,6 +658,59 @@ public partial class ExplorerPage : UserControl
         _icons = !_icons;
         Select(selected);
         ShowView();
+    }
+
+    /// <summary>True when Escape belongs to the search (clear it) and must not close the drawer.</summary>
+    public bool KeepsEscape => Search.IsKeyboardFocused && (Search.Text.Length > 0 || _results);
+
+    private void EndSearch()
+    {
+        _searching?.Cancel();
+        _searching = null;
+        _results = false;
+    }
+
+    private async void OnSearch(object sender, KeyEventArgs e)
+    {
+        var key = e.Key;
+        if (key == Key.Escape)
+        {
+            e.Handled = true;
+            Search.Text = "";
+            KindBox.SelectedIndex = DateBox.SelectedIndex = 0;
+            if (_results)
+            {
+                EndSearch();
+                await ShowAsync();
+            }
+            return;
+        }
+        if (key != Key.Enter) return;
+        e.Handled = true;
+        var kind = (SearchKind)KindBox.SelectedIndex;
+        DateTime? since = DateBox.SelectedIndex switch { 1 => DateTime.Now.AddDays(-1), 2 => DateTime.Now.AddDays(-7), 3 => DateTime.Now.AddDays(-30), 4 => DateTime.Now.AddYears(-1), _ => null };
+        if (Search.Text.Trim().Length == 0 && kind == SearchKind.All && since is null)
+        {
+            if (_results)
+            {
+                EndSearch();
+                await ShowAsync();
+            }
+            return;
+        }
+        EndSearch();
+        var stop = _searching = new CancellationTokenSource();
+        _results = true;
+        var (folder, query) = (_browser.Current, Search.Text);
+        Status.Text = "Recherche en cours…";
+        try
+        {
+            var truncated = false;
+            var items = await Task.Run(() => FileSearch.Find(folder, query, kind, since, stop.Token, out truncated), stop.Token);
+            Show(items, []);
+            Status.Text = (items.Count == 1 ? "1 résultat" : items.Count + " résultats") + (truncated ? " (les plus récents seulement : précise la recherche)" : "");
+        }
+        catch (OperationCanceledException) { }
     }
 
     private void OnAddress(object sender, KeyEventArgs e)
@@ -586,7 +738,16 @@ public partial class ExplorerPage : UserControl
         else if (alt && key == Key.Left) Open(_browser.Back);
         else if (alt && key == Key.Right) Open(_browser.Forward);
         else if ((alt && key == Key.Up) || (key == Key.Back && Keyboard.FocusedElement is not TextBox)) Open(_browser.Up);
-        else if (key == Key.F5) _ = ShowAsync();
+        else if (key == Key.F5)
+        {
+            EndSearch();
+            _ = ShowAsync();
+        }
+        else if (key == Key.F && control)
+        {
+            Search.Focus();
+            Search.SelectAll();
+        }
         else if (key == Key.L && Keyboard.Modifiers == ModifierKeys.Control)
         {
             Address.Focus();

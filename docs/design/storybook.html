@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>R2-D2 design storybook</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#02030A;color:#E8F6FF;font-family:Bahnschrift,"Segoe UI",sans-serif;padding:32px 40px 80px}
+h1{color:#FFE066;font-size:26px;margin:0 0 4px}h1+p{margin:0 0 28px;color:#6FD8FF;opacity:.7}
+h2{color:#6FD8FF;font-size:13px;letter-spacing:.2em;text-transform:uppercase;border-bottom:1px solid rgba(111,216,255,.25);padding-bottom:6px;margin:38px 0 14px}
+.row{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+.cell{display:flex;flex-direction:column;gap:6px}.cell small{font-size:11px;color:#6FD8FF;opacity:.6;letter-spacing:.08em}
+.sw{width:110px;height:54px;border:1px solid rgba(111,216,255,.3);display:flex;align-items:flex-end;padding:5px;font-size:11px}
+.y{color:#FFE066;font-weight:600;font-size:17px}.b{color:#6FD8FF;font-weight:600;font-size:17px}
+.chat{width:520px;display:flex;flex-direction:column;gap:12px}.chat .me{align-self:flex-end}.chat .r2{align-self:flex-start}
+.card{background:rgba(2,5,12,.88);border:1px solid rgba(111,216,255,.28);padding:12px 16px;width:400px}
+.op{font-size:16px;font-weight:600;color:#fff}.op b{color:#6FD8FF}.op i{font-style:normal;color:#7CE38B}.op em{font-style:normal;color:#FFE066;margin-left:8px}
+.pbar{display:flex;gap:3px;margin-top:8px}.pbar u{flex:1;height:18px;background:rgba(255,224,102,.19)}.pbar u.on{background:#FFE066}
+.name{text-align:center;color:#fff;font-weight:600;font-size:17px;margin-bottom:8px}.keys{display:flex;gap:10px;justify-content:center}
+.act{padding:1.5px;clip-path:polygon(13px 0,100% 0,100% calc(100% - 13px),calc(100% - 13px) 100%,0 100%,0 13px)}.act.go{background:#FFE066}.act.no{background:rgba(111,216,255,.85)}.act>span{white-space:nowrap;display:flex;align-items:center;gap:10px;padding:10px 22px 10px 16px;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+.act>span::before{content:"";border-left:7px solid currentColor;border-top:5px solid transparent;border-bottom:5px solid transparent}
+.act.go>span{color:#1a1400;background:linear-gradient(180deg,#FFE88A,#F2C230)}.act.no>span{color:#6FD8FF;background:#050b1a}
+.state{font-weight:600;font-size:17px;color:#FFE066;text-align:center;margin-top:4px}.pulse{animation:p 1.2s ease-in-out infinite}@keyframes p{50%{opacity:.35}}
+.sq{width:56px;height:44px;display:flex;align-items:center;justify-content:center;background:rgba(2,5,16,.88);border:1px solid rgba(111,216,255,.28)}.sq svg,.dr svg{width:18px;height:18px;fill:none;stroke:#6FD8FF;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.sq.lit{border-color:rgba(111,216,255,.8)}
+.dr{width:280px;padding:18px 18px 8px;background:rgba(2,5,16,.88);border:1px solid rgba(111,216,255,.28)}.dr .ln{display:flex;align-items:center;gap:14px;margin-bottom:12px;font-size:15px;color:#fff}
+.st{width:420px;padding:16px 18px;background:rgba(2,5,16,.88);border:1px solid rgba(111,216,255,.28);font-size:14px}.st .ck{display:flex;align-items:center;gap:10px;margin:0 0 10px}.st .bx{width:20px;height:20px;border:1px solid rgba(111,216,255,.28);background:rgba(2,5,16,.88);display:flex;align-items:center;justify-content:center}.st .bx.on{border-color:rgba(111,216,255,.8)}.st .bx svg{width:14px;height:14px;fill:none;stroke:#6FD8FF;stroke-width:2}
+.st .wb{display:inline-block;padding:7px 16px;margin:4px 0 12px;background:rgba(2,5,16,.88);border:1px solid rgba(111,216,255,.28);color:#fff;font-weight:600}.st .lv{height:8px;border:1px solid rgba(111,216,255,.28);background:rgba(2,5,16,.88);margin:6px 0 14px}.st .lv i{display:block;height:100%;width:38%;background:#6FD8FF}.st .sl{position:relative;height:26px}.st .sl:before{content:"";position:absolute;left:0;right:0;top:12px;height:2px;background:rgba(111,216,255,.28)}.st .sl i{position:absolute;left:0;width:82%;top:12px;height:2px;background:#6FD8FF}.st .sl b{position:absolute;left:calc(82% - 6px);top:2px;width:12px;height:22px;background:#050b1a;border:1.5px solid #6FD8FF}
+canvas{display:block}
+.mdwin{padding:0;width:560px;max-width:100%;overflow:hidden;background:rgba(2,5,12,.88);border:1px solid rgba(111,216,255,.28)}
+.mdwin .mdh{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid rgba(111,216,255,.22);font-size:12px;font-weight:700;letter-spacing:.14em;color:#6FD8FF}
+.mdwin .mdh i{width:7px;height:7px;border-radius:50%;background:#6FD8FF;box-shadow:0 0 6px #6FD8FF}.mdwin .mdh span{margin-left:auto;opacity:.55;font-weight:600}
+.mdwin .mdb{padding:12px 18px 14px;max-height:230px;overflow:auto;text-align:left;font-size:15px;color:#E8F6FF;line-height:1.5}
+.mdwin h1{margin:0 0 6px;font-size:20px;color:#FFE066;font-weight:700}.mdwin h2{margin:12px 0 4px;font-size:16px;color:#6FD8FF;font-weight:700}
+.mdwin ul,.mdwin ol{margin:4px 0;padding-left:0;list-style:none}.mdwin li{padding-left:18px;position:relative}
+.mdwin ul li::before{content:"";position:absolute;left:2px;top:.62em;border-left:6px solid #6FD8FF;border-top:4px solid transparent;border-bottom:4px solid transparent}
+.mdwin ol{counter-reset:n}.mdwin ol li{counter-increment:n}.mdwin ol li::before{content:counter(n)".";position:absolute;left:0;color:#FFE066;font-weight:700}
+.mdwin code{background:rgba(111,216,255,.12);padding:1px 6px;color:#FFE066;font-family:Consolas,monospace;font-size:13px}
+.mdwin b{color:#fff}.mdwin .mdb::-webkit-scrollbar{width:6px}.mdwin .mdb::-webkit-scrollbar-track{background:transparent}.mdwin .mdb::-webkit-scrollbar-thumb{background:rgba(111,216,255,.35)}.mdwin .mdb{scrollbar-width:thin;scrollbar-color:rgba(111,216,255,.35) transparent}
+.mdwin h2{text-transform:none;letter-spacing:0;border:0;padding:0}.mdwin .mdh>span{display:none}.mdcopy{margin-left:auto;padding:1.5px;border:0;cursor:pointer;background:rgba(111,216,255,.85);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);font:inherit}
+.mdcopy>b{display:flex;align-items:center;gap:7px;padding:4px 12px 4px 10px;background:#050b1a;color:#6FD8FF;font-size:10px;font-weight:700;letter-spacing:.16em;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+.mdcopy>b::before{content:"";border-left:6px solid currentColor;border-top:4px solid transparent;border-bottom:4px solid transparent}
+.mdcopy:hover{filter:brightness(1.25)}.mdcopy.done{background:#FFE066}.mdcopy.done>b{color:#FFE066}.mdcopy.done>b::before{border:0;width:5px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translate(-1px,-2px)}#lang{position:fixed;top:14px;right:18px;display:flex;gap:0;z-index:9;border:1px solid rgba(111,216,255,.4);background:rgba(2,5,12,.9)}#lang button{background:none;border:0;color:#6FD8FF;opacity:.55;font:700 12px Bahnschrift,sans-serif;letter-spacing:.14em;padding:6px 12px;cursor:pointer}#lang button.on{opacity:1;color:#FFE066;background:rgba(255,224,102,.1)}</style></head><body>
+<div id="lang"><button data-l="fr">FR</button><button data-l="en">EN</button></div><h1>R2-D2 design storybook</h1><p>Every piece of the home screen, in each of its states. Red is reserved for R2's anger. Open in a browser; lamps animate.</p>
+
+<h2>Palette</h2><div class="row">
+<div class="sw" style="background:#02030A">Night #02030A</div><div class="sw" style="background:#6FD8FF;color:#02030A">Holo #6FD8FF</div><div class="sw" style="background:#FFE066;color:#02030A">Yellow #FFE066</div><div class="sw" style="background:#EEF7FF;color:#02030A">White #EEF7FF</div><div class="sw" style="background:rgba(2,5,12,.88)">Card #020510</div></div>
+
+<h2>State card</h2><div class="row" id="states"></div>
+
+<h2>State card, moods (while he speaks, TRANSMISSION)</h2><p style="color:#6FD8FF;opacity:.7;margin:0 0 12px;font-size:13px">The lamps take the colour of his mood. Brightness follows his volume, activity follows how fast he speaks. Same values as app/R2.App/DroidVoice.cs. Red is only for the two angry ones.</p><div class="row" id="moods"></div>
+
+<h2>Conversation</h2><div class="chat"><div class="b me">Range Photos 2019 sur la clé.</div><div class="y r2">Photos 2019 est copié sur la clé.</div></div>
+
+<h2>Markdown window (in the chat, on R2's side)</h2><div class="row"><div class="cell"><div class="y">Je l’ai mise en forme :</div><div class="mdwin" style="margin-top:10px"><div class="mdh"><i></i>recette-crepes.md<button class="mdcopy" title="Copier le markdown"><b>COPIER</b></button></div><div class="mdb"><h1>Pâte à crêpes</h1><p style="margin:0">Pour <b>4 personnes</b>, environ 12 crêpes.</p><h2>Ingrédients</h2><ul><li>250 g de farine</li><li>3 œufs</li><li>50 cl de lait</li></ul><h2>Préparation</h2><ol><li>Mélanger la farine et les œufs.</li><li>Ajouter le lait petit à petit.</li><li>Laisser reposer <code>1 h</code> au frais.</li></ol></div></div></div></div>
+
+<h2>Copy card (runs in the background, aligned with R2)</h2><div class="row" id="copies"></div>
+
+<h2>Trash question (centred, right under R2's sentence)</h2><div class="row"><div class="cell"><div class="y">Encore du ménage… Je peux le jeter ?</div><div class="card" style="margin:14px 0 0 0"><div class="name">Dune (ancienne copie).mkv</div><div class="keys"><div class="act go"><span>Mettre à la corbeille</span></div><div class="act no"><span>Annuler</span></div></div></div></div></div>
+
+<h2>Plate buttons</h2><div class="row"><div class="cell"><div class="act go"><span>Primary</span></div><small>yellow gradient</small></div><div class="cell"><div class="act no"><span>Secondary</span></div><small>dark, blue outline</small></div></div>
+
+<h2>Menu and settings</h2><div class="row">
+<div class="cell"><div class="row" style="gap:10px"><div class="sq"><svg viewBox="0 0 24 24"><path d="M4,7 H20 M4,12 H20 M4,17 H20"/></svg></div><div class="sq"><svg viewBox="0 0 24 24"><path d="M9.75,4.74 L10.31,2.14 L13.69,2.14 L14.25,4.74 L15.55,5.28 L17.77,3.83 L20.17,6.23 L18.72,8.45 L19.26,9.75 L21.86,10.31 L21.86,13.69 L19.26,14.25 L18.72,15.55 L20.17,17.77 L17.77,20.17 L15.55,18.72 L14.25,19.26 L13.69,21.86 L10.31,21.86 L9.75,19.26 L8.45,18.72 L6.23,20.17 L3.83,17.77 L5.28,15.55 L4.74,14.25 L2.14,13.69 L2.14,10.31 L4.74,9.75 L5.28,8.45 L3.83,6.23 L6.23,3.83 L8.45,5.28 Z M15,12 A3,3 0 1 1 9,12 A3,3 0 1 1 15,12 Z"/></svg></div><div class="sq"><svg viewBox="0 0 24 24"><path d="M6,6 L18,18 M18,6 L6,18"/></svg></div><div class="sq"><svg viewBox="0 0 24 24"><path d="M20,12 H5 M11,6 L5,12 L11,18"/></svg></div><div class="sq lit"><svg viewBox="0 0 24 24"><path d="M4,7 H20 M4,12 H20 M4,17 H20"/></svg></div></div><small>Keys: menu, settings (also on the home screen, top right), close, back, under the pointer</small></div>
+<div class="cell"><div class="dr"><div class="ln"><div class="sq"><svg viewBox="0 0 24 24"><path d="M9.75,4.74 L10.31,2.14 L13.69,2.14 L14.25,4.74 L15.55,5.28 L17.77,3.83 L20.17,6.23 L18.72,8.45 L19.26,9.75 L21.86,10.31 L21.86,13.69 L19.26,14.25 L18.72,15.55 L20.17,17.77 L17.77,20.17 L15.55,18.72 L14.25,19.26 L13.69,21.86 L10.31,21.86 L9.75,19.26 L8.45,18.72 L6.23,20.17 L3.83,17.77 L5.28,15.55 L4.74,14.25 L2.14,13.69 L2.14,10.31 L4.74,9.75 L5.28,8.45 L3.83,6.23 L6.23,3.83 L8.45,5.28 Z M15,12 A3,3 0 1 1 9,12 A3,3 0 1 1 15,12 Z"/></svg></div>Réglages</div><div class="ln"><div class="sq"><svg viewBox="0 0 24 24"><path d="M4,9 H8 L13,5 V19 L8,15 H4 Z M16,9 A4,4 0 0 1 16,15 M18.5,6.5 A7.5,7.5 0 0 1 18.5,17.5"/></svg></div>Couper le son</div><div class="ln"><div class="sq"><svg viewBox="0 0 24 24"><path d="M3,6 H9 L11,8 H21 V19 H3 Z"/></svg></div>Fichiers</div></div><small>Drawer: a card with its keys</small></div>
+<div class="cell"><div class="st"><div class="ck"><div class="bx on"><svg viewBox="0 0 20 20"><path d="M4,10 L8,14 L16,5"/></svg></div>Lire et chercher dans les fichiers</div><div class="ck"><div class="bx"></div>Mettre à la Corbeille (avec confirmation)</div><div class="wb">Tout cocher</div><div>Parle : la barre doit bouger.</div><div class="lv"><i></i></div><div>Sensibilité</div><div class="sl"><i></i><b></b></div></div><small>Settings: check box, word button, level bar, slider</small></div>
+</div>
+
+<h2>Chat bar</h2><div class="row" id="bars"></div>
+
+<script>
+const MD_TEXT='# Pâte à crêpes\n\nPour **4 personnes**, environ 12 crêpes.\n\n## Ingrédients\n- 250 g de farine\n- 3 œufs\n- 50 cl de lait\n\n## Préparation\n1. Mélanger la farine et les œufs.\n2. Ajouter le lait petit à petit.\n3. Laisser reposer `1 h` au frais.\n';
+function copyMd(b){try{navigator.clipboard.writeText(MD_TEXT)}catch(e){}const l=b.querySelector('b');l.textContent='COPIÉ';b.classList.add('done');setTimeout(()=>{l.textContent='COPIER';b.classList.remove('done')},1800)}
+document.addEventListener('click',e=>{const b=e.target.closest('.mdcopy');if(!b)return;e.stopImmediatePropagation();copyMd(b)},true);
+const BLUE='#6FD8FF',YEL='#FFE066',WHITE='#EEF7FF';
+function lamp(c,x,y,r,col,a,g){c.globalAlpha=a;c.fillStyle=col;if(g){c.globalAlpha=a*.15;c.beginPath();c.arc(x,y,r*2.4,0,7);c.fill();c.globalAlpha=a}c.beginPath();c.arc(x,y,r,0,7);c.fill();c.globalAlpha=1}
+function mk(parent,w,h,label,draw){const d=document.createElement('div');d.className='cell';const cv=document.createElement('canvas');const k=devicePixelRatio||1;cv.width=w*k;cv.height=h*k;cv.style.width=w+'px';cv.style.height=h+'px';const c=cv.getContext('2d');c.scale(k,k);d.appendChild(cv);const s=document.createElement('small');s.textContent=label;d.appendChild(s);parent.appendChild(d);(function f(){c.clearRect(0,0,w,h);draw(c,performance.now()/1000);requestAnimationFrame(f)})()}
+// state card
+const sh=Array.from({length:100},Math.random);let last=0;
+function card(c,t,mode){if(t-last>.4){last=t;for(let i=0;i<100;i++)if(Math.random()<.25)sh[i]=Math.random()}
+ for(let i=0;i<20;i++)for(let j=0;j<5;j++){const s=sh[i*5+j];let col=BLUE,a=.1;if(s>.85){col=WHITE;a=.9}else if(s>.6)a=.6;lamp(c,12+i*11,12+j*11,mode==2?3.2:2.6,col,mode==3?a:a,mode==3&&s>.85)}
+ c.globalAlpha=1}
+const S=document.getElementById('states');
+[['EN ATTENTE',0,''],['ÉCOUTE',1,''],['CALCUL EN COURS',2,'pulse'],['TRANSMISSION',3,''],['CONNEXION À R2-D2',0,'']].forEach(([n,m,cls])=>{const d=document.createElement('div');d.className='cell';S.appendChild(d);mk(d,232,90,"",(c,t)=>card(c,t,m));const st=document.createElement('div');st.className='state '+cls;st.textContent=n;d.insertBefore(st,d.lastChild)});
+// moods
+const MD=[['cri',.6,.05,'#ff3b30'],['colere',.5,.07,'#ff6a3d'],['peur',.45,.06,'#ff9a3d'],['joie',.3,.09,'#6fd8ff'],['fier',.3,.1,'#5aa8ff'],['moqueur',.25,.08,'#ffd23f'],['curieux',.22,.1,'#5fe8b8'],['triste',.12,.16,'#7b8cff'],['chuchote',.05,.12,'#c8e6ff']];
+const MS=document.getElementById('moods');
+MD.forEach(([n,v,s,col])=>{const d=document.createElement('div');d.className='cell';MS.appendChild(d);const st=document.createElement('div');st.className='state';st.innerHTML='TRANSMISSION <span style="font-size:12px;letter-spacing:.14em;color:'+col+'">· '+n.toUpperCase()+'</span>';d.appendChild(st);
+ const cells=Array.from({length:100},()=>0);
+ mk(d,232,76,'',(c,t)=>{for(let i=0;i<100;i++){if(Math.random()<.032*2*Math.pow(.09/s,.8))cells[i]=Math.random()<.2?2:1;cells[i]*=.95;const a=Math.min(1,cells[i]),x=12+(i%20)*11,y=12+Math.floor(i/20)*11;lamp(c,x,y,2.6,BLUE,.1,false);if(a>.03){const hot=cells[i]>1.2;lamp(c,x,y,2.6,hot?WHITE:col,hot?a:a*(.4+.6*Math.min(1,v/.3)),false)}}})});
+// copy cards
+const C=document.getElementById('copies');[12,58,100].forEach(p=>{const d=document.createElement('div');d.className='card';d.innerHTML='<div class="op"><b>Copie</b> Photos 2019 → <i>Clé USB</i><em>'+(p==100?'Terminé.':p+' %')+'</em></div><div class="pbar">'+Array.from({length:36},(_,i)=>'<u class="'+(i<p*.36?'on':'')+'"></u>').join('')+'</div>';C.appendChild(d)});
+// chat bar
+function bar(c,t,mode){const W=520,H=mode==3?96:72;c.fillStyle='rgba(2,5,12,.88)';c.fillRect(0,0,W,H);c.strokeStyle='rgba(111,216,255,.28)';c.lineWidth=1;c.strokeRect(.5,.5,W-1,H-1);c.save();c.translate(0,(H-72)/2);
+ const L=mode==1,T=mode>=2,col=L?'255,224,102':'111,216,255',open=L?1:0;
+ // mic: round key; while listening it opens into a capsule and the wave lives inside
+ c.lineWidth=2;c.strokeStyle='rgba('+col+','+(L?1:.55)+')';c.fillStyle=L?'#050b1a':'rgba(0,0,0,0)';c.beginPath();c.roundRect(18,14,44+open*160,44,22);c.fill();c.stroke();
+ {const mx=40,my=36;c.lineWidth=2;c.lineCap='round';c.lineJoin='round';c.strokeStyle='rgba('+col+','+(L?1:.7)+')';c.beginPath();c.roundRect(mx-3.5,my-9,7,12,3.5);c.moveTo(mx-7,my);c.arc(mx,my,7,Math.PI,0,true);c.moveTo(mx,my+7);c.lineTo(mx,my+11);c.moveTo(mx-4,my+11);c.lineTo(mx+4,my+11);c.stroke();c.lineCap='butt'}
+ if(L)for(let i=0;i<12;i++){const ld=Math.abs(Math.sin(t*5+i*.7))*Math.abs(Math.sin(t*1.9+i*.23));for(let r=0;r<5;r++){const lit=Math.abs(r-2)<=ld*2.3;lamp(c,84+i*10,22+r*7,2,lit?YEL:BLUE,lit?1:.18,false)}}
+ if(T){c.fillStyle=YEL;c.font='600 17px Segoe UI';c.textBaseline='middle';if(mode==3){['Plan du jour :','1) ranger les photos','2) vider la corbeille'].forEach((l,i)=>c.fillText(l,86,36+(i-1)*21))}else c.fillText('Range Photos 2019',86,36)}
+ // send: the plate of the Cancel key; blue at rest, yellow when there is text
+ const sc=T?'255,224,102':'111,216,255',px=W-118,py=16,k=11;c.beginPath();c.moveTo(px+k,py);c.lineTo(px+100,py);c.lineTo(px+100,py+40-k);c.lineTo(px+100-k,py+40);c.lineTo(px,py+40);c.lineTo(px,py+k);c.closePath();c.fillStyle='#050b1a';c.fill();c.lineWidth=1.6;c.strokeStyle='rgba('+sc+','+(T?.95:.6)+')';c.stroke();
+ c.fillStyle='rgba('+sc+','+(T?1:.7)+')';c.beginPath();c.moveTo(px+16,py+15);c.lineTo(px+16,py+25);c.lineTo(px+23,py+20);c.closePath();c.fill();c.font='700 11px Segoe UI';c.textBaseline='middle';c.fillText('ENVOYER',px+30,py+20.5);c.restore()}
+const B=document.getElementById('bars');[['Idle',0],['Listening (the mic opens, the wave lives inside)',1],['Ready to send',2],['Several lines (Shift+Enter): the bar grows',3]].forEach(([n,m])=>mk(B,520,m==3?96:72,n,(c,t)=>bar(c,t,m)));
+
+// FR / EN : the titles and captions switch, the app's own text stays French
+const FR={"R2-D2 design storybook":"Storybook du design R2-D2","Every piece of the home screen, in each of its states. Red is reserved for R2's anger. Open in a browser; lamps animate.":"Chaque élément de l'écran d'accueil, dans chacun de ses états. Le rouge est réservé à la colère de R2. À ouvrir dans un navigateur ; les lampes s'animent.","Palette":"Palette","Night #02030A":"Nuit #02030A","Holo #6FD8FF":"Holo #6FD8FF","Yellow #FFE066":"Jaune #FFE066","White #EEF7FF":"Blanc #EEF7FF","Card #020510":"Carte #020510","State card":"Carte d'état","State card, moods (while he speaks, TRANSMISSION)":"Carte d'état, humeurs (quand il parle, TRANSMISSION)","The lamps take the colour of his mood. Brightness follows his volume, activity follows how fast he speaks. Same values as app/R2.App/DroidVoice.cs. Red is only for the two angry ones.":"Les lampes prennent la couleur de son humeur. La luminosité suit son volume, l'activité suit sa vitesse de parole. Mêmes valeurs que app/R2.App/DroidVoice.cs. Le rouge n'est que pour les deux humeurs en colère.","Conversation":"Conversation","Markdown window (in the chat, on R2's side)":"Fenêtre markdown (dans le chat, du côté de R2)","Copy card (runs in the background, aligned with R2)":"Carte de copie (tourne en arrière-plan, alignée sur R2)","Trash question (centred, right under R2's sentence)":"Question corbeille (centrée, juste sous la phrase de R2)","Plate buttons":"Boutons plaque","Primary":"Principal","Secondary":"Secondaire","yellow gradient":"dégradé jaune","dark, blue outline":"sombre, contour bleu","Chat bar":"Barre de chat","Idle":"Repos","Listening (the mic opens, the wave lives inside)":"Écoute (le micro s'ouvre, l'onde vit à l'intérieur)","Ready to send":"Prêt à envoyer","Several lines (Shift+Enter): the bar grows":"Plusieurs lignes (Maj+Entrée) : la barre grandit","Menu and settings":"Menu et réglages","Keys: menu, settings (also on the home screen, top right), close, back, under the pointer":"Clés : menu, réglages (aussi sur l'écran d'accueil, en haut à droite), fermer, retour, sous le pointeur","Drawer: a card with its keys":"Tiroir : une carte avec ses clés","Settings: check box, word button, level bar, slider":"Réglages : case à cocher, bouton mot, barre de niveau, curseur"};
+function walk(n,fn){for(const c of [...n.childNodes]){if(c.nodeType==3)fn(c);else if(!['SCRIPT','STYLE','CANVAS'].includes(c.nodeName))walk(c,fn)}}
+function setLang(l){walk(document.body,n=>{const o=n.__en===undefined?(n.__en=n.nodeValue):n.__en,k=o.trim();if(FR[k]){n.nodeValue=l=='fr'?o.replace(k,FR[k]):o}});document.documentElement.lang=l;document.title=l=='fr'?FR['R2-D2 design storybook']:'R2-D2 design storybook';document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.l==l));try{localStorage.setItem('sblang',l)}catch(e){}}
+document.querySelectorAll('#lang button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+setTimeout(()=>setLang((()=>{try{return localStorage.getItem('sblang')}catch(e){return null}})()||'fr'),0);
+</script></body></html>

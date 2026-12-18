@@ -18,6 +18,13 @@ public partial class MainWindow
         ShowDrawer(!_drawerOpen);
     }
 
+    // The gear on the home screen goes straight to the settings page.
+    private void OnSettingsKey(object sender, RoutedEventArgs e)
+    {
+        if (!_drawerOpen) ShowDrawer(true);
+        OnMicSetup(sender, e);
+    }
+
     private void OnBack(object sender, RoutedEventArgs e)
     {
         CloseMicSetup();
@@ -52,7 +59,7 @@ public partial class MainWindow
     protected override void OnPreviewKeyDown(KeyEventArgs e)
     {
         base.OnPreviewKeyDown(e);
-        if (e.Key != Key.Escape || !_drawerOpen) return;
+        if (e.Key != Key.Escape || !_drawerOpen || Explorer.KeepsEscape) return;
         ShowDrawer(false);
         Input.Focus();
         e.Handled = true;

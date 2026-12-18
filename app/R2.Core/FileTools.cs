@@ -17,19 +17,25 @@ public sealed class FileTools(FileEngine engine, IReadOnlyList<string> roots)
         ("ecrire_fichier", "Crée un fichier texte. N’écrase jamais un fichier existant.", ["chemin", "contenu"]),
         ("deplacer", "Déplace ou renomme un fichier ou un dossier. Refuse si la destination existe.", ["source", "destination"]),
         ("copier", "Copie un fichier ou un dossier entier. Si la destination est un dossier existant, copie dedans. N’écrase jamais.", ["source", "destination"]),
-        ("supprimer", "Envoie un fichier ou un dossier à la Corbeille Windows, après validation par l’utilisateur.", ["chemin"])
+        ("supprimer", "Envoie un fichier ou un dossier à la Corbeille Windows, après validation par l’utilisateur.", ["chemin"]),
+        ("creer_markdown", "Crée un fichier markdown (.md) sur le disque et l’affiche dans la conversation avec un bouton pour le copier. N’écrase jamais un fichier existant.", ["chemin", "contenu"]),
+        ("afficher_markdown", "Affiche dans la conversation une fenêtre de texte mis en forme en markdown (titres, listes, gras, code), avec un bouton pour le copier. À utiliser pour une fiche, une liste, un plan ou un texte à emporter.", ["nom", "contenu"])
     ];
 
     /// <summary>What the user ticked. Only reading until told otherwise.</summary>
     public Settings Permissions { get; set; } = new();
 
+    /// <summary>Called with (name, markdown) to show a markdown window in the chat.</summary>
+    public Action<string, string>? Display { get; set; }
+
     public bool Allows(string name) => name switch
     {
+        "afficher_markdown" => true,
         "supprimer" => Permissions.Recycle,
         _ => Writes(name) ? Permissions.Write : Permissions.Read
     };
 
-    private static readonly HashSet<string> Writing = ["creer_dossier", "ecrire_fichier", "deplacer", "copier", "supprimer"];
+    private static readonly HashSet<string> Writing = ["creer_dossier", "ecrire_fichier", "creer_markdown", "deplacer", "copier", "supprimer"];
 
     public static bool Writes(string name) => Writing.Contains(name);
 
@@ -83,6 +89,16 @@ public sealed class FileTools(FileEngine engine, IReadOnlyList<string> roots)
                 case "supprimer":
                     var target = names.Existing(Arg("chemin"));
                     return engine.Recycle(target) ? "Mis à la Corbeille : " + target : "REFUS : l’utilisateur a choisi de garder ce fichier, rien n’est supprimé. C’est sa décision : constate-le en une phrase, ne redemande aucune confirmation.";
+                case "creer_markdown":
+                    var note = names.Creation(Arg("chemin"));
+                    if (!note.EndsWith(".md", StringComparison.OrdinalIgnoreCase)) note += ".md";
+                    var written = engine.CreateFile(note, Arg("contenu"));
+                    Display?.Invoke(Path.GetFileName(written), Arg("contenu"));
+                    return "Fichier markdown créé et affiché : " + written + ". La fenêtre a déjà son bouton COPIER : ne recopie pas le texte, n’écris ni lien ni commande, dis seulement où est le fichier.";
+                case "afficher_markdown":
+                    if (Display is null || Arg("contenu").Trim().Length == 0) return "ERREUR : rien à afficher.";
+                    Display(Arg("nom"), Arg("contenu"));
+                    return "Affiché dans la conversation. Le bouton COPIER est déjà dans la fenêtre : ne recopie pas le texte, n’écris ni lien ni commande, dis seulement qu’il est affiché.";
                 default:
                     return "ERREUR : outil inconnu.";
             }
