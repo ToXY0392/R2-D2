@@ -52,7 +52,7 @@ public partial class MainWindow
     protected override void OnPreviewKeyDown(KeyEventArgs e)
     {
         base.OnPreviewKeyDown(e);
-        if (e.Key != Key.Escape || !_drawerOpen) return;
+        if (e.Key != Key.Escape || !_drawerOpen || Explorer.KeepsEscape) return;
         ShowDrawer(false);
         Input.Focus();
         e.Handled = true;

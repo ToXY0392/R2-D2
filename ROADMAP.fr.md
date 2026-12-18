@@ -24,11 +24,19 @@
 
 1. [ ] **Étape 7, explorateur de fichiers : en chantier** ([plan](docs/PLAN-windows-app.md#step-7--the-file-explorer))
    - 7a parcourir et 7b agir : première version livrée (#140, #141) ; design et mise en page à revoir
-   - 7c chercher et prévisualiser (#142), puis 7d travailler avec R2 (#143) : à faire
-2. [ ] Le langage courant : contexte, noms approximatifs, les mots de l'utilisateur
-3. [ ] R2 et Windows : le couple qui se chamaille
-4. [ ] Pouvoirs en plus, une case chacun, décochée par défaut : ouvrir des programmes, lancer des commandes, terminal avec mode administrateur (#105, #13)
-5. [ ] Automatisations (#14, #15, #23, #24), mémoire (#57)
+   - 7c chercher et prévisualiser (#142) : première version livrée, pas encore essayée à l’écran ; puis 7d travailler avec R2 (#143) : à faire
+2. [ ] Design : écran d'accueil et animation, démarrage, fond, lampes, séparateur animé — périmètre à fixer avec toi (#172)
+3. [ ] Le langage courant : contexte, noms approximatifs, les mots de l'utilisateur — en chantier : banc de 1085 phrases (72 % au premier passage), corrections en cours (#144)
+4. [ ] R2 et Windows : le couple qui se chamaille
+5. [ ] Avant d'ajouter des pouvoirs : outils chargés par contexte (fichiers, mail, GitHub), pour ne pas noyer le modèle ; un banc de phrases par groupe d'outils (#169)
+6. [ ] Pouvoirs en plus, une case chacun, décochée par défaut : ouvrir des programmes, lancer des commandes, terminal avec mode administrateur (#105, #13)
+   - Lancement de programmes d'abord : liste fermée détectée (menu Démarrer, Store), sans arguments, alias de l'utilisateur, choix affichés si plusieurs programmes collent, journal
+   - Ensuite : fichier + programme, dossier dans un éditeur, profils (« mode travail ») avec les automatisations
+7. [ ] Mails en lecture seule : R2 recense la boîte (IMAP d'abord, puis Gmail et Outlook), une case par fournisseur, décochée par défaut (#170)
+8. [ ] GitHub maîtrisé, une case par palier, décochée par défaut : lecture, puis écriture douce, puis git local, puis push et PR (jamais de merge ni d'action destructive) (#171)
+   - Cadre codé, pas confié au modèle : liste fermée d'outils, dépôts autorisés, `main` protégée, confirmation dans le chat, contenu GitHub traité comme donnée, journal
+   - Un banc de phrases GitHub par palier avant de l'activer
+9. [ ] Automatisations (#14, #15, #23, #24), mémoire (#57)
 
 <img src="docs/assets/divider.svg" alt="" width="100%">
 

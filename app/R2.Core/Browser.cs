@@ -92,15 +92,15 @@ public sealed class Browser
         }
     }
 
-    /// <summary>Content of a folder, without hidden, system and dot items. Folders always come first.</summary>
-    public static IReadOnlyList<BrowserItem> Read(string folder, SortBy by = SortBy.Name, bool descending = false)
+    /// <summary>Content of a folder, without hidden, system and dot items unless asked. Folders always come first.</summary>
+    public static IReadOnlyList<BrowserItem> Read(string folder, SortBy by = SortBy.Name, bool descending = false, bool showHidden = false)
     {
         var items = new List<BrowserItem>();
         try
         {
-            var options = new EnumerationOptions { AttributesToSkip = FileAttributes.Hidden | FileAttributes.System, IgnoreInaccessible = false };
+            var options = new EnumerationOptions { AttributesToSkip = showHidden ? 0 : FileAttributes.Hidden | FileAttributes.System, IgnoreInaccessible = false };
             foreach (var item in new DirectoryInfo(folder).EnumerateFileSystemInfos("*", options))
-                if (!item.Name.StartsWith('.')) items.Add(new BrowserItem(item.FullName, item.Name, item is DirectoryInfo, item is FileInfo file ? file.Length : 0, item.LastWriteTime));
+                if (showHidden || !item.Name.StartsWith('.')) items.Add(new BrowserItem(item.FullName, item.Name, item is DirectoryInfo, item is FileInfo file ? file.Length : 0, item.LastWriteTime));
         }
         catch (UnauthorizedAccessException) { throw new FileRefusedException("Accès refusé par Windows : " + folder); }
         catch (IOException) { throw new FileRefusedException("Dossier illisible : " + folder); }
