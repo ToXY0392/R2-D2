@@ -28,7 +28,13 @@ public sealed class HoloDeck : Grid
     /// <summary>Microphone level, from 0 to 1.</summary>
     public double Level { get; set; }
 
-    public void Play(float[] voice, Mood mood) => _wave.Play(voice, mood);
+    private Mood? _mood;
+
+    public void Play(float[] voice, Mood mood)
+    {
+        _mood = mood;
+        _wave.Play(voice, mood);
+    }
 
     public const string Preparing = "MISE EN ROUTE";
 
@@ -46,15 +52,16 @@ public sealed class HoloDeck : Grid
         _wave.Thinking = state == "CALCUL EN COURS";
         // The logic displays show the activity: the state itself only pulses when he thinks.
 
-        var listening = state == "RÉCEPTION";
         var preparing = state == Preparing || state == Opening;
         // Centred between the lamps and the bottom line; higher when the bar needs the room below.
         // Red is kept for his anger: while he thinks, the state stays yellow and breathes.
         if (state == "CALCUL EN COURS") dc.PushOpacity(.65 + .35 * Math.Sin(t * 5));
-        Write(dc, state, Yellow, 17, w, listening || preparing ? h - 50 : h - 39);
+        // While he speaks, his mood is named next to the state, in its colour.
+        if (state == "TRANSMISSION" && _mood is { } mood) WriteMood(dc, mood, w, h - 39);
+        else Write(dc, state, Yellow, 17, w, preparing ? h - 50 : h - 39);
         if (state == "CALCUL EN COURS") dc.Pop();
-        // The bar only shows while R2-D2 listens or gets ready: at any other time it would look stuck.
-        if (!listening && !preparing) return;
+        // The bar only shows while R2-D2 gets ready: at any other time it would look stuck.
+        if (!preparing) return;
         const int Segments = 16;
         var room = (w - 48 + 3) / Segments;
         // While he gets ready, a light runs back and forth along the bar: nothing looks frozen.
@@ -62,12 +69,25 @@ public sealed class HoloDeck : Grid
         for (var i = 0; i < Segments; i++)
         {
             var bar = new Rect(24 + i * room, h - 24, room - 3, 16);
-            dc.DrawRectangle(listening && i < Level * Segments ? Holo : Faint, null, bar);
-            if (!preparing) continue;
+            dc.DrawRectangle(Faint, null, bar);
             dc.PushOpacity(Math.Max(0, 1 - Math.Abs(i - head) / 3));
             dc.DrawRectangle(Holo, null, bar);
             dc.Pop();
         }
+    }
+
+    // The state is centred on the card; the mood goes on its right.
+    private void WriteMood(DrawingContext dc, Mood mood, double width, double top)
+    {
+        var name = mood.Name switch { "colere" => "COLÈRE", _ => mood.Name.ToUpperInvariant() };
+        var state = new FormattedText("TRANSMISSION", CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, Font, 17, Yellow, VisualTreeHelper.GetDpi(this).PixelsPerDip);
+        var colour = new SolidColorBrush((Color)ColorConverter.ConvertFromString(mood.Colour));
+        colour.Freeze();
+        var tag = new FormattedText("· " + name, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, Font, 12, colour, VisualTreeHelper.GetDpi(this).PixelsPerDip);
+        var left = (width - state.Width - 8 - tag.Width) / 2;
+        // The pair (state and mood) is centred together.
+        dc.DrawText(state, new Point(left, top));
+        dc.DrawText(tag, new Point(left + state.Width + 8, top + 4));
     }
 
     // Centred on the card.
@@ -185,169 +205,25 @@ internal static class Lamp
     }
 }
 
-/// <summary>The cockpit of the chat bar: a radar sweep, targeting brackets at the corners, link lamps, the text locked in brackets while he types, yellow lamps around the caret, and a comet of lamps when the message is sent.</summary>
-public sealed class CaretLamps : FrameworkElement
-{
-    private readonly Stopwatch _clock = Stopwatch.StartNew();
-    private double _x, _flashAt = -9, _sentAt = -9;
-
-    public CaretLamps() => CompositionTarget.Rendering += (_, _) =>
-    {
-        if (IsVisible && SystemParameters.ClientAreaAnimation) InvalidateVisual();
-    };
-
-    /// <summary>The microphone is open.</summary>
-    public bool Listening { get; set; }
-
-    /// <summary>There is text to send.</summary>
-    public bool Typing { get; set; }
-
-    /// <summary>Where the text starts, in the coordinates of this element.</summary>
-    public double TextLeft { get; set; } = 90;
-
-    public void Typed(double x) { _x = x; _flashAt = _clock.Elapsed.TotalSeconds; }
-
-    public void Sent() => _sentAt = _clock.Elapsed.TotalSeconds;
-
-    private void Label(DrawingContext dc, string text, Point at, Color colour, double opacity, bool right = false)
-    {
-        var formatted = new FormattedText(text, System.Globalization.CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
-            new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal), 9.5,
-            new SolidColorBrush(Color.FromArgb((byte)(Math.Clamp(opacity, 0, 1) * 255), colour.R, colour.G, colour.B)), VisualTreeHelper.GetDpi(this).PixelsPerDip);
-        dc.DrawText(formatted, new Point(right ? at.X - formatted.Width : at.X, at.Y - formatted.Height / 2));
-    }
-
-    protected override void OnRender(DrawingContext dc)
-    {
-        if (!SystemParameters.ClientAreaAnimation) return;
-        double w = ActualWidth, h = ActualHeight, now = _clock.Elapsed.TotalSeconds;
-        var sent = now - _sentAt;
-        var flash = Math.Max(0, 1 - (now - _flashAt) * 2.6);
-
-        // Radar sweep.
-        var sweep = now * 170 % (w + 260) - 130;
-        var fade = new LinearGradientBrush(Color.FromArgb(0, 0x6F, 0xD8, 0xFF), Color.FromArgb(28, 0x6F, 0xD8, 0xFF), 0);
-        fade.Freeze();
-        dc.DrawRectangle(fade, null, new Rect(sweep - 70, 1, 70, h - 2));
-
-        // Lamps around the caret, comet when sent.
-        for (var x = 10.0; x < w; x += 12)
-            for (var y = 22.0; y < h - 12; y += 12)
-            {
-                var alpha = flash > 0 ? Math.Max(0, 1 - Math.Abs(x - _x) / 46) * (.25 + .65 * flash) : 0;
-                if (sent < .9)
-                {
-                    var behind = 80 + (w - 160) * sent / .9 - x;
-                    if (behind >= 0 && behind < 120) alpha = Math.Max(alpha, 1 - behind / 120);
-                }
-                if (alpha > .02) Lamp.Draw(dc, new Point(x, y), 1.9, Lamp.Yellow, alpha);
-            }
-
-        // Targeting brackets: blue at rest, yellow while he listens, types or sends.
-        var hot = Listening || Typing || sent < .5;
-        var pen = new Pen(new SolidColorBrush(hot ? Color.FromArgb(240, 0xFF, 0xE0, 0x66) : Color.FromArgb(180, 0x6F, 0xD8, 0xFF)), 1.6);
-        foreach (var (cx, cy, sx, sy) in new[] { (3.0, 3.0, 1, 1), (w - 3, 3.0, -1, 1), (3.0, h - 3, 1, -1), (w - 3, h - 3, -1, -1) })
-        {
-            var corner = new StreamGeometry();
-            using (var g = corner.Open())
-            {
-                g.BeginFigure(new Point(cx, cy + sy * 14), false, false);
-                g.LineTo(new Point(cx, cy), true, false);
-                g.LineTo(new Point(cx + sx * 14, cy), true, false);
-            }
-            dc.DrawGeometry(null, pen, corner);
-        }
-
-        // Status lamp and word.
-        Lamp.Draw(dc, new Point(96, 11), 2.2, Listening ? Lamp.Yellow : Lamp.Blue, Listening ? 1 : .3, Listening);
-        Label(dc, "MICRO", new Point(104, 11), Listening ? Lamp.Yellow : Lamp.Blue, Listening ? .9 : .35);
-        Label(dc, Listening ? "ÉCOUTE" : Typing ? "PRÊT" : "VEILLE", new Point(w - 14, h - 11), Lamp.Blue, .4, true);
-
-        // Sights round the microphone while he listens.
-        if (Listening)
-        {
-            var sights = new Pen(new SolidColorBrush(Color.FromArgb(230, 0xFF, 0xE0, 0x66)), 1.6);
-            var centre = new Point(36, h / 2);
-            for (var k = 0; k < 2; k++)
-            {
-                var from = now * 2 + k * Math.PI;
-                var arc = new StreamGeometry();
-                using (var g = arc.Open())
-                {
-                    g.BeginFigure(new Point(centre.X + Math.Cos(from) * 32, centre.Y + Math.Sin(from) * 32), false, false);
-                    g.ArcTo(new Point(centre.X + Math.Cos(from + 1.1) * 32, centre.Y + Math.Sin(from + 1.1) * 32), new Size(32, 32), 0, false, SweepDirection.Clockwise, true, false);
-                }
-                dc.DrawGeometry(null, sights, arc);
-            }
-        }
-
-        // The text locked in brackets; they turn white when it is sent.
-        if (Typing || sent < .5)
-        {
-            double x0 = TextLeft - 4, x1 = Math.Max(_x, TextLeft) + 12, y0 = h / 2 - 12, y1 = h / 2 + 12;
-            var lockBrush = sent < .5 ? Color.FromArgb((byte)(255 * (1 - sent * 2)), 0xEE, 0xF7, 0xFF) : Color.FromArgb(215, 0xFF, 0xE0, 0x66);
-            var lockPen = new Pen(new SolidColorBrush(lockBrush), 1.4);
-            var frame = new StreamGeometry();
-            using (var g = frame.Open())
-            {
-                g.BeginFigure(new Point(x0 + 6, y0), false, false); g.LineTo(new Point(x0, y0), true, false); g.LineTo(new Point(x0, y1), true, false); g.LineTo(new Point(x0 + 6, y1), true, false);
-                g.BeginFigure(new Point(x1 - 6, y0), false, false); g.LineTo(new Point(x1, y0), true, false); g.LineTo(new Point(x1, y1), true, false); g.LineTo(new Point(x1 - 6, y1), true, false);
-            }
-            dc.DrawGeometry(null, lockPen, frame);
-        }
-    }
-}
-
-/// <summary>The back of the chat bar: a grid of lamps that shimmer like the state card, the outer rows brighter so they frame the bar.</summary>
-public sealed class LampField : FrameworkElement
-{
-    private readonly Stopwatch _clock = Stopwatch.StartNew();
-    private readonly Random _dice = new();
-    private double[] _state = [];
-    private double _shuffled;
-
-    public LampField() => CompositionTarget.Rendering += (_, _) =>
-    {
-        if (IsVisible && SystemParameters.ClientAreaAnimation) InvalidateVisual();
-    };
-
-    protected override void OnRender(DrawingContext dc)
-    {
-        int columns = (int)((ActualWidth - 10) / 12) + 1, rows = (int)((ActualHeight - 10) / 12) + 1;
-        var now = _clock.Elapsed.TotalSeconds;
-        if (_state.Length != columns * rows) _state = new double[columns * rows];
-        if (now - _shuffled > .45)
-        {
-            _shuffled = now;
-            for (var i = 0; i < _state.Length; i++)
-                if (_dice.NextDouble() < .22) _state[i] = _dice.NextDouble();
-        }
-        for (var c = 0; c < columns; c++)
-            for (var r = 0; r < rows; r++)
-            {
-                var edge = r == 0 || r == rows - 1 || c == 0 || c == columns - 1;
-                var s = _state[c * rows + r];
-                var colour = Lamp.Blue;
-                var alpha = edge ? .30 : .09;
-                if (s > .86) { colour = Lamp.White; alpha = edge ? .75 : .55; }
-                else if (s > .62) alpha = edge ? .6 : .34;
-                Lamp.Draw(dc, new Point(10 + c * 12, 10 + r * 12), edge ? 1.9 : 1.6, colour, alpha);
-            }
-    }
-}
-
-/// <summary>The microphone: a big lamp ringed by twelve small ones. While he listens the big one breathes in yellow and a light runs round the ring.</summary>
-public sealed class MicLamp : FrameworkElement
+/// <summary>The microphone key: a ring with the standard microphone. While R2 listens the key opens into a capsule and the voice level plays inside it as columns of lamps.</summary>
+public sealed class MicCapsule : FrameworkElement
 {
     public static readonly DependencyProperty ActiveProperty = DependencyProperty.Register(
-        nameof(Active), typeof(bool), typeof(MicLamp), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+        nameof(Active), typeof(bool), typeof(MicCapsule),
+        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender, (d, _) => ((MicCapsule)d)._since = ((MicCapsule)d)._clock.Elapsed.TotalSeconds));
+
+    private static readonly Brush Fill = new SolidColorBrush(Color.FromArgb(0xE0, 0x02, 0x05, 0x10));
 
     private readonly Stopwatch _clock = Stopwatch.StartNew();
+    private double _since;
 
-    public MicLamp() => CompositionTarget.Rendering += (_, _) =>
+    public MicCapsule()
     {
-        if (Active && IsVisible) InvalidateVisual();
-    };
+        CompositionTarget.Rendering += (_, _) =>
+        {
+            if (Active && IsVisible && SystemParameters.ClientAreaAnimation) InvalidateVisual();
+        };
+    }
 
     public bool Active
     {
@@ -355,104 +231,51 @@ public sealed class MicLamp : FrameworkElement
         set => SetValue(ActiveProperty, value);
     }
 
-    protected override void OnRender(DrawingContext dc)
-    {
-        var still = !SystemParameters.ClientAreaAnimation;
-        var t = still ? 0 : _clock.Elapsed.TotalSeconds;
-        var centre = new Point(ActualWidth / 2, ActualHeight / 2);
-        var reach = Math.Min(ActualWidth, ActualHeight) / 2 - 5;
-        for (var i = 0; i < 12; i++)
-        {
-            var angle = i / 12.0 * Math.PI * 2 - Math.PI / 2;
-            var at = new Point(centre.X + Math.Cos(angle) * reach, centre.Y + Math.Sin(angle) * reach);
-            if (!Active) Lamp.Draw(dc, at, 2.6, Lamp.Blue, .5);
-            else
-            {
-                var behind = ((t * 3 % 12 - i) % 12 + 12) % 12;
-                Lamp.Draw(dc, at, 2.6, Lamp.Yellow, Math.Max(.15, 1 - behind / 6), true);
-            }
-        }
-        var inner = reach * .6;
-        for (var i = 0; i < 8; i++)
-        {
-            var angle = -i / 8.0 * Math.PI * 2 - Math.PI / 2;
-            var at = new Point(centre.X + Math.Cos(angle) * inner, centre.Y + Math.Sin(angle) * inner);
-            if (!Active) Lamp.Draw(dc, at, 2, Lamp.Blue, .38);
-            else Lamp.Draw(dc, at, 2, Lamp.Yellow, Math.Max(.12, 1 - ((t * 2.4 % 8 - i) % 8 + 8) % 8 / 4), true);
-        }
-        if (Active)
-        {
-            var breath = .65 + .35 * Math.Sin(t * 5);
-            Lamp.Draw(dc, centre, 7, Lamp.Yellow, .6 + .4 * breath, true);
-        }
-        else
-        {
-            Lamp.Draw(dc, centre, 7, Lamp.Blue, .9);
-            Lamp.Draw(dc, new Point(centre.X - 2.5, centre.Y - 2.5), 2.6, Lamp.White, .7);
-        }
-    }
-}
-
-/// <summary>The send key: an arrow of lamps, dim while there is nothing to send, yellow once there is.</summary>
-public sealed class ArrowLamp : FrameworkElement
-{
-    private static readonly string[] Pattern = ["...#....", "....#...", "#######.", "....#...", "...#...."];
-
-    public static readonly DependencyProperty ReadyProperty = DependencyProperty.Register(
-        nameof(Ready), typeof(bool), typeof(ArrowLamp), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
-
-    public bool Ready
-    {
-        get => (bool)GetValue(ReadyProperty);
-        set => SetValue(ReadyProperty, value);
-    }
-
-    private readonly Stopwatch _clock = Stopwatch.StartNew();
-
-    public ArrowLamp() => CompositionTarget.Rendering += (_, _) =>
-    {
-        if (Ready && IsVisible && SystemParameters.ClientAreaAnimation) InvalidateVisual();
-    };
-
-    protected override void OnRender(DrawingContext dc)
-    {
-        double x0 = (ActualWidth - 7 * 10) / 2, y0 = (ActualHeight - 4 * 10) / 2;
-        if (Ready) Lamp.Draw(dc, new Point(ActualWidth / 2, ActualHeight / 2), 20, Lamp.Yellow, .35 + .25 * Math.Sin(_clock.Elapsed.TotalSeconds * 4));
-        for (var row = 0; row < Pattern.Length; row++)
-            for (var column = 0; column < Pattern[row].Length; column++)
-                if (Pattern[row][column] == '#')
-                    Lamp.Draw(dc, new Point(x0 + column * 10, y0 + row * 10), 3, Ready ? Lamp.Yellow : Lamp.Blue, Ready ? 1 : .3, Ready);
-    }
-}
-
-/// <summary>The meter of the voice in the chat bar: columns of lamps that rise from the middle row with the sound level, like the state card when he speaks.</summary>
-public sealed class BarWave : FrameworkElement
-{
-    private readonly Stopwatch _clock = Stopwatch.StartNew();
-
-    public BarWave() => CompositionTarget.Rendering += (_, _) =>
-    {
-        if (IsVisible) InvalidateVisual();
-    };
-
     /// <summary>Microphone level, from 0 to 1.</summary>
     public Func<double> Level { get; set; } = () => 0;
 
     protected override void OnRender(DrawingContext dc)
     {
-        var still = !SystemParameters.ClientAreaAnimation;
-        var t = still ? 0 : _clock.Elapsed.TotalSeconds;
-        var loud = Math.Max(.25, Level());
-        var columns = Math.Max(4, (int)(ActualWidth / 11.5));
-        var top = (ActualHeight - 6 * 7.4) / 2;
-        for (var column = 0; column < columns; column++)
+        double w = ActualWidth, h = ActualHeight;
+        var d = Math.Min(44, h - 4);
+        if (w < d || d < 20) return;
+        var t = SystemParameters.ClientAreaAnimation ? _clock.Elapsed.TotalSeconds : 0;
+        var colour = Active ? Lamp.Yellow : Lamp.Blue;
+        var line = new SolidColorBrush(Color.FromArgb((byte)((Active ? 1 : .7) * 255), colour.R, colour.G, colour.B));
+        var pen = new Pen(line, 2) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
+        var ring = new Rect(1, (h - d) / 2, w - 2, d);
+        dc.DrawRoundedRectangle(Fill, pen, ring, d / 2, d / 2);
+
+        // The standard microphone, in the round end of the key.
+        var centre = new Point(ring.X + d / 2, h / 2);
+        dc.DrawRoundedRectangle(null, pen, new Rect(centre.X - 3.5, centre.Y - 9, 7, 12), 3.5, 3.5);
+        var cradle = new StreamGeometry();
+        using (var path = cradle.Open())
         {
-            var rise = loud * Math.Abs(Math.Sin(t * 5 + column * .7)) * Math.Abs(Math.Sin(t * 1.9 + column * .23));
-            for (var row = 0; row < 7; row++)
+            path.BeginFigure(new Point(centre.X - 7, centre.Y), false, false);
+            path.ArcTo(new Point(centre.X + 7, centre.Y), new Size(7, 7), 0, false, SweepDirection.Counterclockwise, true, false);
+            path.BeginFigure(new Point(centre.X, centre.Y + 7), false, false);
+            path.LineTo(new Point(centre.X, centre.Y + 11), true, false);
+            path.BeginFigure(new Point(centre.X - 4, centre.Y + 11), false, false);
+            path.LineTo(new Point(centre.X + 4, centre.Y + 11), true, false);
+        }
+        dc.DrawGeometry(null, pen, cradle);
+
+        // Once the key is open the voice plays inside it, fading in after the opening.
+        var open = Math.Clamp((w - d - 4) / 160, 0, 1);
+        var show = Math.Max(0, (open - .55) / .45) * Math.Clamp((t - _since - .3) / 1.1, 0, 1);
+        if (show <= .02) return;
+        var left = ring.X + d + 10;
+        var columns = Math.Min(12, (int)((ring.Right - 16 - left) / 10));
+        var loud = Math.Max(.25, Level());
+        for (var c = 0; c < columns; c++)
+        {
+            var rise = loud * Math.Abs(Math.Sin(t * 5 + c * .7)) * Math.Abs(Math.Sin(t * 1.9 + c * .23)) * show;
+            for (var r = 0; r < 5; r++)
             {
-                var at = new Point(3 + column * 11.5, top + row * 7.4);
-                if (Math.Abs(row - 3) <= rise * 3.4) Lamp.Draw(dc, at, 2.4, Lamp.Yellow, 1, true);
-                else Lamp.Draw(dc, at, 2.4, Lamp.Blue, .18);
+                var at = new Point(left + c * 10, h / 2 - 14 + r * 7);
+                if (Math.Abs(r - 2) <= rise * 2.3) Lamp.Draw(dc, at, 2, Lamp.Yellow, .35 + .65 * show);
+                else Lamp.Draw(dc, at, 2, Lamp.Blue, .18 * show);
             }
         }
     }

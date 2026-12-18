@@ -53,7 +53,8 @@ public partial class MainWindow : Window
         Scroll.ScrollChanged += (_, _) => Scroll.OpacityMask = Scroll.ScrollableHeight > 0 && _waiting.Count == 0 ? fade : null;
         // The start-up screen says when it is over.
         Startup.Done += () => OnBoot(this, new RoutedEventArgs());
-        Wave.Level = () => Deck.Level;
+        ListenButton.ApplyTemplate();
+        if (ListenButton.Template.FindName("Shell", ListenButton) is MicCapsule capsule) capsule.Level = () => Deck.Level;
         Thread.LayoutUpdated += (_, _) => Hello.Visibility = Thread.Children.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         Deck.State = () => _preparing ? HoloDeck.Preparing : _microphone is null && Running() is { } running ? running : _working ? "CALCUL EN COURS" : _speaking ? "TRANSMISSION" : _microphone is not null ? "RÉCEPTION" : "EN ATTENTE";
         SizeChanged += (_, _) => FitDrawer();
@@ -121,6 +122,9 @@ public partial class MainWindow : Window
     }
 
     // A card on the conversation, only to stand out from the sentences: a dark plate with a thin line.
+    // A markdown file, shown in the chat on R2's side.
+    private void ShowMarkdown(string name, string markdown) => Thread.Children.Add(new MarkdownCard(name, markdown));
+
     private static Border Plaque(UIElement content, HorizontalAlignment side) => new()
     {
         Child = content, HorizontalAlignment = side, MaxWidth = 540, Padding = new Thickness(16, 10, 16, 10), Margin = new Thickness(0, 14, 0, 22),
@@ -213,9 +217,10 @@ public partial class MainWindow : Window
     private async Task SendAsync()
     {
         var text = Input.Text.Trim();
-        if (text.Length == 0 || !SendButton.IsEnabled) return;
-        Input.Clear();
-        Glow.Sent();
+        if (text.Length == 0 || !SendButton.IsEnabled || _leaving) return;
+        _leaving = true;
+        await FadeInputAsync();
+        _leaving = false;
         // A typed message replaces the one being dictated.
         if (_microphone is not null) StopListening();
         Add(Line(text), HorizontalAlignment.Right);
@@ -399,17 +404,38 @@ public partial class MainWindow : Window
         AutomationProperties.SetName(ListenButton, state);
         // Nothing is written in the empty bar while he does not listen.
         Hint.Text = off ? "" : state;
-        Wave.Visibility = state == Listening ? Visibility.Visible : Visibility.Collapsed;
-        ListenButton.Tag = Glow.Listening = !off;
+        ListenButton.Tag = !off;
+        // The key opens into a capsule while he listens, and closes again after.
+        var width = state == Listening ? 208.0 : 48.0;
+        if (SystemParameters.ClientAreaAnimation)
+            ListenButton.BeginAnimation(WidthProperty, new DoubleAnimation(width, TimeSpan.FromMilliseconds(380)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut } });
+        else ListenButton.Width = width;
     }
 
-    private void OnTyped(object sender, TextChangedEventArgs e)
+    private void OnTyped(object sender, TextChangedEventArgs e) =>
+        SendButton.Tag = Input.Text.Trim().Length > 0;
+
+    // True while the typed text rises and fades away: a second Enter must not send it twice.
+    private bool _leaving;
+
+    // The text leaves the bar by rising and fading, as if it flew up to the chat.
+    private async Task FadeInputAsync()
     {
-        SendButton.Tag = Glow.Typing = Input.Text.Trim().Length > 0;
-        if (!Input.IsLoaded || !Glow.IsLoaded) return;
-        var caret = Input.GetRectFromCharacterIndex(Input.CaretIndex);
-        Glow.TextLeft = Input.TranslatePoint(new Point(0, 0), Glow).X;
-        if (!caret.IsEmpty) Glow.Typed(Input.TranslatePoint(new Point(Math.Min(caret.X, Input.ActualWidth), 0), Glow).X);
+        if (!SystemParameters.ClientAreaAnimation)
+        {
+            Input.Clear();
+            return;
+        }
+        var rise = new TranslateTransform();
+        Input.RenderTransform = rise;
+        var time = TimeSpan.FromMilliseconds(260);
+        Input.BeginAnimation(OpacityProperty, new DoubleAnimation(0, time));
+        rise.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-10, time));
+        await Task.Delay(time);
+        Input.Clear();
+        Input.BeginAnimation(OpacityProperty, null);
+        Input.Opacity = 1;
+        Input.RenderTransform = null;
     }
 
     private void StopListening()
