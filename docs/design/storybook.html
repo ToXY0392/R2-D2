@@ -63,7 +63,12 @@ function bar(c,t,mode){const W=520,H=72;c.fillStyle='rgba(2,5,12,.88)';c.fillRec
  const L=mode==1,T=mode==2,col=L?'255,224,102':'111,216,255',open=L?1:0;
  // mic: round key; while listening it opens into a capsule and the wave lives inside
  c.lineWidth=2;c.strokeStyle='rgba('+col+','+(L?1:.55)+')';c.fillStyle=L?'#050b1a':'rgba(0,0,0,0)';c.beginPath();c.roundRect(18,14,44+open*160,44,22);c.fill();c.stroke();
- c.beginPath();c.roundRect(36.5,27,7,12,3.5);c.moveTo(33,36);c.arc(40,36,7,Math.PI,0,true);c.moveTo(40,43);c.lineTo(40,47);c.moveTo(36,47);c.lineTo(44,47);c.lineCap='round';c.stroke();c.lineCap='butt';
+ {const mx=40,my=36,br=L?.7+.3*Math.sin(t*5):1;c.lineWidth=1.8;c.lineCap='round';c.strokeStyle='rgba('+col+','+(L?1:.7)+')';
+  c.beginPath();c.arc(mx,my+2,12,Math.PI,0);c.lineTo(mx-12,my+2);c.stroke();
+  c.fillStyle='rgba('+col+','+br+')';c.beginPath();c.arc(mx,my-3,4.2,0,7);c.fill();
+  c.fillStyle='rgba(238,247,255,.9)';c.beginPath();c.arc(mx-1.3,my-4.3,1.2,0,7);c.fill();
+  c.fillStyle='rgba('+col+',.85)';c.beginPath();c.arc(mx-8,my-1,1.2,0,7);c.arc(mx+8,my-1,1.2,0,7);c.fill();
+  c.lineWidth=1.6;c.beginPath();c.moveTo(mx-8,my+7);c.lineTo(mx+8,my+7);c.moveTo(mx-5,my+11);c.lineTo(mx+5,my+11);c.stroke();c.lineCap='butt'}
  if(L)for(let i=0;i<12;i++){const ld=Math.abs(Math.sin(t*5+i*.7))*Math.abs(Math.sin(t*1.9+i*.23));for(let r=0;r<5;r++){const lit=Math.abs(r-2)<=ld*2.3;lamp(c,84+i*10,22+r*7,2,lit?YEL:BLUE,lit?1:.18,false)}}
  if(T){c.fillStyle=YEL;c.font='600 17px Segoe UI';c.textBaseline='middle';c.fillText('Range Photos 2019',86,36)}
  // send: the plate of the Cancel key; blue at rest, yellow when there is text
