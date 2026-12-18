@@ -185,6 +185,41 @@ internal static class Lamp
     }
 }
 
+/// <summary>Yellow lamps that light around the text caret on each keystroke and fade away from it; a comet of lamps crosses the bar when the message is sent.</summary>
+public sealed class CaretLamps : FrameworkElement
+{
+    private readonly Stopwatch _clock = Stopwatch.StartNew();
+    private double _x, _flashAt = -9, _sentAt = -9;
+
+    public CaretLamps() => CompositionTarget.Rendering += (_, _) =>
+    {
+        if (IsVisible && _clock.Elapsed.TotalSeconds - Math.Max(_flashAt, _sentAt) < 2) InvalidateVisual();
+    };
+
+    public void Typed(double x) { _x = x; _flashAt = _clock.Elapsed.TotalSeconds; InvalidateVisual(); }
+
+    public void Sent() { _sentAt = _clock.Elapsed.TotalSeconds; InvalidateVisual(); }
+
+    protected override void OnRender(DrawingContext dc)
+    {
+        if (!SystemParameters.ClientAreaAnimation) return;
+        var now = _clock.Elapsed.TotalSeconds;
+        var flash = Math.Max(0, 1 - (now - _flashAt) * 2.6);
+        var sent = now - _sentAt;
+        for (var x = 10.0; x < ActualWidth; x += 12)
+            for (var y = 22.0; y < ActualHeight - 12; y += 12)
+            {
+                var alpha = flash > 0 ? Math.Max(0, 1 - Math.Abs(x - _x) / 46) * (.25 + .65 * flash) : 0;
+                if (sent < .9)
+                {
+                    var behind = 80 + (ActualWidth - 160) * sent / .9 - x;
+                    if (behind >= 0 && behind < 120) alpha = Math.Max(alpha, 1 - behind / 120);
+                }
+                if (alpha > .02) Lamp.Draw(dc, new Point(x, y), 1.9, Lamp.Yellow, alpha);
+            }
+    }
+}
+
 /// <summary>The back of the chat bar: a grid of lamps that shimmer like the state card, the outer rows brighter so they frame the bar.</summary>
 public sealed class LampField : FrameworkElement
 {

@@ -215,6 +215,7 @@ public partial class MainWindow : Window
         var text = Input.Text.Trim();
         if (text.Length == 0 || !SendButton.IsEnabled) return;
         Input.Clear();
+        Glow.Sent();
         // A typed message replaces the one being dictated.
         if (_microphone is not null) StopListening();
         Add(Line(text), HorizontalAlignment.Right);
@@ -402,8 +403,13 @@ public partial class MainWindow : Window
         ListenButton.Tag = !off;
     }
 
-    private void OnTyped(object sender, TextChangedEventArgs e) =>
+    private void OnTyped(object sender, TextChangedEventArgs e)
+    {
         SendButton.Tag = Input.Text.Trim().Length > 0;
+        if (!Input.IsLoaded || !Glow.IsLoaded) return;
+        var caret = Input.GetRectFromCharacterIndex(Input.CaretIndex);
+        if (!caret.IsEmpty) Glow.Typed(Input.TranslatePoint(new Point(Math.Min(caret.X, Input.ActualWidth), 0), Glow).X);
+    }
 
     private void StopListening()
     {
