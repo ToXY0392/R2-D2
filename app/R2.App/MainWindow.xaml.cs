@@ -211,7 +211,10 @@ public partial class MainWindow : Window
 
     private async void OnKey(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Enter) await SendAsync();
+        // Enter sends; Shift+Enter starts a new line.
+        if (e.Key != Key.Enter || Keyboard.Modifiers.HasFlag(ModifierKeys.Shift)) return;
+        e.Handled = true;
+        await SendAsync();
     }
 
     private async Task SendAsync()
