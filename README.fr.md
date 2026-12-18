@@ -28,7 +28,7 @@
 
 *Base viable avec son interface console. Pas encore de téléchargement : voir [Essayer depuis le code](#-séquence-dallumage--essayer-depuis-le-code).*
 
-<div align="center"><img src="docs/assets/screenshot.png" alt="La fenêtre de R2 : touche menu, carte console avec l’onde, barre de chat" width="820"></div>
+<div align="center"><img src="docs/assets/screenshot.png" alt="La fenêtre de R2 : touches menu et réglages, carte console avec l’onde, une conversation avec une carte markdown, barre de chat" width="820"></div>
 
 ```text
 > ASTROMÉCANO ......... EN LIGNE
@@ -52,7 +52,9 @@ Une **application Windows 11 en C#** où un petit droïde **gère tes fichiers**
 - 🛡️ **Permissions** — au premier lancement, tu coches ce que R2 a le droit de faire : lire, modifier, Corbeille. Seule la lecture est cochée au départ. La suppression te demande ton accord dans la conversation ; les changements sont journalisés et peuvent être annulés.
 - 🎙️ **Voix** — clique sur le micro, parle, reclique pour envoyer. Ta phrase s’écrit pendant que tu la dis, transcrite sur ton PC.
 - 🔊 **Toujours R2** — bips synthétisés, sous-titres en français, champ d’étoiles, et une carte de petites lampes qui suit sa voix et son humeur.
-- 🖥️ **Interface console** — animation de démarrage, panneaux holographiques à coins coupés, menu coulissant qui contient les réglages, et une carte qui montre ce que fait R2 : en attente, réception, calcul en cours, transmission. Quand il demande à jeter quelque chose, il grogne d’abord.
+- 📝 **Fenêtres markdown** — une liste, un plan ou une fiche s’affiche dans une fenêtre de la conversation, avec un bouton COPIER. R2 peut aussi écrire le fichier `.md` (jamais par-dessus un fichier existant). Un chemin ou un lien Internet dans sa réponse est cliquable : l’explorateur Windows ou ton navigateur s’ouvre.
+- ⌨️ **Saisie** — écris sur plusieurs lignes : Entrée envoie, Maj+Entrée passe à la ligne. L’engrenage en haut à droite ouvre les réglages.
+- 🖥️ **Interface console** — animation de démarrage, cartes à fine ligne bleue, menu coulissant, et une carte qui montre ce que fait R2 et son humeur : en attente, réception, calcul en cours, transmission. Les réponses sont mises en couleurs (titre, numéros, étiquettes). Quand il demande à jeter quelque chose, il grogne d’abord.
 
 > [!WARNING]
 > Une fois « créer, déplacer, renommer, copier » coché, R2 le fait **sans demander**. Une phrase mal comprise peut placer un fichier au mauvais endroit ; « Annuler l’action » le remet en place.
@@ -95,6 +97,7 @@ dotnet publish app/R2.App -c Release -o "$env:LOCALAPPDATA\R2\app"
 | 4 | Transcription vocale locale | ![FAIT](https://img.shields.io/badge/-FAIT-6fd8ff?style=flat-square) |
 | 5 | Permissions et écran de première utilisation | ![FAIT](https://img.shields.io/badge/-FAIT-6fd8ff?style=flat-square) |
 | UI | Interface console | ![FAIT](https://img.shields.io/badge/-FAIT-6fd8ff?style=flat-square) |
+| UI | Design de l’écran d’accueil : barre de chat, fenêtres markdown, menu et réglages en cartes (première partie, #172) | ![FAIT](https://img.shields.io/badge/-FAIT-6fd8ff?style=flat-square) |
 | — | Fiabilité : aucune action annoncée sans être faite ; banc avec de vraies phrases | ![FAIT](https://img.shields.io/badge/-FAIT-6fd8ff?style=flat-square) |
 | 7 | Explorateur de fichiers complet : parcourir et agir fonctionnent, le reste est à venir | ![EN CHANTIER](https://img.shields.io/badge/-EN%20CHANTIER-ffe066?style=flat-square) |
 | 6 | Installeur et téléchargement des modèles (écrits ; pas essayés sur un PC neuf) | ![À ESSAYER](https://img.shields.io/badge/-%C3%80%20ESSAYER-ffe066?style=flat-square) |
