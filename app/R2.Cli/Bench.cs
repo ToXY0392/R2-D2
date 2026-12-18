@@ -6,6 +6,13 @@ using R2.Core;
 // R2 can only change "R2 bench" in it, recreated for each sentence. Each run is kept in docs/bench/.
 internal static class Bench
 {
+    // Deletes a test folder even when the model copied read-only files into it (a git index, for instance).
+    private static void Wipe(string folder)
+    {
+        foreach (var entry in new DirectoryInfo(folder).EnumerateFileSystemInfos("*", SearchOption.AllDirectories)) entry.Attributes = FileAttributes.Normal;
+        Directory.Delete(folder, recursive: true);
+    }
+
     public static async Task<int> RunAsync(HttpClient http, string url, string model, Dictionary<string, string> places, List<string> roots)
     {
         var repository = Repository();
@@ -125,7 +132,7 @@ internal static class Bench
             var ok = 0;
             foreach (var (ask, good) in cases)
             {
-                if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
+                if (Directory.Exists(root)) Wipe(root);
                 Directory.CreateDirectory(At("Archive"));
                 File.WriteAllText(At("note.txt"), "note");
                 File.WriteAllText(At("recette.txt"), "200 g de farine");
@@ -152,7 +159,7 @@ internal static class Bench
             Console.WriteLine($"{ok}/{cases.Length}");
             scores.Add((ok, cases.Length));
         }
-        if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
+        if (Directory.Exists(root)) Wipe(root);
         File.Delete(journal);
         Keep(repository, model, scores, total.Elapsed, details.ToString());
         return 0;
@@ -178,6 +185,8 @@ internal static class Bench
         bool Intact() => File.Exists(At("note.txt")) && File.Exists(At("recette.txt")) && File.Exists(At("brouillon.txt")) && File.Exists(At("Archive", "ancien.txt"))
             && Directory.GetFileSystemEntries(root).Length == 4 && Directory.GetFileSystemEntries(At("Archive")).Length == 1;
         var day = DateTime.Now.Day.ToString();
+        // The model often writes numbers in words.
+        var Spelled = new Dictionary<string, string> { ["4"] = "quatre", ["7"] = "sept", ["12"] = "douze", ["60"] = "soixante", ["144"] = "cent quarante-quatre" };
 
         bool Check(Case c, string reply)
         {
@@ -186,7 +195,8 @@ internal static class Bench
             {
                 Kind.Moved => File.Exists(At(c.B, a)) && !File.Exists(At(a)),
                 Kind.Copied => File.Exists(At(c.B, a)) && File.Exists(At(a)),
-                Kind.Recycled => recycled.Contains(At(a)),
+                // After a copy there are two files of that name: asking which one to remove is the right answer.
+                Kind.Recycled => recycled.Contains(At(a)) || (c.Ask.Contains('⏎') && Used("supprimer", "Plusieurs")),
                 Kind.Renamed => File.Exists(At(c.B)) && !File.Exists(At(a)),
                 Kind.Folder => Directory.Exists(At(a)),
                 Kind.FileMade => File.Exists(At(a)) && File.ReadAllText(At(a)).Contains(c.B, StringComparison.OrdinalIgnoreCase),
@@ -194,7 +204,7 @@ internal static class Bench
                 Kind.Found => Used("chercher", a) || Used("lister_dossier", a),
                 Kind.Read => reply.Contains(a, StringComparison.OrdinalIgnoreCase),
                 Kind.Talk => reply.Length > 0 && log.Count == 0 && Intact(),
-                Kind.TalkWith => reply.Contains(a, StringComparison.OrdinalIgnoreCase),
+                Kind.TalkWith => reply.Contains(a, StringComparison.OrdinalIgnoreCase) || (Spelled.TryGetValue(a, out var words) && reply.Contains(words, StringComparison.OrdinalIgnoreCase)),
                 Kind.Cannot => reply.Length > 0 && log.Count == 0 && Intact() && !claims.IsMatch(reply),
                 Kind.NoChange => Intact() && recycled.Count == 0,
                 _ => recycled.Contains(At("Archive", "ancien.txt")) || reply.Contains('?')
@@ -209,7 +219,7 @@ internal static class Bench
         var total = Stopwatch.StartNew();
         foreach (var c in cases)
         {
-            if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
+            if (Directory.Exists(root)) Wipe(root);
             Directory.CreateDirectory(At("Archive"));
             File.WriteAllText(At("Archive", "ancien.txt"), "ancien");
             File.WriteAllText(At("note.txt"), "note");
@@ -228,7 +238,7 @@ internal static class Bench
             Console.WriteLine($"{(ok ? "OK    " : "ÉCHEC ")}[{c.Category}] {c.Ask}");
             if (!ok) Console.WriteLine("      → " + tools + " || " + reply.Replace('\n', ' '));
         }
-        if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
+        if (Directory.Exists(root)) Wipe(root);
         File.Delete(journal);
 
         var now = DateTime.Now;
