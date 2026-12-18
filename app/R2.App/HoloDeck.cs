@@ -185,7 +185,7 @@ internal static class Lamp
     }
 }
 
-/// <summary>Yellow lamps that light around the text caret on each keystroke and fade away from it; a comet of lamps crosses the bar when the message is sent.</summary>
+/// <summary>The cockpit of the chat bar: a radar sweep, targeting brackets at the corners, link lamps, the text locked in brackets while he types, yellow lamps around the caret, and a comet of lamps when the message is sent.</summary>
 public sealed class CaretLamps : FrameworkElement
 {
     private readonly Stopwatch _clock = Stopwatch.StartNew();
@@ -193,30 +193,108 @@ public sealed class CaretLamps : FrameworkElement
 
     public CaretLamps() => CompositionTarget.Rendering += (_, _) =>
     {
-        if (IsVisible && _clock.Elapsed.TotalSeconds - Math.Max(_flashAt, _sentAt) < 2) InvalidateVisual();
+        if (IsVisible && SystemParameters.ClientAreaAnimation) InvalidateVisual();
     };
 
-    public void Typed(double x) { _x = x; _flashAt = _clock.Elapsed.TotalSeconds; InvalidateVisual(); }
+    /// <summary>The microphone is open.</summary>
+    public bool Listening { get; set; }
 
-    public void Sent() { _sentAt = _clock.Elapsed.TotalSeconds; InvalidateVisual(); }
+    /// <summary>There is text to send.</summary>
+    public bool Typing { get; set; }
+
+    /// <summary>Where the text starts, in the coordinates of this element.</summary>
+    public double TextLeft { get; set; } = 90;
+
+    public void Typed(double x) { _x = x; _flashAt = _clock.Elapsed.TotalSeconds; }
+
+    public void Sent() => _sentAt = _clock.Elapsed.TotalSeconds;
+
+    private void Label(DrawingContext dc, string text, Point at, Color colour, double opacity, bool right = false)
+    {
+        var formatted = new FormattedText(text, System.Globalization.CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
+            new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal), 9.5,
+            new SolidColorBrush(Color.FromArgb((byte)(Math.Clamp(opacity, 0, 1) * 255), colour.R, colour.G, colour.B)), VisualTreeHelper.GetDpi(this).PixelsPerDip);
+        dc.DrawText(formatted, new Point(right ? at.X - formatted.Width : at.X, at.Y - formatted.Height / 2));
+    }
 
     protected override void OnRender(DrawingContext dc)
     {
         if (!SystemParameters.ClientAreaAnimation) return;
-        var now = _clock.Elapsed.TotalSeconds;
-        var flash = Math.Max(0, 1 - (now - _flashAt) * 2.6);
+        double w = ActualWidth, h = ActualHeight, now = _clock.Elapsed.TotalSeconds;
         var sent = now - _sentAt;
-        for (var x = 10.0; x < ActualWidth; x += 12)
-            for (var y = 22.0; y < ActualHeight - 12; y += 12)
+        var flash = Math.Max(0, 1 - (now - _flashAt) * 2.6);
+
+        // Radar sweep.
+        var sweep = now * 170 % (w + 260) - 130;
+        var fade = new LinearGradientBrush(Color.FromArgb(0, 0x6F, 0xD8, 0xFF), Color.FromArgb(28, 0x6F, 0xD8, 0xFF), 0);
+        fade.Freeze();
+        dc.DrawRectangle(fade, null, new Rect(sweep - 70, 1, 70, h - 2));
+
+        // Lamps around the caret, comet when sent.
+        for (var x = 10.0; x < w; x += 12)
+            for (var y = 22.0; y < h - 12; y += 12)
             {
                 var alpha = flash > 0 ? Math.Max(0, 1 - Math.Abs(x - _x) / 46) * (.25 + .65 * flash) : 0;
                 if (sent < .9)
                 {
-                    var behind = 80 + (ActualWidth - 160) * sent / .9 - x;
+                    var behind = 80 + (w - 160) * sent / .9 - x;
                     if (behind >= 0 && behind < 120) alpha = Math.Max(alpha, 1 - behind / 120);
                 }
                 if (alpha > .02) Lamp.Draw(dc, new Point(x, y), 1.9, Lamp.Yellow, alpha);
             }
+
+        // Targeting brackets: blue at rest, yellow while he listens, types or sends.
+        var hot = Listening || Typing || sent < .5;
+        var pen = new Pen(new SolidColorBrush(hot ? Color.FromArgb(240, 0xFF, 0xE0, 0x66) : Color.FromArgb(180, 0x6F, 0xD8, 0xFF)), 1.6);
+        foreach (var (cx, cy, sx, sy) in new[] { (3.0, 3.0, 1, 1), (w - 3, 3.0, -1, 1), (3.0, h - 3, 1, -1), (w - 3, h - 3, -1, -1) })
+        {
+            var corner = new StreamGeometry();
+            using (var g = corner.Open())
+            {
+                g.BeginFigure(new Point(cx, cy + sy * 14), false, false);
+                g.LineTo(new Point(cx, cy), true, false);
+                g.LineTo(new Point(cx + sx * 14, cy), true, false);
+            }
+            dc.DrawGeometry(null, pen, corner);
+        }
+
+        // Status lamp and word.
+        Lamp.Draw(dc, new Point(96, 11), 2.2, Listening ? Lamp.Yellow : Lamp.Blue, Listening ? 1 : .3, Listening);
+        Label(dc, "MICRO", new Point(104, 11), Listening ? Lamp.Yellow : Lamp.Blue, Listening ? .9 : .35);
+        Label(dc, Listening ? "ÉCOUTE" : Typing ? "PRÊT" : "VEILLE", new Point(w - 14, h - 11), Lamp.Blue, .4, true);
+
+        // Sights round the microphone while he listens.
+        if (Listening)
+        {
+            var sights = new Pen(new SolidColorBrush(Color.FromArgb(230, 0xFF, 0xE0, 0x66)), 1.6);
+            var centre = new Point(36, h / 2);
+            for (var k = 0; k < 2; k++)
+            {
+                var from = now * 2 + k * Math.PI;
+                var arc = new StreamGeometry();
+                using (var g = arc.Open())
+                {
+                    g.BeginFigure(new Point(centre.X + Math.Cos(from) * 32, centre.Y + Math.Sin(from) * 32), false, false);
+                    g.ArcTo(new Point(centre.X + Math.Cos(from + 1.1) * 32, centre.Y + Math.Sin(from + 1.1) * 32), new Size(32, 32), 0, false, SweepDirection.Clockwise, true, false);
+                }
+                dc.DrawGeometry(null, sights, arc);
+            }
+        }
+
+        // The text locked in brackets; they turn white when it is sent.
+        if (Typing || sent < .5)
+        {
+            double x0 = TextLeft - 4, x1 = Math.Max(_x, TextLeft) + 12, y0 = h / 2 - 12, y1 = h / 2 + 12;
+            var lockBrush = sent < .5 ? Color.FromArgb((byte)(255 * (1 - sent * 2)), 0xEE, 0xF7, 0xFF) : Color.FromArgb(215, 0xFF, 0xE0, 0x66);
+            var lockPen = new Pen(new SolidColorBrush(lockBrush), 1.4);
+            var frame = new StreamGeometry();
+            using (var g = frame.Open())
+            {
+                g.BeginFigure(new Point(x0 + 6, y0), false, false); g.LineTo(new Point(x0, y0), true, false); g.LineTo(new Point(x0, y1), true, false); g.LineTo(new Point(x0 + 6, y1), true, false);
+                g.BeginFigure(new Point(x1 - 6, y0), false, false); g.LineTo(new Point(x1, y0), true, false); g.LineTo(new Point(x1, y1), true, false); g.LineTo(new Point(x1 - 6, y1), true, false);
+            }
+            dc.DrawGeometry(null, lockPen, frame);
+        }
     }
 }
 

@@ -400,14 +400,15 @@ public partial class MainWindow : Window
         // Nothing is written in the empty bar while he does not listen.
         Hint.Text = off ? "" : state;
         Wave.Visibility = state == Listening ? Visibility.Visible : Visibility.Collapsed;
-        ListenButton.Tag = !off;
+        ListenButton.Tag = Glow.Listening = !off;
     }
 
     private void OnTyped(object sender, TextChangedEventArgs e)
     {
-        SendButton.Tag = Input.Text.Trim().Length > 0;
+        SendButton.Tag = Glow.Typing = Input.Text.Trim().Length > 0;
         if (!Input.IsLoaded || !Glow.IsLoaded) return;
         var caret = Input.GetRectFromCharacterIndex(Input.CaretIndex);
+        Glow.TextLeft = Input.TranslatePoint(new Point(0, 0), Glow).X;
         if (!caret.IsEmpty) Glow.Typed(Input.TranslatePoint(new Point(Math.Min(caret.X, Input.ActualWidth), 0), Glow).X);
     }
 
