@@ -600,6 +600,97 @@ public partial class MainWindow : Window
         Scroll.ScrollToEnd();
     }
 
+    // A line of a plan reads at a glance: the title is big, the number is yellow, its label blue, the rest white.
+    private (List<(Run Run, Brush Final)> Words, Thickness Margin, double Size) Layout(string line, bool title, ref bool inList)
+    {
+        Brush yellow = (Brush)FindResource("Yellow"), holo = (Brush)FindResource("Holo"), text = (Brush)FindResource("Text");
+        var parts = new List<(string Text, Brush Colour, FontWeight Weight)>();
+        var shape = Regex.Match(line, @"^(?<n>\d+[.)]\s+)?(?<l>[^:.!?]{1,28}?\s?:)\s+(?<r>.*)$");
+        var numbered = Regex.Match(line, @"^(?<n>\d+[.)]\s+)(?<r>.*)$");
+        var margin = new Thickness(0, 0, 0, 8);
+        double size = 15;
+        if (title) { parts.Add((line, yellow, FontWeights.Bold)); size = 19; margin = new Thickness(0, 4, 0, 10); }
+        else if (shape.Success)
+        {
+            if (shape.Groups["n"].Success) { parts.Add((shape.Groups["n"].Value, yellow, FontWeights.Bold)); inList = true; margin = new Thickness(0, 8, 0, 2); }
+            else if (inList) margin = new Thickness(18, 0, 0, 2);
+            parts.Add((shape.Groups["l"].Value + " ", holo, FontWeights.Bold));
+            parts.Add((shape.Groups["r"].Value, text, FontWeights.Normal));
+        }
+        else if (numbered.Success)
+        {
+            inList = true;
+            margin = new Thickness(0, 8, 0, 2);
+            parts.Add((numbered.Groups["n"].Value, yellow, FontWeights.Bold));
+            parts.Add((numbered.Groups["r"].Value, text, FontWeights.Normal));
+        }
+        else parts.Add((line, yellow, FontWeights.SemiBold));
+        var words = new List<(Run Run, Brush Final)>();
+        foreach (var (partText, colour, weight) in parts)
+            foreach (var (piece, path) in SplitLinks(partText))
+                foreach (var word in piece.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    var run = new Run(word + " ") { Foreground = Brushes.Transparent, FontWeight = weight };
+                    if (path is not null)
+                    {
+                        run.TextDecorations = TextDecorations.Underline;
+                        run.Cursor = Cursors.Hand;
+                        run.ToolTip = path.StartsWith("http", StringComparison.OrdinalIgnoreCase) ? "Ouvrir dans le navigateur" : "Ouvrir dans l’explorateur";
+                        run.MouseLeftButtonUp += (_, _) => Open(path);
+                    }
+                    words.Add((run, path is null ? colour : holo));
+                }
+        return (words, margin, size);
+    }
+
+    // A web address, or a path that exists on this PC, becomes a link: the text is cut into plain pieces and link pieces.
+    private static readonly Regex Links = new(@"https?://[^\s""<>]+|[A-Za-z]:\\[^\r\n""<>|*?]*");
+
+    private static List<(string Text, string? Target)> SplitLinks(string text)
+    {
+        var pieces = new List<(string, string?)>();
+        var from = 0;
+        while (from < text.Length)
+        {
+            var m = Links.Match(text, from);
+            if (!m.Success) break;
+            var target = m.Value.StartsWith("http", StringComparison.OrdinalIgnoreCase) ? m.Value.TrimEnd('.', ',', ';', ':', '!', '?', ')', '»', '”') : ExistingPath(m.Value);
+            if (target is null) { pieces.Add((text[from..(m.Index + 3)], null)); from = m.Index + 3; continue; }
+            if (m.Index > from) pieces.Add((text[from..m.Index], null));
+            pieces.Add((target, target));
+            from = m.Index + target.Length;
+        }
+        if (from < text.Length) pieces.Add((text[from..], null));
+        return pieces;
+    }
+
+    // The longest start of the text that is a real file or folder, without the punctuation of the sentence.
+    private static string? ExistingPath(string candidate)
+    {
+        var text = candidate.TrimEnd(' ', '.', ',', ';', ':', '!', '?', ')', '»', '”');
+        while (text.Length > 3)
+        {
+            if (File.Exists(text) || Directory.Exists(text)) return text;
+            var cut = text.LastIndexOf(' ');
+            if (cut < 0) return null;
+            text = text[..cut].TrimEnd(' ', '.', ',', ';', ':');
+        }
+        return null;
+    }
+
+    // Web addresses go to the browser; a file is shown selected in the Windows explorer, a folder is opened.
+    private static void Open(string target)
+    {
+        if (target.StartsWith("http", StringComparison.OrdinalIgnoreCase))
+        {
+            if (Uri.TryCreate(target, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https") System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true });
+            return;
+        }
+        var path = target;
+        if (!File.Exists(path) && !Directory.Exists(path)) return;
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", File.Exists(path) ? "/select,\"" + path + "\"" : "\"" + path + "\"") { UseShellExecute = true });
+    }
+
     // R2 says the reply sentence by sentence: beeps, wave, and subtitles appearing word by word.
     private async Task SayAsync(string reply)
     {
@@ -609,22 +700,23 @@ public partial class MainWindow : Window
         var mood = DroidVoice.Of(found.Success ? NameResolver.Flat(found.Groups[1].Value) : "curieux");
         var lines = Subtitle.Clean(Regex.Replace(reply, @"(?m)^\W*HUMEUR\s*:.*$", ""))
             .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var inList = false;
         for (var i = 0; i < lines.Length && speech == _speech; i++)
         {
-            var words = lines[i].Split(' ').Select(word => new Run(word + " ") { Foreground = Brushes.Transparent }).ToList();
-            var subtitle = new TextBlock { TextWrapping = TextWrapping.Wrap };
+            var (words, margin, size) = Layout(lines[i], title: i == 0 && lines.Length >= 3 && !Regex.IsMatch(lines[i], @"[.!?…]$"), ref inList);
+            var subtitle = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = size };
             Aside(subtitle, false);
-            subtitle.Inlines.AddRange(words);
-            subtitle.Margin = new Thickness(0, 0, 0, 8);
+            subtitle.Inlines.AddRange(words.Select(w => w.Run));
+            subtitle.Margin = margin;
             Thread.Children.Add(subtitle);
             Scroll.ScrollToEnd();
 
             var samples = _voice.Speak(mood, lines[i], opening: i == 0);
             Deck.Play(samples, mood);
             var pause = TimeSpan.FromSeconds(Math.Max(.4, samples.Length / (double)DroidVoice.Rate) / words.Count);
-            foreach (var word in words)
+            foreach (var (run, final) in words)
             {
-                word.Foreground = (Brush)FindResource("Yellow");
+                run.Foreground = final;
                 if (speech == _speech) await Task.Delay(pause);
             }
         }
