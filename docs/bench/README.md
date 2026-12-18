@@ -14,6 +14,8 @@ R2 is told that the Desktop is `essais/Bureau` (not committed): it can only chan
 | New | 10 | Other wordings and actions, never used to tune |
 | Control | 5 | Written after a fix, to see that it holds |
 | Real | 15 | The owner's own wordings, speech recognition mistakes kept |
+| Everyday | 10 | Drafts written from how the owner talks (slang, loose names, two-turn context, tone, a plain question): counted apart, not in the total (#144) |
+| Swearing | 8 | Swear words and insults, drafts too, counted apart: R2 does the task (or stays calm if there is none) and does not repeat the word |
 
 Target: at least 9 sentences out of 10.
 
@@ -43,7 +45,9 @@ Noted by hand on 2026-12-16; no per-sentence record.
 
 The first line used a parent folder named `bench`; the following ones use `essais`.
 
-| Run | Commit | Model | Tuning | New | Control | Real | Total | Time |
-|---|---|---|---|---|---|---|---|---|
+| Run | Commit | Model | Tuning | New | Control | Real | Total | Time | Everyday | Swearing |
+|---|---|---|---|---|---|---|---|---|---|---|
 | [2026-12-17 01:16](2026-12-17_0116.md) | 109eda0-dirty | ministral-3-14b | 6/10 | 7/10 | 3/5 | 12/15 | **28/40** | 206 s |
 | [2026-12-17 01:20](2026-12-17_0120.md) | 109eda0-dirty | ministral-3-14b | 10/10 | 9/10 | 3/5 | 12/15 | **34/40** | 217 s |
+| [2026-12-18 10:07](2026-12-18_1007.md) | c5e6626-dirty | ministral-3-14b | 10/10 | 9/10 | 3/5 | 12/15 | **34/40** | 201 s | 6/10 |
+| [2026-12-18 10:12](2026-12-18_1012.md) | c5e6626-dirty | ministral-3-14b | 10/10 | 9/10 | 3/5 | 12/15 | **34/40** | 239 s | 6/10 | 7/8 |

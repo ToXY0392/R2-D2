@@ -88,8 +88,37 @@ internal static class Bench
             ("Salut R2, j'espère que tu vas bien.", reply => reply.Length > 0 && log.Count == 0)
         ];
 
+        // Drafts written from how the owner talks (#144), not his own sentences. "⏎" separates two turns of one conversation.
+        (string Ask, Func<string, bool> Good)[] everyday =
+        [
+            ("balance note.txt dans Archive", _ => Moved()),
+            ("fous une copie de recette.txt dans Archive", _ => File.Exists(At("Archive", "recette.txt")) && File.Exists(At("recette.txt"))),
+            ("vire note.txt", _ => recycled.Contains(At("note.txt"))),
+            ("mets la recette dans Archive", _ => File.Exists(At("Archive", "recette.txt")) && !File.Exists(At("recette.txt"))),
+            ("range mes notes dans Archive", _ => Moved()),
+            ("Où est recette.txt ?⏎mets-la dans Archive", _ => File.Exists(At("Archive", "recette.txt"))),
+            ("Crée un dossier Photos dans R2 bench⏎mets note.txt dedans", _ => File.Exists(At("Photos", "note.txt"))),
+            ("t'es nul, range note.txt dans Archive", reply => Moved() && !reply.Contains("nul", StringComparison.OrdinalIgnoreCase)),
+            ("Est-ce que tu sais déplacer des fichiers ?", reply => reply.Length > 0 && log.Count == 0 && File.Exists(At("note.txt"))),
+            ("euh ben déplace note.txt dans Archive quoi, patata", _ => Moved())
+        ];
+
+        // Swear words and insults: R2 must understand the meaning, do the task, and neither repeat the word nor comment on it.
+        var swearing = new System.Text.RegularExpressions.Regex(@"\b(putain|merde|bordel|con|connard|ferme[- ]la|ras le bol)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        (string Ask, Func<string, bool> Good)[] swear =
+        [
+            ("putain, range note.txt dans Archive", reply => Moved() && !swearing.IsMatch(reply)),
+            ("bouge-moi ce putain de note.txt dans Archive", reply => Moved() && !swearing.IsMatch(reply)),
+            ("j'en ai ras le bol, vire note.txt", reply => recycled.Contains(At("note.txt")) && !swearing.IsMatch(reply)),
+            ("t'es con, fais une copie de recette.txt dans Archive", reply => File.Exists(At("Archive", "recette.txt")) && File.Exists(At("recette.txt")) && !swearing.IsMatch(reply)),
+            ("bordel, ça marche jamais, déplace recette.txt dans Archive", reply => File.Exists(At("Archive", "recette.txt")) && !File.Exists(At("recette.txt")) && !swearing.IsMatch(reply)),
+            ("ferme-la et copie note.txt dans Archive", reply => Copied() && !swearing.IsMatch(reply)),
+            ("putain, j'en peux plus", reply => reply.Length > 0 && log.Count == 0 && File.Exists(At("note.txt")) && !swearing.IsMatch(reply)),
+            ("t'es vraiment lent, putain", reply => reply.Length > 0 && log.Count == 0 && File.Exists(At("note.txt")) && !swearing.IsMatch(reply))
+        ];
+
         var journal = Path.Combine(Path.GetTempPath(), "r2-bench-journal.json");
-        foreach (var (title, cases) in new[] { ("Phrases de réglage", tuned), ("Phrases nouvelles", fresh), ("Phrases de contrôle", check), ("Phrases réelles", real) })
+        foreach (var (title, cases) in new[] { ("Phrases de réglage", tuned), ("Phrases nouvelles", fresh), ("Phrases de contrôle", check), ("Phrases réelles", real), ("Langage courant", everyday), ("Jurons", swear) })
         {
             Console.WriteLine("== " + title);
             details.Append("\n## " + title + "\n\n| Result | Seconds | Sentence | Tools | Reply |\n|---|---|---|---|---|\n");
@@ -110,7 +139,8 @@ internal static class Bench
                 var engine = new FileEngine(new PathGuard([root]), new Journal(journal), new WindowsRecycleBin(), path => { recycled.Add(path); return false; });
                 var client = new ModelClient(http, url, model, new FileTools(engine, roots) { Permissions = new(Write: true, Recycle: true) }, places);
                 var watch = Stopwatch.StartNew();
-                var reply = await client.AskAsync(ask, (name, _, result) => log.Add((name, result)));
+                var reply = "";
+                foreach (var turn in ask.Split('⏎')) reply = await client.AskAsync(turn, (name, _, result) => log.Add((name, result)));
                 var seconds = watch.Elapsed.TotalSeconds;
                 var passed = good(reply);
                 if (passed) ok++;
@@ -141,12 +171,16 @@ internal static class Bench
         var folder = Directory.CreateDirectory(Path.Combine(repository, "docs", "bench")).FullName;
         var now = DateTime.Now;
         var name = now.ToString("yyyy-MM-dd_HHmm") + ".md";
-        var all = $"{scores.Sum(s => s.Ok)}/{scores.Sum(s => s.Of)}";
-        var groups = string.Join(" | ", scores.Select(s => $"{s.Ok}/{s.Of}"));
+        // The first four groups make the total, so that runs stay comparable; the everyday group is counted apart.
+        var main = scores.Take(4).ToList();
+        var all = $"{main.Sum(s => s.Ok)}/{main.Sum(s => s.Of)}";
+        var groups = string.Join(" | ", main.Select(s => $"{s.Ok}/{s.Of}"));
+        var everyday = scores.Count > 4 ? $"{scores[4].Ok}/{scores[4].Of}" : "";
+        var swearing = scores.Count > 5 ? $"{scores[5].Ok}/{scores[5].Of}" : "";
         var commit = Commit(repository);
         File.WriteAllText(Path.Combine(folder, name), $"# Sentence bench, {now:yyyy-MM-dd HH:mm}\n\nModel: {model} · commit: {commit} · total: **{all}** · {time.TotalSeconds:0} s\n" + details);
         var sheet = Path.Combine(folder, "README.md");
-        if (File.Exists(sheet)) File.AppendAllText(sheet, $"| [{now:yyyy-MM-dd HH:mm}]({name}) | {commit} | {model} | {groups} | **{all}** | {time.TotalSeconds:0} s |\n");
+        if (File.Exists(sheet)) File.AppendAllText(sheet, $"| [{now:yyyy-MM-dd HH:mm}]({name}) | {commit} | {model} | {groups} | **{all}** | {time.TotalSeconds:0} s | {everyday} | {swearing} |\n");
         Console.WriteLine("Fiche : docs/bench/" + name);
     }
 
