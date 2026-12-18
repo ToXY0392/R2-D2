@@ -107,6 +107,8 @@ Goal: a richer R2 language. **Study first, download only after the owner agrees.
 3. Sounds taken from the films belong to Lucasfilm. The project rules forbid film audio in the repository, so such packs cannot be shipped.
 4. Options to compare: freely licensed droid sounds; a richer synthesizer (more patterns per mood); a sound folder the user fills on their own PC, never distributed (to be checked against the source's terms).
 
+**Decision (2026-12-18): a richer synthesizer.** First pass over the sources found no CC0 droid library; user-fed soundboards (101soundboards, Discord ones) mostly hold film audio with no licence shown, so they are excluded from the repository. The synthesizer needs no licence and keeps R2's own sound identity. Sound folder on the user's PC stays a possible later extra.
+
 ## Not in the first version
 
 Automations, Spotify, web use, encyclopedia, quiz, themes. They stay in the roadmap for later.

@@ -27,8 +27,15 @@
    - 7c chercher et prévisualiser (#142), puis 7d travailler avec R2 (#143) : à faire
 2. [ ] Le langage courant : contexte, noms approximatifs, les mots de l'utilisateur
 3. [ ] R2 et Windows : le couple qui se chamaille
-4. [ ] Pouvoirs en plus, une case chacun, décochée par défaut : ouvrir des programmes, lancer des commandes, terminal avec mode administrateur (#105, #13)
-5. [ ] Automatisations (#14, #15, #23, #24), mémoire (#57)
+4. [ ] Avant d'ajouter des pouvoirs : outils chargés par contexte (fichiers, mail, GitHub), pour ne pas noyer le modèle ; un banc de phrases par groupe d'outils (#169)
+5. [ ] Pouvoirs en plus, une case chacun, décochée par défaut : ouvrir des programmes, lancer des commandes, terminal avec mode administrateur (#105, #13)
+   - Lancement de programmes d'abord : liste fermée détectée (menu Démarrer, Store), sans arguments, alias de l'utilisateur, choix affichés si plusieurs programmes collent, journal
+   - Ensuite : fichier + programme, dossier dans un éditeur, profils (« mode travail ») avec les automatisations
+6. [ ] Mails en lecture seule : R2 recense la boîte (IMAP d'abord, puis Gmail et Outlook), une case par fournisseur, décochée par défaut (#170)
+7. [ ] GitHub maîtrisé, une case par palier, décochée par défaut : lecture, puis écriture douce, puis git local, puis push et PR (jamais de merge ni d'action destructive) (#171)
+   - Cadre codé, pas confié au modèle : liste fermée d'outils, dépôts autorisés, `main` protégée, confirmation dans le chat, contenu GitHub traité comme donnée, journal
+   - Un banc de phrases GitHub par palier avant de l'activer
+8. [ ] Automatisations (#14, #15, #23, #24), mémoire (#57)
 
 <img src="docs/assets/divider.svg" alt="" width="100%">
 
