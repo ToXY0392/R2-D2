@@ -10,7 +10,7 @@ namespace R2.App;
 public sealed class HoloDeck : Grid
 {
     private static readonly Typeface Font = new(new FontFamily("Bahnschrift"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
-    private static readonly Brush Holo = Frozen("#6FD8FF"), Faint = Frozen("#336FD8FF"), Yellow = Frozen("#FFE066"), Red = Frozen("#FF4A3D"), Glass = Frozen("#CC060C18"), Scan = Frozen("#0A6FD8FF");
+    private static readonly Brush Holo = Frozen("#6FD8FF"), Faint = Frozen("#336FD8FF"), Yellow = Frozen("#FFE066");
 
     private readonly Stopwatch _clock = Stopwatch.StartNew();
 
@@ -32,22 +32,27 @@ public sealed class HoloDeck : Grid
 
     public const string Preparing = "MISE EN ROUTE";
 
+    /// <summary>Shown alone in the middle of the screen when the application opens.</summary>
+    public const string Opening = "CONNEXION À R2-D2";
+
     protected override void OnRender(DrawingContext dc)
     {
         double w = ActualWidth, h = ActualHeight;
         if (w < 60 || h < 60) return;
         var still = !SystemParameters.ClientAreaAnimation;
         var t = still ? 0 : _clock.Elapsed.TotalSeconds;
-        Frame(dc, w, h);
 
         var state = State();
         _wave.Thinking = state == "CALCUL EN COURS";
-        // The logic displays show the activity: the state itself only changes colour when he thinks.
+        // The logic displays show the activity: the state itself only pulses when he thinks.
 
         var listening = state == "RÉCEPTION";
-        var preparing = state == Preparing;
+        var preparing = state == Preparing || state == Opening;
         // Centred between the lamps and the bottom line; higher when the bar needs the room below.
-        Write(dc, state, state == "CALCUL EN COURS" ? Red : Yellow, 17, w, listening || preparing ? h - 47 : h - 39);
+        // Red is kept for his anger: while he thinks, the state stays yellow and breathes.
+        if (state == "CALCUL EN COURS") dc.PushOpacity(.65 + .35 * Math.Sin(t * 5));
+        Write(dc, state, Yellow, 17, w, listening || preparing ? h - 50 : h - 39);
+        if (state == "CALCUL EN COURS") dc.Pop();
         // The bar only shows while R2-D2 listens or gets ready: at any other time it would look stuck.
         if (!listening && !preparing) return;
         const int Segments = 16;
@@ -56,32 +61,13 @@ public sealed class HoloDeck : Grid
         var head = (Segments - 1) * (1 - Math.Abs(t * .9 % 2 - 1));
         for (var i = 0; i < Segments; i++)
         {
-            var bar = new Rect(24 + i * room, h - 20, room - 3, 5);
+            var bar = new Rect(24 + i * room, h - 24, room - 3, 16);
             dc.DrawRectangle(listening && i < Level * Segments ? Holo : Faint, null, bar);
             if (!preparing) continue;
             dc.PushOpacity(Math.Max(0, 1 - Math.Abs(i - head) / 3));
             dc.DrawRectangle(Holo, null, bar);
             dc.Pop();
         }
-    }
-
-    /// <summary>Square at the top, where the lamps sit; the corners are cut at the bottom only.</summary>
-    internal static void Frame(DrawingContext dc, double w, double h)
-    {
-        dc.DrawGeometry(Glass, new Pen(Holo, 1.5), Card(1, 1, w - 2, h - 2, 18));
-        dc.DrawGeometry(null, new Pen(Frozen("#CCFFE066"), 1.2), Card(5, 5, w - 10, h - 10, 15));
-        for (var y = 9.0; y < h - 8; y += 4) dc.DrawRectangle(Scan, null, new Rect(8, y, w - 16, 1));
-    }
-
-    private static StreamGeometry Card(double x, double y, double w, double h, double cut)
-    {
-        var shape = new StreamGeometry();
-        using (var path = shape.Open())
-        {
-            path.BeginFigure(new Point(x, y), true, true);
-            path.PolyLineTo([new(x + w, y), new(x + w, y + h - cut), new(x + w - cut, y + h), new(x + cut, y + h), new(x, y + h - cut)], true, false);
-        }
-        return shape;
     }
 
     // Centred on the card.
@@ -99,17 +85,16 @@ public sealed class HoloDeck : Grid
     }
 }
 
-/// <summary>The holographic panel: cut corners, a blue line doubled by a yellow one, scanlines.</summary>
+/// <summary>The holographic panel: cut corners, a blue line doubled by a yellow one.</summary>
 public sealed class HoloFrame : Decorator
 {
-    private static readonly Brush Glass = Frozen("#CC060C18"), Scan = Frozen("#0A6FD8FF");
+    private static readonly Brush Glass = Frozen("#CC060C18");
     private static readonly Pen Outer = new(Frozen("#6FD8FF"), 1.5), Inner = new(Frozen("#CCFFE066"), 1.2);
 
     public static void Draw(DrawingContext dc, double w, double h, double cut)
     {
         dc.DrawGeometry(Glass, Outer, Panel(1, 1, w - 2, h - 2, cut));
         dc.DrawGeometry(null, Inner, Panel(5, 5, w - 10, h - 10, cut - 3));
-        for (var y = 9.0; y < h - 8; y += 4) dc.DrawRectangle(Scan, null, new Rect(8, y, w - 16, 1));
     }
 
     protected override void OnRender(DrawingContext dc)
@@ -135,6 +120,43 @@ public sealed class HoloFrame : Decorator
         var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(colour));
         brush.Freeze();
         return brush;
+    }
+}
+
+/// <summary>A plate with the top left and bottom right corners cut: the answer keys of a question.</summary>
+public sealed class Plate : Decorator
+{
+    public static readonly DependencyProperty FillProperty = DependencyProperty.Register(
+        nameof(Fill), typeof(Brush), typeof(Plate), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+
+    public static readonly DependencyProperty StrokeProperty = DependencyProperty.Register(
+        nameof(Stroke), typeof(Brush), typeof(Plate), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+
+    public Brush? Fill
+    {
+        get => (Brush?)GetValue(FillProperty);
+        set => SetValue(FillProperty, value);
+    }
+
+    public Brush? Stroke
+    {
+        get => (Brush?)GetValue(StrokeProperty);
+        set => SetValue(StrokeProperty, value);
+    }
+
+    protected override void OnRender(DrawingContext dc)
+    {
+        double w = ActualWidth, h = ActualHeight;
+        if (w < 20 || h < 20) return;
+        const double cut = 13, edge = .75;
+        var shape = new StreamGeometry();
+        using (var path = shape.Open())
+        {
+            path.BeginFigure(new Point(cut, edge), true, true);
+            path.PolyLineTo([new(w - edge, edge), new(w - edge, h - cut), new(w - cut, h - edge), new(edge, h - edge), new(edge, cut)], true, false);
+        }
+        shape.Freeze();
+        dc.DrawGeometry(Fill, new Pen(Stroke, 1.5), shape);
     }
 }
 

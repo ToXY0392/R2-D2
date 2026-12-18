@@ -53,6 +53,7 @@ public partial class MainWindow : Window
         Scroll.ScrollChanged += (_, _) => Scroll.OpacityMask = Scroll.ScrollableHeight > 0 && _waiting.Count == 0 ? fade : null;
         // The start-up screen says when it is over.
         Startup.Done += () => OnBoot(this, new RoutedEventArgs());
+        Thread.LayoutUpdated += (_, _) => Hello.Visibility = Thread.Children.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         Deck.State = () => _preparing ? HoloDeck.Preparing : _microphone is null && Running() is { } running ? running : _working ? "CALCUL EN COURS" : _speaking ? "TRANSMISSION" : _microphone is not null ? "RÉCEPTION" : "EN ATTENTE";
         SizeChanged += (_, _) => FitDrawer();
         var data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "R2");
@@ -107,8 +108,9 @@ public partial class MainWindow : Window
             if (line is null && operation.Outcome is null && DateTime.UtcNow - since > TimeSpan.FromMilliseconds(500))
             {
                 _operations[i] = (operation, since, line = new OperationLine(operation));
-                // Straight in the conversation, without the frame of a card.
-                Thread.Children.Add(line);
+                // In the conversation, on R2-D2's side: the copy runs in the background while you go on talking.
+                // On a card, only to stand out from the sentences.
+                Thread.Children.Add(Plaque(line, HorizontalAlignment.Left));
                 Scroll.ScrollToEnd();
             }
             line?.Refresh();
@@ -116,6 +118,13 @@ public partial class MainWindow : Window
         }
         if (_operations.Count == 0) _follow.Stop();
     }
+
+    // A card on the conversation, only to stand out from the sentences: a dark plate with a thin line.
+    private static Border Plaque(UIElement content, HorizontalAlignment side) => new()
+    {
+        Child = content, HorizontalAlignment = side, MaxWidth = 540, Padding = new Thickness(16, 10, 16, 10), Margin = new Thickness(0, 4, 0, 12),
+        Background = new SolidColorBrush(Color.FromArgb(0xE0, 0x02, 0x05, 0x10)), BorderBrush = new SolidColorBrush(Color.FromArgb(0x48, 0x6F, 0xD8, 0xFF)), BorderThickness = new Thickness(1),
+    };
 
     // What the console says while a long operation runs.
     private string? Running()
@@ -140,15 +149,12 @@ public partial class MainWindow : Window
         {
             _waiting.Add(answer);
             // Two lines in the text, like the progress of a copy: what, then two keys under it.
-            var blue = (Brush)FindResource("Holo");
-            // The same keys as the settings.
-            var yes = new Button { Content = "Mettre à la Corbeille", Margin = new Thickness(0, 0, 10, 0) };
-            var no = new Button { Content = "Garder" };
-            var keys = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 8, 0, 0), Children = { yes, no } };
+            var yes = new Button { Content = "METTRE À LA CORBEILLE", Style = (Style)FindResource("PlateMain"), Margin = new Thickness(0, 0, 16, 0) };
+            var no = new Button { Content = "ANNULER", Style = (Style)FindResource("PlateOther") };
+            var keys = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 14, 0, 0), Children = { yes, no } };
             var line = new TextBlock { TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, FontSize = 15, ToolTip = path };
-            line.Inlines.Add(new Run("Corbeille ?  ") { Foreground = blue, FontWeight = FontWeights.Bold });
             line.Inlines.Add(new Run(Path.GetFileName(path)) { Foreground = (Brush)FindResource("Text") });
-            var ask = new StackPanel { Margin = new Thickness(0, 4, 0, 14), Children = { line, keys } };
+            var ask = new StackPanel { Children = { line, keys } };
             // The keys slide up and appear, then the first key breathes gently until he gets an answer.
             keys.RenderTransform = new TranslateTransform(0, 10);
             keys.Opacity = 0;
@@ -172,10 +178,10 @@ public partial class MainWindow : Window
             }
             yes.Click += (_, _) => Answer(true);
             no.Click += (_, _) => Answer(false);
-            // He grumbles before he asks: throwing things away is never his favourite job.
+            // He grumbles before he asks: throwing things away is never his favourite job. The card sits right under his sentence.
             var grumble = Grumbles[Random.Shared.Next(Grumbles.Length)];
             Add(Line(grumble), HorizontalAlignment.Left);
-            Thread.Children.Add(ask);
+            Thread.Children.Add(Plaque(ask, HorizontalAlignment.Center));
             Scroll.ScrollToEnd();
             var mood = DroidVoice.Of("colere");
             Deck.Play(_voice.Speak(mood, grumble, opening: false), mood);
@@ -519,6 +525,16 @@ public partial class MainWindow : Window
         if (!busy) Input.Focus();
     }
 
+    // One side each, same size: you on the right in blue, R2-D2 on the left in yellow.
+    private static void Aside(TextBlock text, bool own)
+    {
+        text.FontSize = 17;
+        text.FontWeight = FontWeights.SemiBold;
+        text.MaxWidth = 540;
+        text.HorizontalAlignment = own ? HorizontalAlignment.Right : HorizontalAlignment.Left;
+        text.TextAlignment = own ? TextAlignment.Right : TextAlignment.Left;
+    }
+
     private static TextBlock Line(string text) => new() { Text = text, TextWrapping = TextWrapping.Wrap };
 
     // Sentences are plain subtitles; only the cards (settings, confirmations) have a frame.
@@ -528,9 +544,8 @@ public partial class MainWindow : Window
         {
             var own = side == HorizontalAlignment.Right;
             sentence.Foreground = (Brush)FindResource(own ? "Holo" : "Yellow");
-            sentence.FontSize = own ? 15 : 18;
-            sentence.TextAlignment = TextAlignment.Center;
-            sentence.Margin = new Thickness(0, own ? 10 : 0, 0, 8);
+            Aside(sentence, own);
+            sentence.Margin = new Thickness(0, 0, 0, 8);
             Thread.Children.Add(sentence);
             Scroll.ScrollToEnd();
             return;
@@ -552,7 +567,8 @@ public partial class MainWindow : Window
         for (var i = 0; i < lines.Length && speech == _speech; i++)
         {
             var words = lines[i].Split(' ').Select(word => new Run(word + " ") { Foreground = Brushes.Transparent }).ToList();
-            var subtitle = new TextBlock { TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, FontSize = 19, FontWeight = FontWeights.SemiBold };
+            var subtitle = new TextBlock { TextWrapping = TextWrapping.Wrap };
+            Aside(subtitle, false);
             subtitle.Inlines.AddRange(words);
             subtitle.Margin = new Thickness(0, 0, 0, 8);
             Thread.Children.Add(subtitle);

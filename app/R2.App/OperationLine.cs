@@ -6,19 +6,18 @@ using R2.Core;
 
 namespace R2.App;
 
-/// <summary>A long copy or move in the conversation: one colour per piece of information over a yellow bar, no card.</summary>
+/// <summary>A long copy or move in the conversation, on R2-D2's side: one colour per piece of information over a yellow bar, no card.</summary>
 public sealed class OperationLine : StackPanel
 {
     private readonly Operation _operation;
-    private readonly TextBlock _text = new() { TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, FontSize = 15 };
-    private readonly Segments _bar = new() { Width = 360, Height = 12, Margin = new Thickness(0, 7, 0, 0) };
+    private readonly TextBlock _text = new() { TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Left, FontSize = 15 };
+    private readonly Segments _bar = new() { Width = 360, Height = 18, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 7, 0, 0) };
     private readonly Run _state = new() { FontWeight = FontWeights.Bold };
     private readonly Hyperlink _stop = new(new Run("Arrêter")) { Foreground = Paint(0xFF, 0x8A, 0x65) };
 
     public OperationLine(Operation operation)
     {
         _operation = operation;
-        Margin = new Thickness(0, 4, 0, 12);
         var blue = (Brush)Application.Current.FindResource("Holo");
         var white = (Brush)Application.Current.FindResource("Text");
         var yellow = (Brush)Application.Current.FindResource("Yellow");
@@ -60,7 +59,7 @@ public sealed class OperationLine : StackPanel
     // Blocks that light up one after the other, like the meter of the console.
     private sealed class Segments : FrameworkElement
     {
-        private const int Count = 30;
+        private const int Count = 36;
         private static readonly Brush Lit = new SolidColorBrush(Color.FromRgb(0xFF, 0xE0, 0x66)), Unlit = new SolidColorBrush(Color.FromArgb(0x30, 0xFF, 0xE0, 0x66));
         private double _done;
 
