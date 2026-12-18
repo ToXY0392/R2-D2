@@ -105,33 +105,15 @@ public sealed class HoloDeck : Grid
     }
 }
 
-/// <summary>The holographic panel: cut corners, a blue line doubled by a yellow one.</summary>
+/// <summary>The card: a dark pane with a thin blue line, like the copy and trash cards.</summary>
 public sealed class HoloFrame : Decorator
 {
-    private static readonly Brush Glass = Frozen("#CC060C18");
-    private static readonly Pen Outer = new(Frozen("#6FD8FF"), 1.5);
-
-    public static void Draw(DrawingContext dc, double w, double h, double cut)
-    {
-        dc.DrawGeometry(Glass, Outer, Panel(1, 1, w - 2, h - 2, cut));
-    }
+    internal static readonly Brush Card = Frozen("#E0020510");
+    internal static readonly Pen Line = new(Frozen("#486FD8FF"), 1), LitLine = new(Frozen("#CC6FD8FF"), 1);
 
     protected override void OnRender(DrawingContext dc)
     {
-        if (ActualWidth > 40 && ActualHeight > 30) Draw(dc, ActualWidth, ActualHeight, 16);
-    }
-
-    // A rectangle with its corners cut.
-    internal static StreamGeometry Panel(double x, double y, double w, double h, double cut)
-    {
-        var shape = new StreamGeometry();
-        using (var path = shape.Open())
-        {
-            path.BeginFigure(new Point(x + cut, y), true, true);
-            path.PolyLineTo([new(x + w - cut, y), new(x + w, y + cut), new(x + w, y + h - cut), new(x + w - cut, y + h),
-                new(x + cut, y + h), new(x, y + h - cut), new(x, y + cut)], true, false);
-        }
-        return shape;
+        if (ActualWidth > 8 && ActualHeight > 8) dc.DrawRectangle(Card, Line, new Rect(.5, .5, ActualWidth - 1, ActualHeight - 1));
     }
 
     private static Brush Frozen(string colour)
@@ -280,13 +262,13 @@ public sealed class MicCapsule : FrameworkElement
     }
 }
 
-/// <summary>The outline of a word button: the same cut corners and double line, at any width.</summary>
+/// <summary>The outline of a word button: the card line, at any width.</summary>
 public sealed class HoloKey : Decorator
 {
     public static readonly DependencyProperty LitProperty = DependencyProperty.Register(
         nameof(Lit), typeof(bool), typeof(HoloKey), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
 
-    /// <summary>True under the pointer or the keyboard: the outer line turns yellow.</summary>
+    /// <summary>True under the pointer or the keyboard: the line brightens.</summary>
     public bool Lit
     {
         get => (bool)GetValue(LitProperty);
@@ -297,7 +279,6 @@ public sealed class HoloKey : Decorator
     {
         double w = ActualWidth, h = ActualHeight;
         if (w < 24 || h < 20) return;
-        var fill = (Brush)FindResource("Night");
-        dc.DrawGeometry(fill, new Pen((Brush)FindResource(Lit ? "Yellow" : "Holo"), 1.4), HoloFrame.Panel(1, 1, w - 2, h - 2, 9));
+        dc.DrawRectangle(HoloFrame.Card, Lit ? HoloFrame.LitLine : HoloFrame.Line, new Rect(.5, .5, w - 1, h - 1));
     }
 }
