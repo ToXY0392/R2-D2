@@ -31,6 +31,14 @@ public sealed class BrowserTests : IDisposable
     }
 
     [Fact]
+    public void Hidden_and_dot_items_appear_on_demand()
+    {
+        var names = Browser.Read(_zone, showHidden: true).Select(i => i.Name).ToArray();
+        Assert.Contains(".config", names);
+        Assert.Contains("cache.txt", names);
+    }
+
+    [Fact]
     public void Back_forward_and_up_follow_the_visits()
     {
         var browser = new Browser(_zone);

@@ -53,6 +53,9 @@ public partial class MainWindow : Window
         Scroll.ScrollChanged += (_, _) => Scroll.OpacityMask = Scroll.ScrollableHeight > 0 && _waiting.Count == 0 ? fade : null;
         // The start-up screen says when it is over.
         Startup.Done += () => OnBoot(this, new RoutedEventArgs());
+        ListenButton.ApplyTemplate();
+        if (ListenButton.Template.FindName("Shell", ListenButton) is MicCapsule capsule) capsule.Level = () => Deck.Level;
+        Thread.LayoutUpdated += (_, _) => Hello.Visibility = Thread.Children.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         Deck.State = () => _preparing ? HoloDeck.Preparing : _microphone is null && Running() is { } running ? running : _working ? "CALCUL EN COURS" : _speaking ? "TRANSMISSION" : _microphone is not null ? "RÉCEPTION" : "EN ATTENTE";
         SizeChanged += (_, _) => FitDrawer();
         var data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "R2");
@@ -64,7 +67,7 @@ public partial class MainWindow : Window
         var http = new HttpClient { Timeout = TimeSpan.FromMinutes(3) };
         var url = Environment.GetEnvironmentVariable("R2_LMS") ?? "http://127.0.0.1:1234";
         var model = Environment.GetEnvironmentVariable("R2_MODEL") ?? "ministral-3-14b";
-        _tools = new FileTools(_engine, UserFolders.SearchRoots) { Permissions = _settings ?? new Settings() };
+        _tools = new FileTools(_engine, UserFolders.SearchRoots) { Permissions = _settings ?? new Settings(), Display = (name, text) => Dispatcher.Invoke(() => ShowMarkdown(name, text)) };
         _client = new ModelClient(http, url, model, _tools, UserFolders.Places);
         _studio = new LmStudio(http, url, model, Environment.GetEnvironmentVariable("R2_LMS_KEY") ?? "ministral-3-14b-instruct-2512");
         Closing += (_, _) =>
@@ -107,8 +110,9 @@ public partial class MainWindow : Window
             if (line is null && operation.Outcome is null && DateTime.UtcNow - since > TimeSpan.FromMilliseconds(500))
             {
                 _operations[i] = (operation, since, line = new OperationLine(operation));
-                // Straight in the conversation, without the frame of a card.
-                Thread.Children.Add(line);
+                // In the conversation, on R2-D2's side: the copy runs in the background while you go on talking.
+                // On a card, only to stand out from the sentences.
+                Thread.Children.Add(Plaque(line, HorizontalAlignment.Left));
                 Scroll.ScrollToEnd();
             }
             line?.Refresh();
@@ -116,6 +120,16 @@ public partial class MainWindow : Window
         }
         if (_operations.Count == 0) _follow.Stop();
     }
+
+    // A card on the conversation, only to stand out from the sentences: a dark plate with a thin line.
+    // A markdown file, shown in the chat on R2's side.
+    private void ShowMarkdown(string name, string markdown) => Thread.Children.Add(new MarkdownCard(name, markdown));
+
+    private static Border Plaque(UIElement content, HorizontalAlignment side) => new()
+    {
+        Child = content, HorizontalAlignment = side, MaxWidth = 540, Padding = new Thickness(16, 10, 16, 10), Margin = new Thickness(0, 14, 0, 22),
+        Background = new SolidColorBrush(Color.FromArgb(0xE0, 0x02, 0x05, 0x10)), BorderBrush = new SolidColorBrush(Color.FromArgb(0x48, 0x6F, 0xD8, 0xFF)), BorderThickness = new Thickness(1),
+    };
 
     // What the console says while a long operation runs.
     private string? Running()
@@ -140,15 +154,12 @@ public partial class MainWindow : Window
         {
             _waiting.Add(answer);
             // Two lines in the text, like the progress of a copy: what, then two keys under it.
-            var blue = (Brush)FindResource("Holo");
-            // The same keys as the settings.
-            var yes = new Button { Content = "Mettre à la Corbeille", Margin = new Thickness(0, 0, 10, 0) };
-            var no = new Button { Content = "Garder" };
-            var keys = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 8, 0, 0), Children = { yes, no } };
+            var yes = new Button { Content = "METTRE À LA CORBEILLE", Style = (Style)FindResource("PlateMain"), Margin = new Thickness(0, 0, 16, 0) };
+            var no = new Button { Content = "ANNULER", Style = (Style)FindResource("PlateOther") };
+            var keys = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 14, 0, 0), Children = { yes, no } };
             var line = new TextBlock { TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, FontSize = 15, ToolTip = path };
-            line.Inlines.Add(new Run("Corbeille ?  ") { Foreground = blue, FontWeight = FontWeights.Bold });
             line.Inlines.Add(new Run(Path.GetFileName(path)) { Foreground = (Brush)FindResource("Text") });
-            var ask = new StackPanel { Margin = new Thickness(0, 4, 0, 14), Children = { line, keys } };
+            var ask = new StackPanel { Children = { line, keys } };
             // The keys slide up and appear, then the first key breathes gently until he gets an answer.
             keys.RenderTransform = new TranslateTransform(0, 10);
             keys.Opacity = 0;
@@ -172,10 +183,10 @@ public partial class MainWindow : Window
             }
             yes.Click += (_, _) => Answer(true);
             no.Click += (_, _) => Answer(false);
-            // He grumbles before he asks: throwing things away is never his favourite job.
+            // He grumbles before he asks: throwing things away is never his favourite job. The card sits right under his sentence.
             var grumble = Grumbles[Random.Shared.Next(Grumbles.Length)];
             Add(Line(grumble), HorizontalAlignment.Left);
-            Thread.Children.Add(ask);
+            Thread.Children.Add(Plaque(ask, HorizontalAlignment.Center));
             Scroll.ScrollToEnd();
             var mood = DroidVoice.Of("colere");
             Deck.Play(_voice.Speak(mood, grumble, opening: false), mood);
@@ -200,14 +211,19 @@ public partial class MainWindow : Window
 
     private async void OnKey(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Enter) await SendAsync();
+        // Enter sends; Shift+Enter starts a new line.
+        if (e.Key != Key.Enter || Keyboard.Modifiers.HasFlag(ModifierKeys.Shift)) return;
+        e.Handled = true;
+        await SendAsync();
     }
 
     private async Task SendAsync()
     {
         var text = Input.Text.Trim();
-        if (text.Length == 0 || !SendButton.IsEnabled) return;
-        Input.Clear();
+        if (text.Length == 0 || !SendButton.IsEnabled || _leaving) return;
+        _leaving = true;
+        await FadeInputAsync();
+        _leaving = false;
         // A typed message replaces the one being dictated.
         if (_microphone is not null) StopListening();
         Add(Line(text), HorizontalAlignment.Right);
@@ -365,6 +381,8 @@ public partial class MainWindow : Window
                 _draft.Opacity = .6;
             }
             else _draft.Text = text;
+            // What he hears is also written in the bar, after the meter.
+            Hint.Text = text;
             Scroll.ScrollToEnd();
         }
         // Only a preview: the final transcription reports what goes wrong.
@@ -387,7 +405,40 @@ public partial class MainWindow : Window
         ListenButton.Foreground = (Brush)FindResource(off ? "Holo" : "Yellow");
         ListenButton.ToolTip = state;
         AutomationProperties.SetName(ListenButton, state);
-        Hint.Text = off ? "Écrire à R2-D2…" : state;
+        // Nothing is written in the empty bar while he does not listen.
+        Hint.Text = off ? "" : state;
+        ListenButton.Tag = !off;
+        // The key opens into a capsule while he listens, and closes again after.
+        var width = state == Listening ? 208.0 : 48.0;
+        if (SystemParameters.ClientAreaAnimation)
+            ListenButton.BeginAnimation(WidthProperty, new DoubleAnimation(width, TimeSpan.FromMilliseconds(380)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut } });
+        else ListenButton.Width = width;
+    }
+
+    private void OnTyped(object sender, TextChangedEventArgs e) =>
+        SendButton.Tag = Input.Text.Trim().Length > 0;
+
+    // True while the typed text rises and fades away: a second Enter must not send it twice.
+    private bool _leaving;
+
+    // The text leaves the bar by rising and fading, as if it flew up to the chat.
+    private async Task FadeInputAsync()
+    {
+        if (!SystemParameters.ClientAreaAnimation)
+        {
+            Input.Clear();
+            return;
+        }
+        var rise = new TranslateTransform();
+        Input.RenderTransform = rise;
+        var time = TimeSpan.FromMilliseconds(260);
+        Input.BeginAnimation(OpacityProperty, new DoubleAnimation(0, time));
+        rise.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-10, time));
+        await Task.Delay(time);
+        Input.Clear();
+        Input.BeginAnimation(OpacityProperty, null);
+        Input.Opacity = 1;
+        Input.RenderTransform = null;
     }
 
     private void StopListening()
@@ -519,6 +570,16 @@ public partial class MainWindow : Window
         if (!busy) Input.Focus();
     }
 
+    // One side each, same size: you on the right in blue, R2-D2 on the left in yellow.
+    private static void Aside(TextBlock text, bool own)
+    {
+        text.FontSize = 17;
+        text.FontWeight = FontWeights.SemiBold;
+        text.MaxWidth = 540;
+        text.HorizontalAlignment = own ? HorizontalAlignment.Right : HorizontalAlignment.Left;
+        text.TextAlignment = own ? TextAlignment.Right : TextAlignment.Left;
+    }
+
     private static TextBlock Line(string text) => new() { Text = text, TextWrapping = TextWrapping.Wrap };
 
     // Sentences are plain subtitles; only the cards (settings, confirmations) have a frame.
@@ -528,9 +589,8 @@ public partial class MainWindow : Window
         {
             var own = side == HorizontalAlignment.Right;
             sentence.Foreground = (Brush)FindResource(own ? "Holo" : "Yellow");
-            sentence.FontSize = own ? 15 : 18;
-            sentence.TextAlignment = TextAlignment.Center;
-            sentence.Margin = new Thickness(0, own ? 10 : 0, 0, 8);
+            Aside(sentence, own);
+            sentence.Margin = new Thickness(0, 0, 0, 8);
             Thread.Children.Add(sentence);
             Scroll.ScrollToEnd();
             return;
@@ -538,6 +598,97 @@ public partial class MainWindow : Window
         if (content is FrameworkElement inside) inside.Margin = new Thickness(16, 14, 16, 14);
         Thread.Children.Add(new HoloFrame { Child = content, Margin = new Thickness(0, 0, 0, 10), HorizontalAlignment = HorizontalAlignment.Center });
         Scroll.ScrollToEnd();
+    }
+
+    // A line of a plan reads at a glance: the title is big, the number is yellow, its label blue, the rest white.
+    private (List<(Run Run, Brush Final)> Words, Thickness Margin, double Size) Layout(string line, bool title, ref bool inList)
+    {
+        Brush yellow = (Brush)FindResource("Yellow"), holo = (Brush)FindResource("Holo"), text = (Brush)FindResource("Text");
+        var parts = new List<(string Text, Brush Colour, FontWeight Weight)>();
+        var shape = Regex.Match(line, @"^(?<n>\d+[.)]\s+)?(?<l>[^:.!?]{1,28}?\s?:)\s+(?<r>.*)$");
+        var numbered = Regex.Match(line, @"^(?<n>\d+[.)]\s+)(?<r>.*)$");
+        var margin = new Thickness(0, 0, 0, 8);
+        double size = 15;
+        if (title) { parts.Add((line, yellow, FontWeights.Bold)); size = 19; margin = new Thickness(0, 4, 0, 10); }
+        else if (shape.Success)
+        {
+            if (shape.Groups["n"].Success) { parts.Add((shape.Groups["n"].Value, yellow, FontWeights.Bold)); inList = true; margin = new Thickness(0, 8, 0, 2); }
+            else if (inList) margin = new Thickness(18, 0, 0, 2);
+            parts.Add((shape.Groups["l"].Value + " ", holo, FontWeights.Bold));
+            parts.Add((shape.Groups["r"].Value, text, FontWeights.Normal));
+        }
+        else if (numbered.Success)
+        {
+            inList = true;
+            margin = new Thickness(0, 8, 0, 2);
+            parts.Add((numbered.Groups["n"].Value, yellow, FontWeights.Bold));
+            parts.Add((numbered.Groups["r"].Value, text, FontWeights.Normal));
+        }
+        else parts.Add((line, yellow, FontWeights.SemiBold));
+        var words = new List<(Run Run, Brush Final)>();
+        foreach (var (partText, colour, weight) in parts)
+            foreach (var (piece, path) in SplitLinks(partText))
+                foreach (var word in piece.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    var run = new Run(word + " ") { Foreground = Brushes.Transparent, FontWeight = weight };
+                    if (path is not null)
+                    {
+                        run.TextDecorations = TextDecorations.Underline;
+                        run.Cursor = Cursors.Hand;
+                        run.ToolTip = path.StartsWith("http", StringComparison.OrdinalIgnoreCase) ? "Ouvrir dans le navigateur" : "Ouvrir dans l’explorateur";
+                        run.MouseLeftButtonUp += (_, _) => Open(path);
+                    }
+                    words.Add((run, path is null ? colour : holo));
+                }
+        return (words, margin, size);
+    }
+
+    // A web address, or a path that exists on this PC, becomes a link: the text is cut into plain pieces and link pieces.
+    private static readonly Regex Links = new(@"https?://[^\s""<>]+|[A-Za-z]:\\[^\r\n""<>|*?]*");
+
+    private static List<(string Text, string? Target)> SplitLinks(string text)
+    {
+        var pieces = new List<(string, string?)>();
+        var from = 0;
+        while (from < text.Length)
+        {
+            var m = Links.Match(text, from);
+            if (!m.Success) break;
+            var target = m.Value.StartsWith("http", StringComparison.OrdinalIgnoreCase) ? m.Value.TrimEnd('.', ',', ';', ':', '!', '?', ')', '»', '”') : ExistingPath(m.Value);
+            if (target is null) { pieces.Add((text[from..(m.Index + 3)], null)); from = m.Index + 3; continue; }
+            if (m.Index > from) pieces.Add((text[from..m.Index], null));
+            pieces.Add((target, target));
+            from = m.Index + target.Length;
+        }
+        if (from < text.Length) pieces.Add((text[from..], null));
+        return pieces;
+    }
+
+    // The longest start of the text that is a real file or folder, without the punctuation of the sentence.
+    private static string? ExistingPath(string candidate)
+    {
+        var text = candidate.TrimEnd(' ', '.', ',', ';', ':', '!', '?', ')', '»', '”');
+        while (text.Length > 3)
+        {
+            if (File.Exists(text) || Directory.Exists(text)) return text;
+            var cut = text.LastIndexOf(' ');
+            if (cut < 0) return null;
+            text = text[..cut].TrimEnd(' ', '.', ',', ';', ':');
+        }
+        return null;
+    }
+
+    // Web addresses go to the browser; a file is shown selected in the Windows explorer, a folder is opened.
+    private static void Open(string target)
+    {
+        if (target.StartsWith("http", StringComparison.OrdinalIgnoreCase))
+        {
+            if (Uri.TryCreate(target, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https") System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true });
+            return;
+        }
+        var path = target;
+        if (!File.Exists(path) && !Directory.Exists(path)) return;
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", File.Exists(path) ? "/select,\"" + path + "\"" : "\"" + path + "\"") { UseShellExecute = true });
     }
 
     // R2 says the reply sentence by sentence: beeps, wave, and subtitles appearing word by word.
@@ -549,21 +700,23 @@ public partial class MainWindow : Window
         var mood = DroidVoice.Of(found.Success ? NameResolver.Flat(found.Groups[1].Value) : "curieux");
         var lines = Subtitle.Clean(Regex.Replace(reply, @"(?m)^\W*HUMEUR\s*:.*$", ""))
             .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var inList = false;
         for (var i = 0; i < lines.Length && speech == _speech; i++)
         {
-            var words = lines[i].Split(' ').Select(word => new Run(word + " ") { Foreground = Brushes.Transparent }).ToList();
-            var subtitle = new TextBlock { TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, FontSize = 19, FontWeight = FontWeights.SemiBold };
-            subtitle.Inlines.AddRange(words);
-            subtitle.Margin = new Thickness(0, 0, 0, 8);
+            var (words, margin, size) = Layout(lines[i], title: i == 0 && lines.Length >= 3 && !Regex.IsMatch(lines[i], @"[.!?…]$"), ref inList);
+            var subtitle = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = size };
+            Aside(subtitle, false);
+            subtitle.Inlines.AddRange(words.Select(w => w.Run));
+            subtitle.Margin = margin;
             Thread.Children.Add(subtitle);
             Scroll.ScrollToEnd();
 
             var samples = _voice.Speak(mood, lines[i], opening: i == 0);
             Deck.Play(samples, mood);
             var pause = TimeSpan.FromSeconds(Math.Max(.4, samples.Length / (double)DroidVoice.Rate) / words.Count);
-            foreach (var word in words)
+            foreach (var (run, final) in words)
             {
-                word.Foreground = (Brush)FindResource("Yellow");
+                run.Foreground = final;
                 if (speech == _speech) await Task.Delay(pause);
             }
         }

@@ -27,6 +27,9 @@
             <MenuItem Header="Renommer" InputGestureText="F2" Click="OnRename" Tag="one" />
             <MenuItem Header="Mettre à la Corbeille" InputGestureText="Suppr" Click="OnRecycle" Tag="some" />
             <Separator />
+            <MenuItem Header="Compresser en ZIP" Click="OnCompress" Tag="some" />
+            <MenuItem Header="Extraire ici" Click="OnExtract" Tag="zip" />
+            <Separator />
             <MenuItem Header="Annuler la dernière action" InputGestureText="Ctrl+Z" Click="OnUndo" />
         </ContextMenu>
     </UserControl.Resources>
@@ -38,6 +41,13 @@
                 <Button x:Name="ViewKey" DockPanel.Dock="Right" Style="{StaticResource CutKey}" Margin="6,0,0,0" Click="OnView" />
                 <ComboBox x:Name="SortBox" DockPanel.Dock="Right" Width="130" Margin="8,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="Trier par" />
                 <TextBox x:Name="Address" Margin="10,0,0,0" VerticalAlignment="Center" FontSize="15" KeyDown="OnAddress" AutomationProperties.Name="Adresse" />
+            </DockPanel>
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                <CheckBox x:Name="PreviewBox" DockPanel.Dock="Right" Content="Aperçu" Margin="8,0,0,0" VerticalAlignment="Center" ToolTip="Voir le contenu de l'élément sélectionné" Click="OnPreviewBox" />
+                <CheckBox x:Name="HiddenBox" DockPanel.Dock="Right" Content="Cachés" Margin="8,0,0,0" VerticalAlignment="Center" ToolTip="Afficher les éléments cachés et les dossiers « point »" Click="OnHidden" />
+                <ComboBox x:Name="DateBox" DockPanel.Dock="Right" Width="120" Margin="8,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="Modifié" />
+                <ComboBox x:Name="KindBox" DockPanel.Dock="Right" Width="120" Margin="8,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="Type" />
+                <TextBox x:Name="Search" VerticalAlignment="Center" FontSize="15" KeyDown="OnSearch" ToolTip="Chercher dans ce dossier et ses sous-dossiers (Ctrl+F, Entrée ; Échap pour revenir)" AutomationProperties.Name="Rechercher" />
             </DockPanel>
             <!-- Questions are asked here: the chat is hidden behind the drawer. -->
             <r2:HoloFrame x:Name="Prompt" DockPanel.Dock="Bottom" Margin="0,8,0,0" Visibility="Collapsed">
@@ -62,11 +72,20 @@
                     <ColumnDefinition Width="180" MinWidth="120" />
                     <ColumnDefinition Width="8" />
                     <ColumnDefinition Width="*" />
+                    <ColumnDefinition x:Name="PreviewColumn" Width="0" />
                 </Grid.ColumnDefinitions>
                 <r2:HoloFrame>
                     <TreeView x:Name="Tree" AllowDrop="True" DragOver="OnDragOver" Drop="OnDrop" Margin="8" Background="Transparent" SelectedItemChanged="OnTree" AutomationProperties.Name="Dossiers" />
                 </r2:HoloFrame>
                 <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Background="Transparent" />
+                <r2:HoloFrame Grid.Column="3" x:Name="PreviewFrame" Margin="8,0,0,0" Visibility="Collapsed">
+                    <Grid Margin="8">
+                        <Image x:Name="PreviewImage" Stretch="Uniform" StretchDirection="DownOnly" Visibility="Collapsed" />
+                        <ScrollViewer x:Name="PreviewScroll" VerticalScrollBarVisibility="Auto">
+                            <TextBlock x:Name="PreviewText" TextWrapping="Wrap" AutomationProperties.Name="Aperçu" />
+                        </ScrollViewer>
+                    </Grid>
+                </r2:HoloFrame>
                 <r2:HoloFrame Grid.Column="2">
                     <Grid Margin="8">
                         <ListView x:Name="Details" AllowDrop="True" DragOver="OnDragOver" Drop="OnDrop" PreviewMouseLeftButtonDown="OnDragStart" PreviewMouseMove="OnDragMove" PreviewMouseLeftButtonUp="OnDragEnd" SelectionMode="Extended" ContextMenu="{StaticResource ItemMenu}" PreviewMouseDown="OnListPressed" Background="Transparent" MouseDoubleClick="OnOpen" GridViewColumnHeader.Click="OnHeader" AutomationProperties.Name="Contenu">

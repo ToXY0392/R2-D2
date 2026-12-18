@@ -16,8 +16,7 @@
                     <ControlTemplate TargetType="Button">
                         <StackPanel x:Name="Line" Orientation="Horizontal" Background="Transparent">
                             <Grid Width="56" Height="44">
-                                <Path x:Name="Outer" Data="M12,1 H44 L55,12 V32 L44,43 H12 L1,32 V12 Z" Fill="#FF0F1C33" Stroke="{StaticResource Holo}" StrokeThickness="1.5" />
-                                <Path Data="M13.5,5 H42.5 L51,13.5 V30.5 L42.5,39 H13.5 L5,30.5 V13.5 Z" Stroke="#CCFFE066" StrokeThickness="1.2" />
+                                <Border x:Name="Outer" Background="#E0020510" BorderBrush="#486FD8FF" BorderThickness="1" />
                                 <Path Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.8" Width="18" Height="18"
                                       Stretch="Uniform" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
                             </Grid>
@@ -26,12 +25,12 @@
                         </StackPanel>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Outer" Property="Stroke" Value="{StaticResource Yellow}" />
-                                <Setter TargetName="Name" Property="Foreground" Value="{StaticResource Yellow}" />
+                                <Setter TargetName="Outer" Property="BorderBrush" Value="#CC6FD8FF" />
+                                <Setter TargetName="Name" Property="Foreground" Value="White" />
                             </Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Outer" Property="Stroke" Value="{StaticResource Yellow}" />
-                                <Setter TargetName="Name" Property="Foreground" Value="{StaticResource Yellow}" />
+                                <Setter TargetName="Outer" Property="BorderBrush" Value="#CC6FD8FF" />
+                                <Setter TargetName="Name" Property="Foreground" Value="White" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Line" Property="Opacity" Value="0.35" /></Trigger>
                         </ControlTemplate.Triggers>
@@ -59,6 +58,72 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <!-- Answer keys of a question: a plate with two cut corners and a pointer, solid for the main answer, outlined for the other. -->
+        <Style x:Key="PlateKey" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <r2:Plate x:Name="Shell" Fill="{TemplateBinding Background}" Stroke="{TemplateBinding BorderBrush}">
+                            <StackPanel Orientation="Horizontal" Margin="20,11,26,11">
+                                <Path Data="M0,0 L7,5 L0,10 Z" Fill="{TemplateBinding Foreground}" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                <ContentPresenter VerticalAlignment="Center" />
+                            </StackPanel>
+                        </r2:Plate>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Shell" Property="Opacity" Value="0.85" /></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.35" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- The microphone key: a ring that opens into a capsule while R2 listens. -->
+        <Style x:Key="MicKey" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid Background="Transparent"><r2:MicCapsule x:Name="Shell" Active="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" /></Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Shell" Property="Opacity" Value="0.8" /></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.35" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- The send key: the plate of the other-answer key, blue at rest, yellow once there is text to send. -->
+        <Style x:Key="SendKey" TargetType="Button" BasedOn="{StaticResource PlateKey}">
+            <Setter Property="Background" Value="#FF050B1A" />
+            <Setter Property="BorderBrush" Value="#996FD8FF" />
+            <Setter Property="Foreground" Value="#B36FD8FF" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
+                    <Setter Property="BorderBrush" Value="#F2FFE066" />
+                    <Setter Property="Foreground" Value="#FFE066" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="PlateMain" TargetType="Button" BasedOn="{StaticResource PlateKey}">
+            <Setter Property="Background">
+                <Setter.Value>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#FFE88A" Offset="0" />
+                        <GradientStop Color="#F2C230" Offset="1" />
+                    </LinearGradientBrush>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="BorderBrush" Value="#FFE066" />
+            <Setter Property="Foreground" Value="#1A1400" />
+        </Style>
+        <Style x:Key="PlateOther" TargetType="Button" BasedOn="{StaticResource PlateKey}">
+            <Setter Property="Background" Value="#FF050B1A" />
+            <Setter Property="BorderBrush" Value="#BF6FD8FF" />
+            <Setter Property="Foreground" Value="#6FD8FF" />
+        </Style>
     </Window.Resources>
     <Grid>
     <r2:HoloView Wave="False" />
@@ -66,15 +131,16 @@
         <!-- What R2-D2 is doing, at the very top and in the middle; the menu key stays in the corner. -->
         <r2:HoloDeck x:Name="Deck" DockPanel.Dock="Top" Width="240" Height="126" Margin="0,0,0,10" />
 
-        <!-- One panel: listen, write, send. -->
-        <r2:HoloFrame DockPanel.Dock="Bottom" Margin="0,10,0,0" MaxWidth="760">
-            <DockPanel Margin="10">
-                <Button x:Name="SendButton" Style="{StaticResource CutKey}" DockPanel.Dock="Right" Margin="8,0,0,0" Click="OnSend"
-                        ToolTip="Envoyer" AutomationProperties.Name="Envoyer" Tag="M4,12 H19 M13,6 L19,12 L13,18" />
-                <Button x:Name="ListenButton" Style="{StaticResource CutKey}" DockPanel.Dock="Left" Margin="0,0,8,0" Click="OnListen"
-                        ToolTip="Écouter" AutomationProperties.Name="Écouter" Tag="M12,3 A3,3 0 0 1 15,6 V11 A3,3 0 0 1 9,11 V6 A3,3 0 0 1 12,3 Z M5,11 A7,7 0 0 0 19,11 M12,18 V21 M9,21 H15" />
+        <!-- One strip: listen, write, send. -->
+        <Grid DockPanel.Dock="Bottom" Margin="0,10,0,0" MaxWidth="780" MinHeight="72">
+            <Border Background="#E0020510" BorderBrush="#486FD8FF" BorderThickness="1" />
+            <DockPanel Margin="6,8,6,8" VerticalAlignment="Center">
+                <Button x:Name="SendButton" Style="{StaticResource SendKey}" DockPanel.Dock="Right" Content="ENVOYER" Height="40" Margin="6,0,4,0" Click="OnSend"
+                        ToolTip="Envoyer" AutomationProperties.Name="Envoyer" Tag="False" />
+                <Button x:Name="ListenButton" Style="{StaticResource MicKey}" DockPanel.Dock="Left" Width="48" Height="56" Margin="4,0,8,0" Click="OnListen"
+                        ToolTip="Écouter" AutomationProperties.Name="Écouter" Tag="False" />
                 <Grid>
-                    <TextBlock x:Name="Hint" Text="Écrire à R2-D2…" IsHitTestVisible="False" VerticalAlignment="Center" Margin="26,0,8,0" FontSize="16" Foreground="#776FD8FF">
+                    <TextBlock x:Name="Hint" Text="" IsHitTestVisible="False" VerticalAlignment="Center" Margin="4,0,8,0" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource Yellow}" TextTrimming="CharacterEllipsis">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock">
                                 <Setter Property="Visibility" Value="Collapsed" />
@@ -86,17 +152,17 @@
                             </Style>
                         </TextBlock.Style>
                     </TextBlock>
-                    <TextBox x:Name="Input" AutomationProperties.Name="Message" KeyDown="OnKey" Height="44" FontSize="16"
-                             Foreground="{StaticResource Text}" CaretBrush="{StaticResource Yellow}">
+                    <TextBox x:Name="Input" AutomationProperties.Name="Message" KeyDown="OnKey" TextChanged="OnTyped" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="44" MaxHeight="96" FontSize="17" FontWeight="SemiBold"
+                             Foreground="{StaticResource Yellow}" CaretBrush="{StaticResource Yellow}">
                         <TextBox.Template>
                             <ControlTemplate TargetType="TextBox">
-                                <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" Margin="8,0" />
+                                <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" VerticalScrollBarVisibility="Hidden" Margin="8,0" />
                             </ControlTemplate>
                         </TextBox.Template>
                     </TextBox>
                 </Grid>
             </DockPanel>
-        </r2:HoloFrame>
+        </Grid>
 
         <TextBlock x:Name="Busy" DockPanel.Dock="Bottom" Text="R2-D2 démarre LM Studio et charge le modèle, patiente…" TextWrapping="Wrap" Margin="2,8,0,0"
                    Foreground="{StaticResource Holo}" Visibility="Collapsed" />
@@ -114,7 +180,14 @@
         </ScrollViewer>
     </DockPanel>
 
+    <!-- Shown while the conversation is empty. -->
+    <StackPanel x:Name="Hello" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,40">
+        <TextBlock Text="Bonjour. Je suis là." FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource Yellow}" HorizontalAlignment="Center" />
+    </StackPanel>
+
     <!-- The drawer: a veil over the conversation, the keys, and the key that opens them. -->
+    <Button x:Name="SettingsKey" Style="{StaticResource CutKey}" Width="56" Margin="14" HorizontalAlignment="Right" VerticalAlignment="Top"
+            Click="OnSettingsKey" ToolTip="Réglages" AutomationProperties.Name="Réglages" Tag="M9.75,4.74 L10.31,2.14 L13.69,2.14 L14.25,4.74 L15.55,5.28 L17.77,3.83 L20.17,6.23 L18.72,8.45 L19.26,9.75 L21.86,10.31 L21.86,13.69 L19.26,14.25 L18.72,15.55 L20.17,17.77 L17.77,20.17 L15.55,18.72 L14.25,19.26 L13.69,21.86 L10.31,21.86 L9.75,19.26 L8.45,18.72 L6.23,20.17 L3.83,17.77 L5.28,15.55 L4.74,14.25 L2.14,13.69 L2.14,10.31 L4.74,9.75 L5.28,8.45 L3.83,6.23 L6.23,3.83 L8.45,5.28 Z M15,12 A3,3 0 1 1 9,12 A3,3 0 1 1 15,12 Z" />
     <Border x:Name="Scrim" Background="#B3000308" Opacity="0" Visibility="Collapsed" MouseLeftButtonDown="OnScrim" />
     <r2:HoloFrame x:Name="Drawer" Width="280" HorizontalAlignment="Left" Margin="14,68,0,14" Visibility="Collapsed">
         <r2:HoloFrame.RenderTransform>
@@ -124,8 +197,7 @@
         <ScrollViewer x:Name="MenuPage" VerticalScrollBarVisibility="Auto">
             <StackPanel x:Name="DrawerKeys" Margin="10,12,6,0" ButtonBase.Click="OnDrawerChoice">
                 <Button x:Name="MicButton" Style="{StaticResource DrawerKey}" Click="OnMicSetup" ToolTip="Réglages" AutomationProperties.Name="Réglages"
-                        Foreground="{StaticResource Yellow}"
-                        Tag="M7,9.5 A5,5 0 0 1 17,9.5 Z M7.5,9.5 V19 H16.5 V9.5 M10,12.5 H14 M10,15.5 H11.5 M4.5,10.5 H7.5 M16.5,10.5 H19.5 M5.5,10.5 V19.5 M18.5,10.5 V19.5 M4,19.5 H7 M17,19.5 H20 M10.5,19 V20.5 H13.5 V19" />
+                        Tag="M9.75,4.74 L10.31,2.14 L13.69,2.14 L14.25,4.74 L15.55,5.28 L17.77,3.83 L20.17,6.23 L18.72,8.45 L19.26,9.75 L21.86,10.31 L21.86,13.69 L19.26,14.25 L18.72,15.55 L20.17,17.77 L17.77,20.17 L15.55,18.72 L14.25,19.26 L13.69,21.86 L10.31,21.86 L9.75,19.26 L8.45,18.72 L6.23,20.17 L3.83,17.77 L5.28,15.55 L4.74,14.25 L2.14,13.69 L2.14,10.31 L4.74,9.75 L5.28,8.45 L3.83,6.23 L6.23,3.83 L8.45,5.28 Z M15,12 A3,3 0 1 1 9,12 A3,3 0 1 1 15,12 Z" />
                 <Button x:Name="MuteButton" Style="{StaticResource DrawerKey}" Click="OnMute" ToolTip="Couper le son" AutomationProperties.Name="Couper le son"
                         Tag="M4,9 H8 L13,5 V19 L8,15 H4 Z M16,9 A4,4 0 0 1 16,15 M18.5,6.5 A7.5,7.5 0 0 1 18.5,17.5" />
                 <Button x:Name="FilesButton" Style="{StaticResource DrawerKey}" Click="OnFiles" ToolTip="Fichiers" AutomationProperties.Name="Fichiers"
