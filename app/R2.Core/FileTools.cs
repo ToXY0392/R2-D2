@@ -18,6 +18,7 @@ public sealed class FileTools(FileEngine engine, IReadOnlyList<string> roots)
         ("deplacer", "Déplace ou renomme un fichier ou un dossier. Refuse si la destination existe.", ["source", "destination"]),
         ("copier", "Copie un fichier ou un dossier entier. Si la destination est un dossier existant, copie dedans. N’écrase jamais.", ["source", "destination"]),
         ("supprimer", "Envoie un fichier ou un dossier à la Corbeille Windows, après validation par l’utilisateur.", ["chemin"]),
+        ("creer_markdown", "Crée un fichier markdown (.md) sur le disque et l’affiche dans la conversation avec un bouton pour le copier. N’écrase jamais un fichier existant.", ["chemin", "contenu"]),
         ("afficher_markdown", "Affiche dans la conversation une fenêtre de texte mis en forme en markdown (titres, listes, gras, code), avec un bouton pour le copier. À utiliser pour une fiche, une liste, un plan ou un texte à emporter.", ["nom", "contenu"])
     ];
 
@@ -34,7 +35,7 @@ public sealed class FileTools(FileEngine engine, IReadOnlyList<string> roots)
         _ => Writes(name) ? Permissions.Write : Permissions.Read
     };
 
-    private static readonly HashSet<string> Writing = ["creer_dossier", "ecrire_fichier", "deplacer", "copier", "supprimer"];
+    private static readonly HashSet<string> Writing = ["creer_dossier", "ecrire_fichier", "creer_markdown", "deplacer", "copier", "supprimer"];
 
     public static bool Writes(string name) => Writing.Contains(name);
 
@@ -88,6 +89,12 @@ public sealed class FileTools(FileEngine engine, IReadOnlyList<string> roots)
                 case "supprimer":
                     var target = names.Existing(Arg("chemin"));
                     return engine.Recycle(target) ? "Mis à la Corbeille : " + target : "REFUS : l’utilisateur a choisi de garder ce fichier, rien n’est supprimé. C’est sa décision : constate-le en une phrase, ne redemande aucune confirmation.";
+                case "creer_markdown":
+                    var note = names.Creation(Arg("chemin"));
+                    if (!note.EndsWith(".md", StringComparison.OrdinalIgnoreCase)) note += ".md";
+                    var written = engine.CreateFile(note, Arg("contenu"));
+                    Display?.Invoke(Path.GetFileName(written), Arg("contenu"));
+                    return "Fichier markdown créé et affiché : " + written + ". Ne recopie pas le texte.";
                 case "afficher_markdown":
                     if (Display is null || Arg("contenu").Trim().Length == 0) return "ERREUR : rien à afficher.";
                     Display(Arg("nom"), Arg("contenu"));
