@@ -17,14 +17,19 @@ public sealed class FileTools(FileEngine engine, IReadOnlyList<string> roots)
         ("ecrire_fichier", "Crée un fichier texte. N’écrase jamais un fichier existant.", ["chemin", "contenu"]),
         ("deplacer", "Déplace ou renomme un fichier ou un dossier. Refuse si la destination existe.", ["source", "destination"]),
         ("copier", "Copie un fichier ou un dossier entier. Si la destination est un dossier existant, copie dedans. N’écrase jamais.", ["source", "destination"]),
-        ("supprimer", "Envoie un fichier ou un dossier à la Corbeille Windows, après validation par l’utilisateur.", ["chemin"])
+        ("supprimer", "Envoie un fichier ou un dossier à la Corbeille Windows, après validation par l’utilisateur.", ["chemin"]),
+        ("afficher_markdown", "Affiche dans la conversation une fenêtre de texte mis en forme en markdown (titres, listes, gras, code), avec un bouton pour le copier. À utiliser pour une fiche, une liste, un plan ou un texte à emporter.", ["nom", "contenu"])
     ];
 
     /// <summary>What the user ticked. Only reading until told otherwise.</summary>
     public Settings Permissions { get; set; } = new();
 
+    /// <summary>Called with (name, markdown) to show a markdown window in the chat.</summary>
+    public Action<string, string>? Display { get; set; }
+
     public bool Allows(string name) => name switch
     {
+        "afficher_markdown" => true,
         "supprimer" => Permissions.Recycle,
         _ => Writes(name) ? Permissions.Write : Permissions.Read
     };
@@ -83,6 +88,10 @@ public sealed class FileTools(FileEngine engine, IReadOnlyList<string> roots)
                 case "supprimer":
                     var target = names.Existing(Arg("chemin"));
                     return engine.Recycle(target) ? "Mis à la Corbeille : " + target : "REFUS : l’utilisateur a choisi de garder ce fichier, rien n’est supprimé. C’est sa décision : constate-le en une phrase, ne redemande aucune confirmation.";
+                case "afficher_markdown":
+                    if (Display is null || Arg("contenu").Trim().Length == 0) return "ERREUR : rien à afficher.";
+                    Display(Arg("nom"), Arg("contenu"));
+                    return "Affiché dans la conversation. Ne recopie pas le texte : dis seulement qu’il est affiché.";
                 default:
                     return "ERREUR : outil inconnu.";
             }

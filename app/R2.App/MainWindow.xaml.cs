@@ -67,7 +67,7 @@ public partial class MainWindow : Window
         var http = new HttpClient { Timeout = TimeSpan.FromMinutes(3) };
         var url = Environment.GetEnvironmentVariable("R2_LMS") ?? "http://127.0.0.1:1234";
         var model = Environment.GetEnvironmentVariable("R2_MODEL") ?? "ministral-3-14b";
-        _tools = new FileTools(_engine, UserFolders.SearchRoots) { Permissions = _settings ?? new Settings() };
+        _tools = new FileTools(_engine, UserFolders.SearchRoots) { Permissions = _settings ?? new Settings(), Display = (name, text) => Dispatcher.Invoke(() => ShowMarkdown(name, text)) };
         _client = new ModelClient(http, url, model, _tools, UserFolders.Places);
         _studio = new LmStudio(http, url, model, Environment.GetEnvironmentVariable("R2_LMS_KEY") ?? "ministral-3-14b-instruct-2512");
         Closing += (_, _) =>
