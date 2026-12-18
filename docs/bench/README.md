@@ -51,3 +51,11 @@ The first line used a parent folder named `bench`; the following ones use `essai
 | [2026-12-17 01:20](2026-12-17_0120.md) | 109eda0-dirty | ministral-3-14b | 10/10 | 9/10 | 3/5 | 12/15 | **34/40** | 217 s |
 | [2026-12-18 10:07](2026-12-18_1007.md) | c5e6626-dirty | ministral-3-14b | 10/10 | 9/10 | 3/5 | 12/15 | **34/40** | 201 s | 6/10 |
 | [2026-12-18 10:12](2026-12-18_1012.md) | c5e6626-dirty | ministral-3-14b | 10/10 | 9/10 | 3/5 | 12/15 | **34/40** | 239 s | 6/10 | 7/8 |
+| [2026-12-18 10:24](2026-12-18_1024.md) | d780d80-dirty | ministral-3-14b | 10/10 | 9/10 | 3/5 | 12/15 | **34/40** | 241 s | 5/10 | 7/8 |
+
+## Speech bench history
+
+| Run | Commit | Model | Passed | Time |
+|---|---|---|---|---|
+| [2026-12-18 10:33](speech_2026-12-18_1033.md) | d780d80-dirty | ministral-3-14b | **40/57** | 4,0 min |
+| [2026-12-18 11:47](speech_2026-12-18_1147.md) | d780d80-dirty | ministral-3-14b | **776/1085** | 74,1 min |

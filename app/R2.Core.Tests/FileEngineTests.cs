@@ -247,6 +247,16 @@ public sealed class FileEngineTests : IDisposable
     }
 
     [Fact]
+    public void Search_puts_the_exact_name_first_then_names_that_start_with_it()
+    {
+        Make("iba_recettes.csv");
+        Make("recettes de mamie.txt");
+        Make(Path.Combine("a", "b", "recette.txt"));
+        var found = _engine.Search(_zone, "recette").Select(e => Path.GetFileName(e.Path)).ToArray();
+        Assert.Equal(["recette.txt", "recettes de mamie.txt", "iba_recettes.csv"], found);
+    }
+
+    [Fact]
     public void List_and_search_find_nested_items()
     {
         Make(Path.Combine("x", "y", "rapport.pdf"));

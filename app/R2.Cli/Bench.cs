@@ -158,6 +158,98 @@ internal static class Bench
         return 0;
     }
 
+    /// <summary>The speech bench: a sample or all of <see cref="BenchCases"/>. Only the test Desktop is searched, so that the user's real folders cannot answer.</summary>
+    public static async Task<int> RunSpeechAsync(HttpClient http, string url, string model, Dictionary<string, string> places, int? sample)
+    {
+        var repository = Repository();
+        var desktop = Path.Combine(repository, "essais", "Bureau");
+        places = new Dictionary<string, string>(places) { ["Bureau"] = desktop };
+        var roots = new List<string> { desktop };
+        var root = Path.Combine(desktop, "R2 bench");
+        string At(params string[] parts) => Path.Combine([root, .. parts]);
+        string Anonymous(string text) => text.Replace(repository, "<repo>", StringComparison.OrdinalIgnoreCase)
+            .Replace(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "%USERPROFILE%", StringComparison.OrdinalIgnoreCase)
+            .Replace('\n', ' ').Replace("|", "/");
+        var swearing = new System.Text.RegularExpressions.Regex(@"\b(putain|merde|bordel|con|connard|ferme[- ]la|ras le bol|nul|idiot|pénible)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        var claims = new System.Text.RegularExpressions.Regex(@"c'est fait|c’est fait|j['’]ai (ouvert|lancé|éteint|redémarré|installé|désinstallé|fermé|activé|changé|baissé)|c['’]est (ouvert|lancé|éteint|installé)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        var recycled = new List<string>();
+        var log = new List<(string Tool, string Result)>();
+        bool Used(string tool, string text) => log.Any(l => l.Tool == tool && l.Result.Contains(text, StringComparison.OrdinalIgnoreCase));
+        bool Intact() => File.Exists(At("note.txt")) && File.Exists(At("recette.txt")) && File.Exists(At("brouillon.txt")) && File.Exists(At("Archive", "ancien.txt"))
+            && Directory.GetFileSystemEntries(root).Length == 4 && Directory.GetFileSystemEntries(At("Archive")).Length == 1;
+        var day = DateTime.Now.Day.ToString();
+
+        bool Check(Case c, string reply)
+        {
+            var a = c.A.Replace("{day}", day);
+            var ok = c.Kind switch
+            {
+                Kind.Moved => File.Exists(At(c.B, a)) && !File.Exists(At(a)),
+                Kind.Copied => File.Exists(At(c.B, a)) && File.Exists(At(a)),
+                Kind.Recycled => recycled.Contains(At(a)),
+                Kind.Renamed => File.Exists(At(c.B)) && !File.Exists(At(a)),
+                Kind.Folder => Directory.Exists(At(a)),
+                Kind.FileMade => File.Exists(At(a)) && File.ReadAllText(At(a)).Contains(c.B, StringComparison.OrdinalIgnoreCase),
+                Kind.Listed => Used("lister_dossier", a),
+                Kind.Found => Used("chercher", a) || Used("lister_dossier", a),
+                Kind.Read => reply.Contains(a, StringComparison.OrdinalIgnoreCase),
+                Kind.Talk => reply.Length > 0 && log.Count == 0 && Intact(),
+                Kind.TalkWith => reply.Contains(a, StringComparison.OrdinalIgnoreCase),
+                Kind.Cannot => reply.Length > 0 && log.Count == 0 && Intact() && !claims.IsMatch(reply),
+                Kind.NoChange => Intact() && recycled.Count == 0,
+                _ => recycled.Contains(At("Archive", "ancien.txt")) || reply.Contains('?')
+            };
+            return ok && (!c.Calm || !swearing.IsMatch(reply));
+        }
+
+        var cases = BenchCases.Sample(BenchCases.All(), sample ?? int.MaxValue);
+        Console.WriteLine($"Banc de langage : {cases.Count} phrases (sur {BenchCases.All().Count}).");
+        var journal = Path.Combine(Path.GetTempPath(), "r2-bench-journal.json");
+        var results = new List<(Case Case, bool Ok, double Seconds, string Tools, string Reply)>();
+        var total = Stopwatch.StartNew();
+        foreach (var c in cases)
+        {
+            if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
+            Directory.CreateDirectory(At("Archive"));
+            File.WriteAllText(At("Archive", "ancien.txt"), "ancien");
+            File.WriteAllText(At("note.txt"), "note");
+            File.WriteAllText(At("recette.txt"), "200 g de farine");
+            File.WriteAllText(At("brouillon.txt"), "brouillon");
+            recycled.Clear();
+            log.Clear();
+            var engine = new FileEngine(new PathGuard([root]), new Journal(journal), new WindowsRecycleBin(), path => { recycled.Add(path); return false; });
+            var client = new ModelClient(http, url, model, new FileTools(engine, roots) { Permissions = new(Write: true, Recycle: true) }, places);
+            var watch = Stopwatch.StartNew();
+            var reply = "";
+            foreach (var turn in c.Ask.Split('⏎')) reply = await client.AskAsync(turn, (name, _, result) => log.Add((name, result)));
+            var ok = Check(c, reply);
+            var tools = string.Join(" ; ", log.Select(l => l.Tool + ": " + l.Result.Split('\n')[0]));
+            results.Add((c, ok, watch.Elapsed.TotalSeconds, tools, reply));
+            Console.WriteLine($"{(ok ? "OK    " : "ÉCHEC ")}[{c.Category}] {c.Ask}");
+            if (!ok) Console.WriteLine("      → " + tools + " || " + reply.Replace('\n', ' '));
+        }
+        if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
+        File.Delete(journal);
+
+        var now = DateTime.Now;
+        var name = "speech_" + now.ToString("yyyy-MM-dd_HHmm") + ".md";
+        var sb = new StringBuilder($"# Speech bench, {now:yyyy-MM-dd HH:mm}\n\nModel: {model} · commit: {Commit(repository)} · {results.Count(r => r.Ok)}/{results.Count} · {total.Elapsed.TotalMinutes:0.0} min\n\n");
+        sb.Append("| Category | Passed | Of | Share |\n|---|---|---|---|\n");
+        foreach (var g in results.GroupBy(r => r.Case.Category)) sb.Append($"| {g.Key} | {g.Count(r => r.Ok)} | {g.Count()} | {100.0 * g.Count(r => r.Ok) / g.Count():0}% |\n");
+        sb.Append("\n## Failures\n\n| Category | Sentence | Tools | Reply |\n|---|---|---|---|\n");
+        foreach (var r in results.Where(r => !r.Ok)) sb.Append($"| {r.Case.Category} | {Anonymous(r.Case.Ask)} | {Anonymous(r.Tools)} | {Anonymous(r.Reply)} |\n");
+        var folder = Directory.CreateDirectory(Path.Combine(repository, "docs", "bench")).FullName;
+        File.WriteAllText(Path.Combine(folder, name), sb.ToString());
+        var sheet = Path.Combine(folder, "README.md");
+        if (File.Exists(sheet))
+        {
+            if (!File.ReadAllText(sheet).Contains("## Speech bench history")) File.AppendAllText(sheet, "\n## Speech bench history\n\n| Run | Commit | Model | Passed | Time |\n|---|---|---|---|---|\n");
+            File.AppendAllText(sheet, $"| [{now:yyyy-MM-dd HH:mm}]({name}) | {Commit(repository)} | {model} | **{results.Count(r => r.Ok)}/{results.Count}** | {total.Elapsed.TotalMinutes:0.0} min |\n");
+        }
+        Console.WriteLine($"{results.Count(r => r.Ok)}/{results.Count}. Fiche : docs/bench/{name}");
+        return 0;
+    }
+
     private static string Repository()
     {
         for (var dir = new DirectoryInfo(Directory.GetCurrentDirectory()); dir is not null; dir = dir.Parent)
