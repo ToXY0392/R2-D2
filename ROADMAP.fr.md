@@ -25,7 +25,7 @@
 1. [ ] **Étape 7, explorateur de fichiers : en chantier** ([plan](docs/PLAN-windows-app.md#step-7--the-file-explorer))
    - 7a parcourir et 7b agir : première version livrée (#140, #141) ; design et mise en page à revoir
    - 7c chercher et prévisualiser (#142) : première version livrée, pas encore essayée à l’écran ; puis 7d travailler avec R2 (#143) : à faire
-2. [ ] Design : écran d'accueil et animation (#172) — première partie faite et vérifiée à l'écran (branche `design/home-screen-refresh`) : ouverture sur la carte d'état, carte sans cadre, côtés de la conversation, cartes copie et corbeille, boutons de réponse. Reste : fond animé, glissement de la carte à l'ouverture, séparateur animé
+2. [ ] Design : écran d'accueil et animation (#172) — première partie faite et vérifiée à l'écran (branches `design/home-screen-refresh`, `design/chat-bar`) : ouverture sur la carte d'état, carte sans cadre, côtés de la conversation, cartes copie et corbeille, boutons de réponse, barre de chat cockpit (balayage radar, viseur, verrouillage du texte, bouton micro rond classique), storybook du design et maquette animée dans `docs/design/`. Reste : fond animé, glissement de la carte à l'ouverture, séparateur animé
 3. [ ] Le langage courant : contexte, noms approximatifs, les mots de l'utilisateur — en chantier : banc de 1085 phrases (72 % au premier passage), corrections en cours (#144)
 4. [ ] R2 et Windows : le couple qui se chamaille
 5. [ ] Avant d'ajouter des pouvoirs : outils chargés par contexte (fichiers, mail, GitHub), pour ne pas noyer le modèle ; un banc de phrases par groupe d'outils (#169)
