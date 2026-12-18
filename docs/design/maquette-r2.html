@@ -98,11 +98,13 @@ addEventListener('resize',size);size();
 // lampes
 const lc=document.getElementById('lamps'),lx=lc.getContext('2d');
 const COLS=20,ROWS=5;const cells=Array.from({length:COLS*ROWS},()=>({v:0,t:Math.random()}));
+const MOODS=[['cri',.6,.05,'255,59,48'],['colere',.5,.07,'255,106,61'],['peur',.45,.06,'255,154,61'],['joie',.3,.09,'111,216,255'],['fier',.3,.1,'90,168,255'],['moqueur',.25,.08,'255,210,63'],['curieux',.22,.1,'95,232,184'],['triste',.12,.16,'123,140,255'],['chuchote',.05,.12,'200,230,255']].map(([n,v,s,c])=>({n,v,s,c}));
+let curMood=MOODS[6],moodN=6;const moodBy=n=>MOODS.find(m=>m.n==n);
 let mode=0,level=0,t0=performance.now();
 const STATES=['EN ATTENTE','RÉCEPTION','CALCUL EN COURS','TRANSMISSION','CONNEXION À R2-D2','COPIE'];
 const stateEl=document.getElementById('state'),barEl=document.getElementById('bar');
 for(let i=0;i<16;i++)barEl.appendChild(document.createElement('i'));
-function setMode(m,txt){mode=m;stateEl.textContent=txt||STATES[m];stateEl.style.animation=m==2?'think 1.25s ease-in-out infinite':'none';
+function setMode(m,txt){mode=m;if(m==3&&!txt)stateEl.innerHTML='TRANSMISSION <span style="font-size:12px;letter-spacing:.14em;font-weight:600;color:rgb('+curMood.c+')">· '+curMood.n.toUpperCase()+'</span>';else stateEl.textContent=txt||STATES[m];stateEl.style.animation=m==2?'think 1.25s ease-in-out infinite':'none';
  stateEl.style.top='67px';barEl.style.opacity=m==4?1:0;
  stateEl.style.top='84px'}
 setMode(0);
@@ -114,11 +116,11 @@ function frame(now){
  lx.clearRect(0,0,436,128);
  const rate=[.6,1.4,5,2.4,1.2,2.2][mode];
  cells.forEach((c,i)=>{
-  if(Math.random()<rate*.016*(mode==3?2:1))c.v=Math.random()<.2?2:1;
+  if(Math.random()<rate*.016*(mode==3?2*(.09/curMood.s)**.8:1))c.v=Math.random()<.2?2:1;
   c.v*=mode==2?.9:.95;
   const x=(i%COLS)*21.8+11,y=Math.floor(i/COLS)*25+13,a=Math.min(1,c.v);
   lx.fillStyle='rgba(30,60,90,.45)';lx.beginPath();lx.arc(x,y,6,0,7);lx.fill();
-  if(a>.03){lx.fillStyle=(c.v>1.2?`rgba(255,255,255,${a})`:`rgba(111,216,255,${a})`);lx.beginPath();lx.arc(x,y,6,0,7);lx.fill()}
+  if(a>.03){lx.fillStyle=(c.v>1.2?`rgba(255,255,255,${a})`:`rgba(${mode==3?curMood.c:'111,216,255'},${mode==3?a*(.4+.6*Math.min(1,curMood.v/.3)):a})`);lx.beginPath();lx.arc(x,y,6,0,7);lx.fill()}
  });
  if(mode==1){level=.5+.4*Math.sin(t*5)*Math.sin(t*1.7)}
  if(mode==4){const head=15*(1-Math.abs(t*.9%2-1));[...barEl.children].forEach((b,i)=>b.style.opacity=Math.max(.25,1-Math.abs(i-head)/3));[...barEl.children].forEach(b=>b.className='on')}else[...barEl.children].forEach(b=>b.style.opacity='');
@@ -201,8 +203,8 @@ async function loop(){let n=0;const h=document.getElementById('hello');h.style.o
  const [q,as]=script[n++%script.length];
  setMode(1);await sleep(3200);setMode(0);await type(q);window.sentAt=performance.now();                         // écoute
  add(q,'b me');setMode(2);await sleep(1800);if(q.startsWith('Range'))await copyDemo();           // calcul
- setMode(3);for(const a of as){await say(a);await sleep(500)} // transmission
- if(n%3==2){await say('Encore du ménage… Je peux le jeter ?');const k=add('<div class="b"><span style="color:#fff">Dune (ancienne copie).mkv</span></div><div class="keys"><div class="act go"><span>Mettre à la corbeille</span></div><div class="act no"><span>Annuler</span></div></div>','r2 copycard');k.style.alignSelf='center';k.style.textAlign='center';await sleep(3500)}
+ curMood=MOODS[moodN++%MOODS.length];setMode(3);for(const a of as){await say(a);await sleep(500)} // transmission
+ if(n%3==2){curMood=moodBy('colere');setMode(3);await say('Encore du ménage… Je peux le jeter ?');const k=add('<div class="b"><span style="color:#fff">Dune (ancienne copie).mkv</span></div><div class="keys"><div class="act go"><span>Mettre à la corbeille</span></div><div class="act no"><span>Annuler</span></div></div>','r2 copycard');k.style.alignSelf='center';k.style.textAlign='center';await sleep(3500)}
  setMode(0);await sleep(2600)}}
 loop();
 document.addEventListener('click',()=>setMode((mode+1)%4));

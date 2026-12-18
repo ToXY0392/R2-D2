@@ -27,6 +27,8 @@ canvas{display:block}
 
 <h2>State card</h2><div class="row" id="states"></div>
 
+<h2>State card, moods (while he speaks, TRANSMISSION)</h2><p style="color:#6FD8FF;opacity:.7;margin:0 0 12px;font-size:13px">The lamps take the colour of his mood. Brightness follows his volume, activity follows how fast he speaks. Same values as app/R2.App/DroidVoice.cs. Red is only for the two angry ones.</p><div class="row" id="moods"></div>
+
 <h2>Conversation</h2><div class="chat"><div class="b me">Range Photos 2019 sur la clé.</div><div class="y r2">Photos 2019 est copié sur la clé.</div></div>
 
 <h2>Copy card (runs in the background, aligned with R2)</h2><div class="row" id="copies"></div>
@@ -48,6 +50,12 @@ function card(c,t,mode){if(t-last>.4){last=t;for(let i=0;i<100;i++)if(Math.rando
  c.globalAlpha=1}
 const S=document.getElementById('states');
 [['EN ATTENTE',0,''],['ÉCOUTE',1,''],['CALCUL EN COURS',2,'pulse'],['TRANSMISSION',3,''],['CONNEXION À R2-D2',0,'']].forEach(([n,m,cls])=>{const d=document.createElement('div');d.className='cell';S.appendChild(d);mk(d,232,90,"",(c,t)=>card(c,t,m));const st=document.createElement('div');st.className='state '+cls;st.textContent=n;d.insertBefore(st,d.lastChild)});
+// moods
+const MD=[['cri',.6,.05,'#ff3b30'],['colere',.5,.07,'#ff6a3d'],['peur',.45,.06,'#ff9a3d'],['joie',.3,.09,'#6fd8ff'],['fier',.3,.1,'#5aa8ff'],['moqueur',.25,.08,'#ffd23f'],['curieux',.22,.1,'#5fe8b8'],['triste',.12,.16,'#7b8cff'],['chuchote',.05,.12,'#c8e6ff']];
+const MS=document.getElementById('moods');
+MD.forEach(([n,v,s,col])=>{const d=document.createElement('div');d.className='cell';MS.appendChild(d);const st=document.createElement('div');st.className='state';st.innerHTML='TRANSMISSION <span style="font-size:12px;letter-spacing:.14em;color:'+col+'">· '+n.toUpperCase()+'</span>';d.appendChild(st);
+ const cells=Array.from({length:100},()=>0);
+ mk(d,232,76,'',(c,t)=>{for(let i=0;i<100;i++){if(Math.random()<.032*2*Math.pow(.09/s,.8))cells[i]=Math.random()<.2?2:1;cells[i]*=.95;const a=Math.min(1,cells[i]),x=12+(i%20)*11,y=12+Math.floor(i/20)*11;lamp(c,x,y,2.6,BLUE,.1,false);if(a>.03){const hot=cells[i]>1.2;lamp(c,x,y,2.6,hot?WHITE:col,hot?a:a*(.4+.6*Math.min(1,v/.3)),false)}}})});
 // copy cards
 const C=document.getElementById('copies');[12,58,100].forEach(p=>{const d=document.createElement('div');d.className='card';d.innerHTML='<div class="op"><b>Copie</b> Photos 2019 → <i>Clé USB</i><em>'+(p==100?'Terminé.':p+' %')+'</em></div><div class="pbar">'+Array.from({length:36},(_,i)=>'<u class="'+(i<p*.36?'on':'')+'"></u>').join('')+'</div>';C.appendChild(d)});
 // chat bar
