@@ -24,7 +24,7 @@
 
 1. [ ] **Étape 7, explorateur de fichiers : en chantier** ([plan](docs/PLAN-windows-app.md#step-7--the-file-explorer))
    - 7a parcourir et 7b agir : première version livrée (#140, #141) ; design et mise en page à revoir
-   - 7c chercher et prévisualiser (#142), puis 7d travailler avec R2 (#143) : à faire
+   - 7c chercher et prévisualiser (#142) : première version livrée, pas encore essayée à l’écran ; puis 7d travailler avec R2 (#143) : à faire
 2. [ ] Le langage courant : contexte, noms approximatifs, les mots de l'utilisateur
 3. [ ] R2 et Windows : le couple qui se chamaille
 4. [ ] Avant d'ajouter des pouvoirs : outils chargés par contexte (fichiers, mail, GitHub), pour ne pas noyer le modèle ; un banc de phrases par groupe d'outils (#169)

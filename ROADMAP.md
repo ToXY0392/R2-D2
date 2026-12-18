@@ -24,7 +24,7 @@
 
 1. [ ] **Step 7, file explorer: work in progress** ([plan](docs/PLAN-windows-app.md#step-7--the-file-explorer))
    - 7a browse and 7b act: first version delivered (#140, #141); design and layout to review
-   - 7c search and preview (#142), then 7d work with R2 (#143): to do
+   - 7c search and preview (#142): first version delivered, not yet tried on screen; then 7d work with R2 (#143): to do
 2. [ ] Everyday speech: context, loose names, the user's words
 3. [ ] R2 and Windows: the bickering couple
 4. [ ] More powers, one box each, unticked by default: open programs, run commands, terminal with an administrator mode (#105, #13)

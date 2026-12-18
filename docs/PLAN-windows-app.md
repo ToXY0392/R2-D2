@@ -1,6 +1,6 @@
 # R2 for Windows 11 — project plan
 
-> Date: 2026-12-17 · Status: steps 0 to 5, the console interface and reliability done ([app/](../app/README.md)). **Step 7, the file explorer, is a work in progress**: first version of 7a and 7b delivered; design, 7c and 7d to do. Step 6 (installer, which does not download the small preview model yet) is built and postponed: no other PC to try it on. Ministral 3 14B kept.
+> Date: 2026-12-17 · Status: steps 0 to 5, the console interface and reliability done ([app/](../app/README.md)). **Step 7, the file explorer, is a work in progress**: first version of 7a, 7b and 7c delivered (7c not yet tried on screen); design and 7d to do. Step 6 (installer, which does not download the small preview model yet) is built and postponed: no other PC to try it on. Ministral 3 14B kept.
 
 ## Goal
 
@@ -46,7 +46,7 @@ A stable Windows 11 application: R2 manages your files. The current JavaScript a
 Step numbers are names, not the order.
 
 1. **Reliability.** Done: the application compares the reply with the actions really done (#139); a [bench](bench/README.md) with the owner's real sentences (#117).
-2. **Step 7**, the file explorer, in progress: 7a and 7b (first version), then 7c, 7d.
+2. **Step 7**, the file explorer, in progress: 7a and 7b and 7c (first version), then 7d.
 3. Everyday speech, then R2 and Windows.
 4. More powers, then automations and memory.
 5. **Step 6**, much later: try the installer on a clean PC, then publish it.
