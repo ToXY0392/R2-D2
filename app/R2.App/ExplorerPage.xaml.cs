@@ -660,6 +660,9 @@ public partial class ExplorerPage : UserControl
         ShowView();
     }
 
+    /// <summary>True when Escape belongs to the search (clear it) and must not close the drawer.</summary>
+    public bool KeepsEscape => Search.IsKeyboardFocused && (Search.Text.Length > 0 || _results);
+
     private void EndSearch()
     {
         _searching?.Cancel();
