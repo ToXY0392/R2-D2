@@ -28,7 +28,7 @@
 
 *Viable base with its console interface. No download yet: see [Try it from the code](#-ignition-sequence--try-it-from-the-code).*
 
-<div align="center"><img src="docs/assets/screenshot.png" alt="The R2 window: menu key, state card with the logic lamps, chat bar" width="820"></div>
+<div align="center"><img src="docs/assets/screenshot.png" alt="The R2 window: menu and settings keys, state card with the logic lamps, a conversation with a markdown card, chat bar" width="820"></div>
 
 ```text
 > ASTROMECH ........... ONLINE
@@ -52,7 +52,9 @@ A **Windows 11 application in C#** where a small droid **manages your files**. E
 - 🛡️ **Permissions** — on first launch you tick what R2 may do: read, change, Recycle Bin. Only reading is ticked at first. Deleting asks you inside the chat; changes are journaled and can be undone.
 - 🎙️ **Voice** — click the microphone, speak, click again to send. Your sentence appears as you say it, transcribed on your PC (in French).
 - 🔊 **Still R2** — synthesized beeps, French subtitles, starfield, and a card of small lamps that follows his voice and his mood.
-- 🖥️ **Console interface** — start-up animation, cut-corner holographic panels, a sliding menu that holds the settings, and a card that shows what R2 is doing: waiting, reception, computing, transmission. When he asks to throw something away, he grumbles first.
+- 📝 **Markdown windows** — a list, a plan or a sheet appears in a window of the conversation, with a COPY key. R2 can also write the `.md` file (never over an existing one). A path or a web link in his answer is clickable: Windows Explorer or your browser opens.
+- ⌨️ **Typing** — write on several lines: Enter sends, Shift+Enter starts a new line. The gear at the top right opens the settings.
+- 🖥️ **Console interface** — start-up animation, cards with one thin blue line, a sliding menu, and a card that shows what R2 is doing and his mood: waiting, reception, computing, transmission. Replies are laid out in colours (title, numbers, labels). When he asks to throw something away, he grumbles first.
 
 > [!WARNING]
 > Once "create, move, rename, copy" is ticked, R2 does it **without asking**. A badly understood sentence can put a file in the wrong place; "Annuler l’action" takes it back.
@@ -95,6 +97,7 @@ dotnet publish app/R2.App -c Release -o "$env:LOCALAPPDATA\R2\app"
 | 4 | Local speech-to-text | ![DONE](https://img.shields.io/badge/-DONE-6fd8ff?style=flat-square) |
 | 5 | Permissions and first-run screen | ![DONE](https://img.shields.io/badge/-DONE-6fd8ff?style=flat-square) |
 | UI | Console interface | ![DONE](https://img.shields.io/badge/-DONE-6fd8ff?style=flat-square) |
+| UI | Home screen design: chat bar, markdown windows, menu and settings as cards (first part, #172) | ![DONE](https://img.shields.io/badge/-DONE-6fd8ff?style=flat-square) |
 | — | Reliability: no action claimed that was not done; a bench with real sentences | ![DONE](https://img.shields.io/badge/-DONE-6fd8ff?style=flat-square) |
 | 7 | Complete file explorer: browsing and actions work, the rest is to come | ![IN PROGRESS](https://img.shields.io/badge/-IN%20PROGRESS-ffe066?style=flat-square) |
 | 6 | Installer and model downloads (built; not tried on a clean PC) | ![TO TRY](https://img.shields.io/badge/-TO%20TRY-ffe066?style=flat-square) |
