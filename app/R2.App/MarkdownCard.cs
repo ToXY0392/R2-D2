@@ -24,6 +24,7 @@ public sealed class MarkdownCard : Border
         BorderBrush = Frozen("#486FD8FF");
         BorderThickness = new Thickness(1);
         HorizontalAlignment = HorizontalAlignment.Left;
+        MinWidth = 300;
         MaxWidth = 560;
         Margin = new Thickness(0, 14, 0, 22);
 
@@ -40,7 +41,7 @@ public sealed class MarkdownCard : Border
         header.ColumnDefinitions.Add(new ColumnDefinition());
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         header.Children.Add(new Ellipse { Width = 7, Height = 7, Fill = Holo, VerticalAlignment = VerticalAlignment.Center });
-        var title = new TextBlock { Text = name, Foreground = Holo, FontSize = 12, FontWeight = FontWeights.Bold, Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+        var title = new TextBlock { Text = name, Foreground = Holo, FontSize = 12, FontWeight = FontWeights.Bold, Margin = new Thickness(10, 0, 18, 0), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
         Grid.SetColumn(title, 1);
         header.Children.Add(title);
         Grid.SetColumn(_key, 2);

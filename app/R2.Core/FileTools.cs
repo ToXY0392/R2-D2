@@ -94,11 +94,11 @@ public sealed class FileTools(FileEngine engine, IReadOnlyList<string> roots)
                     if (!note.EndsWith(".md", StringComparison.OrdinalIgnoreCase)) note += ".md";
                     var written = engine.CreateFile(note, Arg("contenu"));
                     Display?.Invoke(Path.GetFileName(written), Arg("contenu"));
-                    return "Fichier markdown créé et affiché : " + written + ". Ne recopie pas le texte.";
+                    return "Fichier markdown créé et affiché : " + written + ". La fenêtre a déjà son bouton COPIER : ne recopie pas le texte, n’écris ni lien ni commande, dis seulement où est le fichier.";
                 case "afficher_markdown":
                     if (Display is null || Arg("contenu").Trim().Length == 0) return "ERREUR : rien à afficher.";
                     Display(Arg("nom"), Arg("contenu"));
-                    return "Affiché dans la conversation. Ne recopie pas le texte : dis seulement qu’il est affiché.";
+                    return "Affiché dans la conversation. Le bouton COPIER est déjà dans la fenêtre : ne recopie pas le texte, n’écris ni lien ni commande, dis seulement qu’il est affiché.";
                 default:
                     return "ERREUR : outil inconnu.";
             }
