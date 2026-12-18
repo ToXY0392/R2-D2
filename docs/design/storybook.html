@@ -29,7 +29,10 @@ canvas{display:block}
 .mdwin ol{counter-reset:n}.mdwin ol li{counter-increment:n}.mdwin ol li::before{content:counter(n)".";position:absolute;left:0;color:#FFE066;font-weight:700}
 .mdwin code{background:rgba(111,216,255,.12);padding:1px 6px;color:#FFE066;font-family:Consolas,monospace;font-size:13px}
 .mdwin b{color:#fff}.mdwin .mdb::-webkit-scrollbar{width:6px}.mdwin .mdb::-webkit-scrollbar-track{background:transparent}.mdwin .mdb::-webkit-scrollbar-thumb{background:rgba(111,216,255,.35)}.mdwin .mdb{scrollbar-width:thin;scrollbar-color:rgba(111,216,255,.35) transparent}
-.mdwin h2{text-transform:none;letter-spacing:0;border:0;padding:0}</style></head><body>
+.mdwin h2{text-transform:none;letter-spacing:0;border:0;padding:0}.mdwin .mdh>span{display:none}.mdcopy{margin-left:auto;padding:1.5px;border:0;cursor:pointer;background:rgba(111,216,255,.85);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);font:inherit}
+.mdcopy>b{display:flex;align-items:center;gap:7px;padding:4px 12px 4px 10px;background:#050b1a;color:#6FD8FF;font-size:10px;font-weight:700;letter-spacing:.16em;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+.mdcopy>b::before{content:"";border-left:6px solid currentColor;border-top:4px solid transparent;border-bottom:4px solid transparent}
+.mdcopy:hover{filter:brightness(1.25)}.mdcopy.done{background:#FFE066}.mdcopy.done>b{color:#FFE066}.mdcopy.done>b::before{border:0;width:5px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translate(-1px,-2px)}</style></head><body>
 <h1>R2-D2 design storybook</h1><p>Every piece of the home screen, in each of its states. Red is reserved for R2's anger. Open in a browser; lamps animate.</p>
 
 <h2>Palette</h2><div class="row">
@@ -41,7 +44,7 @@ canvas{display:block}
 
 <h2>Conversation</h2><div class="chat"><div class="b me">Range Photos 2019 sur la clé.</div><div class="y r2">Photos 2019 est copié sur la clé.</div></div>
 
-<h2>Markdown window (in the chat, on R2's side)</h2><div class="row"><div class="cell"><div class="y">Je l’ai mise en forme :</div><div class="mdwin" style="margin-top:10px"><div class="mdh"><i></i>recette-crepes.md<span>MARKDOWN</span></div><div class="mdb"><h1>Pâte à crêpes</h1><p style="margin:0">Pour <b>4 personnes</b>, environ 12 crêpes.</p><h2>Ingrédients</h2><ul><li>250 g de farine</li><li>3 œufs</li><li>50 cl de lait</li></ul><h2>Préparation</h2><ol><li>Mélanger la farine et les œufs.</li><li>Ajouter le lait petit à petit.</li><li>Laisser reposer <code>1 h</code> au frais.</li></ol></div></div></div></div>
+<h2>Markdown window (in the chat, on R2's side)</h2><div class="row"><div class="cell"><div class="y">Je l’ai mise en forme :</div><div class="mdwin" style="margin-top:10px"><div class="mdh"><i></i>recette-crepes.md<button class="mdcopy" title="Copier le markdown"><b>COPIER</b></button></div><div class="mdb"><h1>Pâte à crêpes</h1><p style="margin:0">Pour <b>4 personnes</b>, environ 12 crêpes.</p><h2>Ingrédients</h2><ul><li>250 g de farine</li><li>3 œufs</li><li>50 cl de lait</li></ul><h2>Préparation</h2><ol><li>Mélanger la farine et les œufs.</li><li>Ajouter le lait petit à petit.</li><li>Laisser reposer <code>1 h</code> au frais.</li></ol></div></div></div></div>
 
 <h2>Copy card (runs in the background, aligned with R2)</h2><div class="row" id="copies"></div>
 
@@ -52,6 +55,9 @@ canvas{display:block}
 <h2>Chat bar</h2><div class="row" id="bars"></div>
 
 <script>
+const MD_TEXT='# Pâte à crêpes\n\nPour **4 personnes**, environ 12 crêpes.\n\n## Ingrédients\n- 250 g de farine\n- 3 œufs\n- 50 cl de lait\n\n## Préparation\n1. Mélanger la farine et les œufs.\n2. Ajouter le lait petit à petit.\n3. Laisser reposer `1 h` au frais.\n';
+function copyMd(b){try{navigator.clipboard.writeText(MD_TEXT)}catch(e){}const l=b.querySelector('b');l.textContent='COPIÉ';b.classList.add('done');setTimeout(()=>{l.textContent='COPIER';b.classList.remove('done')},1800)}
+document.addEventListener('click',e=>{const b=e.target.closest('.mdcopy');if(!b)return;e.stopImmediatePropagation();copyMd(b)},true);
 const BLUE='#6FD8FF',YEL='#FFE066',WHITE='#EEF7FF';
 function lamp(c,x,y,r,col,a,g){c.globalAlpha=a;c.fillStyle=col;if(g){c.globalAlpha=a*.15;c.beginPath();c.arc(x,y,r*2.4,0,7);c.fill();c.globalAlpha=a}c.beginPath();c.arc(x,y,r,0,7);c.fill();c.globalAlpha=1}
 function mk(parent,w,h,label,draw){const d=document.createElement('div');d.className='cell';const cv=document.createElement('canvas');const k=devicePixelRatio||1;cv.width=w*k;cv.height=h*k;cv.style.width=w+'px';cv.style.height=h+'px';const c=cv.getContext('2d');c.scale(k,k);d.appendChild(cv);const s=document.createElement('small');s.textContent=label;d.appendChild(s);parent.appendChild(d);(function f(){c.clearRect(0,0,w,h);draw(c,performance.now()/1000);requestAnimationFrame(f)})()}

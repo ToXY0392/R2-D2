@@ -86,7 +86,10 @@ canvas#boot{position:fixed;inset:0;z-index:5;background:#02030A;transition:opaci
 .mdwin ol{counter-reset:n}.mdwin ol li{counter-increment:n}.mdwin ol li::before{content:counter(n)".";position:absolute;left:0;color:#FFE066;font-weight:700}
 .mdwin code{background:rgba(111,216,255,.12);padding:1px 6px;color:#FFE066;font-family:Consolas,monospace;font-size:13px}
 .mdwin b{color:#fff}.mdwin .mdb::-webkit-scrollbar{width:6px}.mdwin .mdb::-webkit-scrollbar-track{background:transparent}.mdwin .mdb::-webkit-scrollbar-thumb{background:rgba(111,216,255,.35)}.mdwin .mdb{scrollbar-width:thin;scrollbar-color:rgba(111,216,255,.35) transparent}
-.mdwin h2{text-transform:none;letter-spacing:0;border:0;padding:0}</style></head><body class="boot">
+.mdwin h2{text-transform:none;letter-spacing:0;border:0;padding:0}.mdwin .mdh>span{display:none}.mdcopy{margin-left:auto;padding:1.5px;border:0;cursor:pointer;background:rgba(111,216,255,.85);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);font:inherit}
+.mdcopy>b{display:flex;align-items:center;gap:7px;padding:4px 12px 4px 10px;background:#050b1a;color:#6FD8FF;font-size:10px;font-weight:700;letter-spacing:.16em;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+.mdcopy>b::before{content:"";border-left:6px solid currentColor;border-top:4px solid transparent;border-bottom:4px solid transparent}
+.mdcopy:hover{filter:brightness(1.25)}.mdcopy.done{background:#FFE066}.mdcopy.done>b{color:#FFE066}.mdcopy.done>b::before{border:0;width:5px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translate(-1px,-2px)}</style></head><body class="boot">
 <canvas id="sky"></canvas>
 <div id="note">Maquette animée · clic = état suivant<br>Carte sans cadre, sans halo</div>
 <div id="app">
@@ -96,6 +99,9 @@ canvas#boot{position:fixed;inset:0;z-index:5;background:#02030A;transition:opaci
  <div id="card"></div><div id="busy">R2-D2 démarre LM Studio et charge le modèle, patiente…</div><div id="input"><div id="dbar"><canvas id="dots"></canvas><div id="dtext"><span id="typed"></span></div></div></div>
 </div>
 <script>
+const MD_TEXT='# Pâte à crêpes\n\nPour **4 personnes**, environ 12 crêpes.\n\n## Ingrédients\n- 250 g de farine\n- 3 œufs\n- 50 cl de lait\n\n## Préparation\n1. Mélanger la farine et les œufs.\n2. Ajouter le lait petit à petit.\n3. Laisser reposer `1 h` au frais.\n';
+function copyMd(b){try{navigator.clipboard.writeText(MD_TEXT)}catch(e){}const l=b.querySelector('b');l.textContent='COPIÉ';b.classList.add('done');setTimeout(()=>{l.textContent='COPIER';b.classList.remove('done')},1800)}
+document.addEventListener('click',e=>{const b=e.target.closest('.mdcopy');if(!b)return;e.stopImmediatePropagation();copyMd(b)},true);
 
 const ICON={menu:'<path d="M-8-6H8M-8 0H8M-8 6H8"/>',mic:'<rect x="-3.5" y="-9" width="7" height="12" rx="3.5"/><path d="M-7 0a7 7 0 0 0 14 0M0 7V11M-4 11H4"/>',go:'<path d="M-9 0H8M2-6L8 0L2 6"/>'};
 document.querySelectorAll('.btn[data-i]').forEach(b=>{const w=b.id=='menu'?56:40,h=b.id=='menu'?44:40,o=(x,y,W,H,k)=>[[x+k,y],[x+W-k,y],[x+W,y+k],[x+W,y+H-k],[x+W-k,y+H],[x+k,y+H],[x,y+H-k],[x,y+k]].join(' ');
@@ -215,7 +221,7 @@ async function loop(){let n=0;const h=document.getElementById('hello');h.style.o
  setMode(1);await sleep(3200);setMode(0);await type(q);window.sentAt=performance.now();                         // écoute
  add(q,'b me');setMode(2);await sleep(1800);if(q.startsWith('Range'))await copyDemo();           // calcul
  curMood=MOODS[moodN++%MOODS.length];setMode(3);for(const a of as){await say(a);await sleep(500)} // transmission
- if(q.startsWith('Retrouve')){const w=add('<div class="mdh"><i></i>recette-crepes.md<span>MARKDOWN</span></div><div class="mdb"><h1>Pâte à crêpes</h1><p style="margin:0">Pour <b>4 personnes</b>, environ 12 crêpes.</p><h2>Ingrédients</h2><ul><li>250 g de farine</li><li>3 œufs</li><li>50 cl de lait</li></ul><h2>Préparation</h2><ol><li>Mélanger la farine et les œufs.</li><li>Ajouter le lait petit à petit.</li><li>Laisser reposer <code>1 h</code> au frais.</li></ol></div>','r2 copycard mdwin');await sleep(4500)}
+ if(q.startsWith('Retrouve')){const w=add('<div class="mdh"><i></i>recette-crepes.md<button class=\"mdcopy\" title=\"Copier le markdown\"><b>COPIER</b></button></div><div class="mdb"><h1>Pâte à crêpes</h1><p style="margin:0">Pour <b>4 personnes</b>, environ 12 crêpes.</p><h2>Ingrédients</h2><ul><li>250 g de farine</li><li>3 œufs</li><li>50 cl de lait</li></ul><h2>Préparation</h2><ol><li>Mélanger la farine et les œufs.</li><li>Ajouter le lait petit à petit.</li><li>Laisser reposer <code>1 h</code> au frais.</li></ol></div>','r2 copycard mdwin');await sleep(2200);const cb=w.querySelector('.mdcopy');if(cb)copyMd(cb);await sleep(2800)}
  if(n%3==2){curMood=moodBy('colere');setMode(3);await say('Encore du ménage… Je peux le jeter ?');const k=add('<div class="b"><span style="color:#fff">Dune (ancienne copie).mkv</span></div><div class="keys"><div class="act go"><span>Mettre à la corbeille</span></div><div class="act no"><span>Annuler</span></div></div>','r2 copycard');k.style.alignSelf='center';k.style.textAlign='center';await sleep(3500)}
  setMode(0);await sleep(2600)}}
 loop();
