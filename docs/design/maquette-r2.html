@@ -103,7 +103,7 @@ const STATES=['EN ATTENTE','RÉCEPTION','CALCUL EN COURS','TRANSMISSION','CONNEX
 const stateEl=document.getElementById('state'),barEl=document.getElementById('bar');
 for(let i=0;i<16;i++)barEl.appendChild(document.createElement('i'));
 function setMode(m,txt){mode=m;stateEl.textContent=txt||STATES[m];stateEl.style.animation=m==2?'think 1.25s ease-in-out infinite':'none';
- stateEl.style.top=(m==1?59:67)+'px';barEl.style.opacity=(m==1||m==4)?1:0;
+ stateEl.style.top='67px';barEl.style.opacity=m==4?1:0;
  stateEl.style.top='84px'}
 setMode(0);
 function frame(now){

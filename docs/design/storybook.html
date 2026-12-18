@@ -45,7 +45,7 @@ function mk(parent,w,h,label,draw){const d=document.createElement('div');d.class
 const sh=Array.from({length:100},Math.random);let last=0;
 function card(c,t,mode){if(t-last>.4){last=t;for(let i=0;i<100;i++)if(Math.random()<.25)sh[i]=Math.random()}
  for(let i=0;i<20;i++)for(let j=0;j<5;j++){const s=sh[i*5+j];let col=BLUE,a=.1;if(s>.85){col=WHITE;a=.9}else if(s>.6)a=.6;lamp(c,12+i*11,12+j*11,mode==2?3.2:2.6,col,mode==3?a:a,mode==3&&s>.85)}
- if(mode==1)for(let i=0;i<20;i++){const l=Math.abs(Math.sin(t*4+i*.6));c.fillStyle=YEL;c.globalAlpha=.9;c.fillRect(6+i*11,76-l*14,8,l*14+2)}c.globalAlpha=1}
+ c.globalAlpha=1}
 const S=document.getElementById('states');
 [['EN ATTENTE',0,''],['ÉCOUTE',1,''],['CALCUL EN COURS',2,'pulse'],['TRANSMISSION',3,''],['CONNEXION À R2-D2',0,'']].forEach(([n,m,cls])=>{const d=document.createElement('div');d.className='cell';S.appendChild(d);mk(d,232,90,"",(c,t)=>card(c,t,m));const st=document.createElement('div');st.className='state '+cls;st.textContent=n;d.insertBefore(st,d.lastChild)});
 // copy cards
