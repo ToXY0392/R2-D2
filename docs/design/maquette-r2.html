@@ -89,10 +89,19 @@ canvas#boot{position:fixed;inset:0;z-index:5;background:#02030A;transition:opaci
 .mdwin h2{text-transform:none;letter-spacing:0;border:0;padding:0}.mdwin .mdh>span{display:none}.mdcopy{margin-left:auto;padding:1.5px;border:0;cursor:pointer;background:rgba(111,216,255,.85);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);font:inherit}
 .mdcopy>b{display:flex;align-items:center;gap:7px;padding:4px 12px 4px 10px;background:#050b1a;color:#6FD8FF;font-size:10px;font-weight:700;letter-spacing:.16em;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
 .mdcopy>b::before{content:"";border-left:6px solid currentColor;border-top:4px solid transparent;border-bottom:4px solid transparent}
-.mdcopy:hover{filter:brightness(1.25)}.mdcopy.done{background:#FFE066}.mdcopy.done>b{color:#FFE066}.mdcopy.done>b::before{border:0;width:5px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translate(-1px,-2px)}</style></head><body class="boot">
+.mdcopy:hover{filter:brightness(1.25)}.mdcopy.done{background:#FFE066}.mdcopy.done>b{color:#FFE066}.mdcopy.done>b::before{border:0;width:5px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translate(-1px,-2px)}#opt{position:fixed;top:64px;right:12px;width:208px;max-height:calc(100vh - 80px);overflow:auto;z-index:20;background:rgba(2,5,12,.94);border:1px solid rgba(111,216,255,.3);padding:8px 10px 10px;font-size:11px}
+#opt.min .og,#opt.min #optauto{display:none}#opt .oh{display:flex;align-items:center;justify-content:space-between;font-weight:700;letter-spacing:.16em;color:#6FD8FF;cursor:pointer}
+#opt .og{margin-top:9px}#opt .ot{font-weight:700;letter-spacing:.16em;color:#FFE066;opacity:.8;margin-bottom:4px;font-size:10px}
+#opt .ob{display:flex;flex-wrap:wrap;gap:4px}#opt button{background:#050b1a;border:1px solid rgba(111,216,255,.4);color:#6FD8FF;font:600 11px Bahnschrift,'Segoe UI',sans-serif;padding:3px 8px;cursor:pointer}
+#opt button:hover{border-color:#FFE066;color:#FFE066}#opt button.m{border-color:currentColor}#optauto{margin-top:10px;width:100%;padding:5px;font-weight:700;letter-spacing:.12em}</style></head><body class="boot">
 <canvas id="sky"></canvas>
-<div id="note">Maquette animée · clic = état suivant<br>Carte sans cadre, sans halo</div>
-<div id="app">
+<div id="note">Maquette animée<br>Panneau OPTIONS : tous les états</div>
+<div id="opt"><div class="oh" onclick="this.parentNode.classList.toggle('min')">OPTIONS <span>▾</span></div>
+<div class="og"><div class="ot">ÉTATS</div><div class="ob"><button data-a="s0">En attente</button><button data-a="s1">Écoute</button><button data-a="s2">Calcul</button><button data-a="s3">Transmission</button><button data-a="boot">Connexion</button></div></div>
+<div class="og"><div class="ot">HUMEURS</div><div class="ob" id="omoods"></div></div>
+<div class="og"><div class="ot">CHAT</div><div class="ob"><button data-a="msg">Échange</button><button data-a="copy">Copie</button><button data-a="trash">Corbeille</button><button data-a="md">Markdown</button><button data-a="clear">Accueil</button></div></div>
+<div class="og"><div class="ot">BARRE</div><div class="ob"><button data-a="b0">Repos</button><button data-a="b1">Écoute</button><button data-a="b2">Saisie</button><button data-a="b3">Envoi</button></div></div>
+<button id="optauto" onclick="location.hash='#auto';location.reload()">LECTURE AUTO ▶</button></div><div id="app">
  <div id="menu" class="btn" data-i="menu"></div>
  <div id="deck"><canvas id="lamps" width="436" height="128"></canvas><div id="state">EN ATTENTE</div><div id="bar"></div></div>
  <div id="hello"><b>Bonjour. Je suis là.</b></div><div id="log"></div>
@@ -221,9 +230,32 @@ async function loop(){let n=0;const h=document.getElementById('hello');h.style.o
  setMode(1);await sleep(3200);setMode(0);await type(q);window.sentAt=performance.now();                         // écoute
  add(q,'b me');setMode(2);await sleep(1800);if(q.startsWith('Range'))await copyDemo();           // calcul
  curMood=MOODS[moodN++%MOODS.length];setMode(3);for(const a of as){await say(a);await sleep(500)} // transmission
- if(q.startsWith('Retrouve')){const w=add('<div class="mdh"><i></i>recette-crepes.md<button class=\"mdcopy\" title=\"Copier le markdown\"><b>COPIER</b></button></div><div class="mdb"><h1>Pâte à crêpes</h1><p style="margin:0">Pour <b>4 personnes</b>, environ 12 crêpes.</p><h2>Ingrédients</h2><ul><li>250 g de farine</li><li>3 œufs</li><li>50 cl de lait</li></ul><h2>Préparation</h2><ol><li>Mélanger la farine et les œufs.</li><li>Ajouter le lait petit à petit.</li><li>Laisser reposer <code>1 h</code> au frais.</li></ol></div>','r2 copycard mdwin');await sleep(2200);const cb=w.querySelector('.mdcopy');if(cb)copyMd(cb);await sleep(2800)}
- if(n%3==2){curMood=moodBy('colere');setMode(3);await say('Encore du ménage… Je peux le jeter ?');const k=add('<div class="b"><span style="color:#fff">Dune (ancienne copie).mkv</span></div><div class="keys"><div class="act go"><span>Mettre à la corbeille</span></div><div class="act no"><span>Annuler</span></div></div>','r2 copycard');k.style.alignSelf='center';k.style.textAlign='center';await sleep(3500)}
+ if(q.startsWith('Retrouve')){const w=showMd();await sleep(2200);const cb=w.querySelector('.mdcopy');if(cb)copyMd(cb);await sleep(2800)}
+ if(n%3==2){curMood=moodBy('colere');setMode(3);await say('Encore du ménage… Je peux le jeter ?');showTrash();await sleep(3500)}
  setMode(0);await sleep(2600)}}
-loop();
-document.addEventListener('click',()=>setMode((mode+1)%4));
+
+const MD_HTML='<div class="mdh"><i></i>recette-crepes.md<button class="mdcopy" title="Copier le markdown"><b>COPIER</b></button></div><div class="mdb"><h1>Pâte à crêpes</h1><p style="margin:0">Pour <b>4 personnes</b>, environ 12 crêpes.</p><h2>Ingrédients</h2><ul><li>250 g de farine</li><li>3 œufs</li><li>50 cl de lait</li></ul><h2>Préparation</h2><ol><li>Mélanger la farine et les œufs.</li><li>Ajouter le lait petit à petit.</li><li>Laisser reposer <code>1 h</code> au frais.</li></ol></div>';
+const TRASH_HTML='<div class="b"><span style="color:#fff">Dune (ancienne copie).mkv</span></div><div class="keys"><div class="act go"><span>Mettre à la corbeille</span></div><div class="act no"><span>Annuler</span></div></div>';
+function showMd(){return add(MD_HTML,'r2 copycard mdwin')}
+function showTrash(){const k=add(TRASH_HTML,'r2 copycard');k.style.alignSelf='center';k.style.textAlign='center';return k}
+const MANUAL=location.hash!=='#auto';
+function leaveBoot(){document.body.classList.remove('boot');document.getElementById('busy').style.opacity=0}
+function hideHello(){document.getElementById('hello').style.opacity=0}
+function barReset(){input.classList.remove('ready','typing');typed.classList.remove('cur','typingnow');typed.textContent='';typed.style.opacity=1;typed.style.transform='none'}
+const OPTS={
+ s0:()=>{leaveBoot();setMode(0)},s1:()=>{leaveBoot();setMode(1)},s2:()=>{leaveBoot();setMode(2)},s3:()=>{leaveBoot();setMode(3)},
+ boot:()=>{document.body.classList.add('boot');setMode(4);document.getElementById('busy').style.opacity=1},
+ msg:async()=>{leaveBoot();hideHello();add('Raconte-moi une blague de droïde.','b me');setMode(2);await sleep(1200);curMood=moodBy('moqueur');setMode(3);await say('Pourquoi les droïdes n’aiment-ils jamais jouer à cache-cache ?');await say('Parce qu’on les trouve toujours… trop visibles.');setMode(0)},
+ copy:()=>{leaveBoot();hideHello();copyDemo()},
+ trash:async()=>{leaveBoot();hideHello();curMood=moodBy('colere');setMode(3);await say('Encore du ménage… Je peux le jeter ?');showTrash();setMode(0)},
+ md:async()=>{leaveBoot();hideHello();curMood=moodBy('curieux');setMode(3);await say('Je l’ai mise en forme :');showMd();setMode(0)},
+ clear:()=>{leaveBoot();log.innerHTML='';barReset();setMode(0);document.getElementById('hello').style.opacity=1},
+ b0:()=>{leaveBoot();barReset();setMode(0)},b1:()=>{leaveBoot();barReset();setMode(1)},
+ b2:()=>{leaveBoot();setMode(0);input.classList.add('ready','typing');typed.classList.add('cur');typed.textContent='Range Photos 2019 sur la clé.'},
+ b3:async()=>{leaveBoot();barReset();setMode(1);await sleep(2000);setMode(0);await type('Range Photos 2019 sur la clé.');hideHello();add('Range Photos 2019 sur la clé.','b me');setMode(2);await sleep(1200);curMood=MOODS[6];setMode(3);await say('Photos 2019 est copié sur la clé.');setMode(0)}
+};
+const om=document.getElementById('omoods');MOODS.forEach((m,i)=>{const b=document.createElement('button');b.className='m';b.style.color='rgb('+m.c+')';b.textContent=m.n;b.dataset.a='m'+i;om.appendChild(b)});
+document.getElementById('opt').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a;if(a[0]=='m'&&/^m\d+$/.test(a)){leaveBoot();curMood=MOODS[+a.slice(1)];setMode(3)}else if(OPTS[a])OPTS[a]()});
+if(MANUAL){leaveBoot();setMode(0);document.getElementById('hello').style.opacity=1;document.getElementById('optauto').textContent='LECTURE AUTO ▶'}else{document.getElementById('optauto').textContent='MODE MANUEL';document.getElementById('optauto').onclick=()=>{location.hash='#manual';location.reload()}}
+if(!MANUAL){loop();document.addEventListener('click',()=>setMode((mode+1)%4))}
 </script></body></html>
