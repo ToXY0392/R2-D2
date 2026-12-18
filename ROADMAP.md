@@ -25,7 +25,7 @@
 1. [ ] **Step 7, file explorer: work in progress** ([plan](docs/PLAN-windows-app.md#step-7--the-file-explorer))
    - 7a browse and 7b act: first version delivered (#140, #141); design and layout to review
    - 7c search and preview (#142): first version delivered, not yet tried on screen; then 7d work with R2 (#143): to do
-2. [ ] Design: home screen and animation (#172) — first part done and checked on screen (branches `design/home-screen-refresh`, `design/chat-bar`): opening on the state card, frameless card, conversation sides, copy and trash cards, answer keys, cockpit chat bar (radar sweep, targeting brackets, text lock, plain round mic button), design storybook and animated mockup in `docs/design/`. Left: animated background, glide of the card at start-up, animated divider
+2. [ ] Design: home screen and animation (#172) — first part done and checked on screen (branches `design/home-screen-refresh`, `design/chat-bar`): opening on the state card, frameless card, conversation sides, copy and trash cards, answer keys, chat bar (mockup ahead of the app: the mic opens into a capsule while listening, the send key takes the shape of the Cancel key, plain text, no brackets or radar), design storybook and animated mockup in `docs/design/`. Left: port the new chat bar to the app, animated background, glide of the card at start-up, animated divider
 3. [ ] Everyday speech: context, loose names, the user's words — in progress: 1085-sentence bench (72% on the first run), fixes under way (#144)
 4. [ ] R2 and Windows: the bickering couple
 5. [ ] Before adding powers: tools loaded by context (files, mail, GitHub) so the model is not flooded; a sentence bench per tool group (#169)

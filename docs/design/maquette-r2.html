@@ -13,7 +13,7 @@ canvas#sky{position:fixed;inset:0}
 @keyframes think{50%{opacity:.35}}#bar{position:absolute;left:24px;right:24px;top:105px;height:16px;display:flex;gap:4px;align-items:flex-end;opacity:0;transition:opacity .3s}
 #bar i{flex:1;background:rgba(111,216,255,.2)}
 #bar i.on{background:#6FD8FF}
-#log{flex:1;width:100%;max-width:760px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-start;gap:12px;padding:6px 0 12px}
+#log{flex:1;width:100%;max-width:780px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-start;gap:12px;padding:6px 0 12px}
 .y{color:#FFE066;font-weight:600;font-size:17px}
 .b{color:#6FD8FF;font-weight:600;font-size:17px}
 .me,.r2{max-width:72%;position:relative;padding:2px 6px}.me{align-self:flex-end;text-align:right;}.r2{align-self:flex-start;text-align:left;}.tag{display:block;font-size:10px;letter-spacing:.18em;margin-bottom:2px;opacity:.65;font-weight:600}.me .tag{color:#6FD8FF}.r2 .tag{color:#FFE066}.live::after{content:"▍";margin-left:3px;animation:bl 1s steps(1) infinite}.row{opacity:0;transform:translateY(8px);animation:in .5s forwards}
@@ -76,7 +76,7 @@ canvas#boot{position:fixed;inset:0;z-index:5;background:#02030A;transition:opaci
 #input.ready #csend{background:#FFE066}#input.ready #csend span{background:linear-gradient(180deg,#FFE88A,#F2C230)}#input.ready #csend svg{stroke:#1a1400}
 #input.sent #csend{filter:brightness(1.4)}
 #hintkeys{position:absolute;right:112px;bottom:-16px;font-size:10px;letter-spacing:.14em;color:#3b7a95}
-#input{flex:none;width:780px;max-width:100%;position:relative}#typed{font-size:16px;color:#3b7a95;padding-left:6px;white-space:nowrap}#cwave i{background:#FFE066}#input{flex:none;width:780px;max-width:100%;position:relative}#dbar{position:relative;width:780px;height:72px;background:rgba(2,5,12,.88);border:1px solid rgba(111,216,255,.28);box-sizing:border-box}#dots{position:absolute;left:0;top:0}#dtext{position:absolute;left:92px;right:110px;top:0;bottom:0;display:flex;align-items:center;font-size:18px;font-weight:600;color:#FFE066;white-space:nowrap;overflow:hidden}#input.listening #dtext{left:262px}#typed{color:#FFE066!important;font-size:18px!important;padding:0!important}</style></head><body class="boot">
+#input{flex:none;width:780px;max-width:100%;position:relative}#typed{font-size:16px;color:#3b7a95;padding-left:6px;white-space:nowrap}#cwave i{background:#FFE066}#input{flex:none;width:780px;max-width:100%;position:relative}#dbar{position:relative;width:780px;height:72px;background:rgba(2,5,12,.88);box-shadow:inset 0 0 0 1px rgba(111,216,255,.28);box-sizing:border-box}#dots{position:absolute;left:0;top:0}#dtext{position:absolute;left:86px;right:140px;top:0;bottom:0;display:flex;align-items:center;font-size:18px;font-weight:600;color:#FFE066;white-space:nowrap;overflow:hidden}#input.listening #dtext{display:none}#typed{color:#FFE066!important;font-size:18px!important;padding:0!important}#typed.cur.typingnow::after{animation:none}#typed.cur{display:inline-block;width:auto;height:auto;background:none;margin:0}#typed.cur::after{content:"";display:inline-block;width:2px;height:19px;background:#FFE066;margin-left:3px;vertical-align:middle;animation:bl 1s steps(1) infinite}</style></head><body class="boot">
 <canvas id="sky"></canvas>
 <div id="note">Maquette animée · clic = état suivant<br>Carte sans cadre, sans halo</div>
 <div id="app">
@@ -151,42 +151,28 @@ function drawBar(t){
   let col=BLUE,a=edge?.30:.09;
   if(s>.86){col=WHITE;a=edge?.75:.55}else if(s>.62){a=edge?.6:.34}
   // frappe : les lampes autour du curseur s'allument en jaune et s'éteignent en s'éloignant
-  const near=typing||ready?Math.max(0,1-Math.abs(x-caretX)/46):0;
+  const near=0;
   if(near>0&&r>0&&r<BROWS-1){col=YEL;a=Math.max(a,near*(.25+.65*flash))}
-  // envoi : une comète de lampes jaunes traverse la barre de gauche à droite
-  if(sentAge<.9){const head=80+(W-160)*sentAge/.9,d=head-x;if(d>=0&&d<120&&r>=1&&r<=4){col=YEL;a=Math.max(a,(1-d/120)*(r==2||r==3?1:.5))}}
   if(col===YEL)dot(x,y,1.9,col,a)}
- // 2. micro : deux anneaux de lampes qui tournent en sens contraire, une lampe au centre
- const pulse=.65+.35*Math.sin(now*5),mx=40,my=36;
- for(let i=0;i<12;i++){const ang=i/12*Math.PI*2-Math.PI/2,x=mx+Math.cos(ang)*25,y=my+Math.sin(ang)*25;
-  if(listening){const d=(((now*3)%12-i)%12+12)%12,al=Math.max(.15,1-d/6);glow(x,y,2.6,YEL,al);dot(x,y,2.6,YEL,al)}else dot(x,y,2.6,BLUE,.5)}
- for(let i=0;i<8;i++){const ang=-i/8*Math.PI*2-Math.PI/2,x=mx+Math.cos(ang)*15,y=my+Math.sin(ang)*15;
-  if(listening){const d=(((now*2.4)%8-i)%8+8)%8,al=Math.max(.12,1-d/4);glow(x,y,2,YEL,al);dot(x,y,2,YEL,al)}else dot(x,y,2,BLUE,.38)}
- if(listening){glow(mx,my,7,YEL,pulse);dot(mx,my,7,YEL,.6+.4*pulse)}else{dot(mx,my,7,BLUE,.9);dot(mx-2,my-2,2.2,WHITE,.8)}
+ // 2. micro : un bouton rond, le même que l'envoi ; en écoute il devient jaune et un anneau de lampes tourne autour
+ if(listening&&!window.wasL)window.listenAt=now;window.wasL=listening;const env=listening?Math.min(1,Math.max(0,(now-window.listenAt-.3)/1.1)):0,pulse=.65+.35*Math.sin(now*5),mx=40,my=36,mc=listening?'255,224,102':'111,216,255';
+ const dt=Math.min(.1,now-(window.lastN||now));window.lastN=now;window.lp=(window.lp||0)+((listening?1:0)-(window.lp||0))*(1-Math.exp(-dt*7));const lp=window.lp;
+ cx.lineWidth=2;cx.strokeStyle='rgba('+mc+','+(.55+.45*lp)+')';cx.fillStyle='rgba(5,11,26,'+lp+')';cx.beginPath();cx.roundRect(mx-22,my-22,44+lp*160,44,22);cx.fill();cx.stroke();
+ cx.beginPath();cx.roundRect(mx-3.5,my-9,7,12,3.5);cx.moveTo(mx-7,my);cx.arc(mx,my,7,Math.PI,0,true);cx.moveTo(mx,my+7);cx.lineTo(mx,my+11);cx.moveTo(mx-4,my+11);cx.lineTo(mx+4,my+11);cx.lineCap='round';cx.stroke();cx.lineCap='butt';
  // 3. onde : colonnes de lampes qui montent du rang du milieu
- if(listening){for(let c=0;c<14;c++){const loud=Math.abs(Math.sin(now*5+c*.7))*Math.abs(Math.sin(now*1.9+c*.23));
-   for(let r=0;r<7;r++){const lit=Math.abs(r-3)<=loud*3.4,x=86+c*11.5,y=14+r*7.4;if(lit){glow(x,y,2.4,YEL,.9);dot(x,y,2.4,YEL,1)}else dot(x,y,2.4,BLUE,.2)}}
-  for(let r=1;r<6;r++)dot(80+14*11.5-4,14+r*7.4,1.4,BLUE,.45)}
- // 4. envoi : une flèche de lampes, avec un halo qui respire quand il y a quelque chose à envoyer
- if(ready)glow(W-60,36,20,YEL,.35+.25*Math.sin(now*4));
- const ARROW=['...#....','....#...','#######.','....#...','...#....'];
- ARROW.forEach((row,r)=>[...row].forEach((c,k)=>{if(c!='#')return;const x=W-92+k*10,y=16+r*10;
-  if(ready){glow(x,y,3,YEL,.8);dot(x,y,3,YEL,1)}else dot(x,y,3,BLUE,.32)}));
+ const wv=Math.max(0,(lp-.55)/.45)*env;if(wv>.02){for(let c=0;c<12;c++){const loud=Math.abs(Math.sin(now*5+c*.7))*Math.abs(Math.sin(now*1.9+c*.23));
+   for(let r=0;r<5;r++){const lit=Math.abs(r-2)<=loud*env*2.3,x=84+c*10,y=22+r*7;if(lit)dot(x,y,2,YEL,.35+.65*wv);else dot(x,y,2,BLUE,.18*wv)}}}
+ // 4. envoi : la plaque aux coins coupés du bouton Annuler (bleue au repos, jaune quand il y a du texte)
+ {const px=W-118,py=16,pw=100,ph=40,k=11,col=ready?'255,224,102':'111,216,255';
+  cx.beginPath();cx.moveTo(px+k,py);cx.lineTo(px+pw,py);cx.lineTo(px+pw,py+ph-k);cx.lineTo(px+pw-k,py+ph);cx.lineTo(px,py+ph);cx.lineTo(px,py+k);cx.closePath();
+  cx.fillStyle='#050b1a';cx.fill();cx.lineWidth=1.6;cx.strokeStyle='rgba('+col+','+(ready?.95:.6)+')';cx.stroke();
+  cx.fillStyle='rgba('+col+','+(ready?1:.7)+')';cx.beginPath();cx.moveTo(px+16,py+ph/2-5);cx.lineTo(px+16,py+ph/2+5);cx.lineTo(px+23,py+ph/2);cx.closePath();cx.fill();
+  cx.font='700 11px Bahnschrift,sans-serif';cx.letterSpacing='2px';cx.textBaseline='middle';cx.fillText('ENVOYER',px+30,py+ph/2+.5);cx.letterSpacing='0px'}
  // 5. cockpit : balayage radar, viseur aux quatre coins, voyants de liaison, verrouillage du texte
- const sx=((now*170)%(W+260))-130,gr=cx.createLinearGradient(sx-70,0,sx,0);gr.addColorStop(0,'rgba(111,216,255,0)');gr.addColorStop(1,'rgba(111,216,255,.11)');
- cx.fillStyle=gr;cx.fillRect(sx-70,1,70,H-2);
- const hot=listening||typing||sentAge<.5;cx.lineWidth=1.6;cx.strokeStyle=hot?'rgba(255,224,102,.95)':'rgba(111,216,255,.7)';
- [[3,3,1,1],[W-3,3,-1,1],[3,H-3,1,-1],[W-3,H-3,-1,-1]].forEach(([x,y,a,b])=>{cx.beginPath();cx.moveTo(x,y+b*14);cx.lineTo(x,y);cx.lineTo(x+a*14,y);cx.stroke()});
+ 
+ const hot=listening||typing||sentAge<.5;const L0=10;cx.lineWidth=1.6;cx.strokeStyle=hot?'rgba(255,224,102,.95)':'rgba(111,216,255,.7)';
  cx.font='600 9px Rajdhani,sans-serif';cx.letterSpacing='2px';cx.textBaseline='middle';
- [['MICRO',listening],['LIAISON',true],['MODÈLE',true]].forEach(([n,on],i)=>{const x=96+i*92;
-  if(on){glow(x,11,2.2,i==0?YEL:BLUE,.8);dot(x,11,2.2,i==0?YEL:BLUE,1)}else dot(x,11,2.2,BLUE,.3);
-  cx.fillStyle=on?(i==0?'rgba(255,224,102,.9)':'rgba(111,216,255,.75)'):'rgba(111,216,255,.35)';cx.fillText(n,x+8,11)});
- cx.fillStyle='rgba(111,216,255,.4)';cx.textAlign='right';cx.fillText(listening?'ÉCOUTE':typing?'SAISIE':ready?'PRÊT':'VEILLE',W-14,H-11);cx.textAlign='left';
- // viseur autour du micro pendant l'écoute : deux arcs qui tournent
- if(listening){cx.strokeStyle='rgba(255,224,102,.9)';cx.lineWidth=1.6;for(let k=0;k<2;k++){cx.beginPath();cx.arc(mx,my,32,now*2+k*Math.PI,now*2+k*Math.PI+1.1);cx.stroke()}}
- // verrouillage : le texte tapé se referme dans des crochets jaunes, qui blanchissent à l'envoi
- if(typing||sentAge<.5){const x0=88,x1=caretX+12,y0=24,y1=48,c=sentAge<.5?'rgba(238,247,255,'+(1-sentAge*2)+')':'rgba(255,224,102,.85)';
-  cx.strokeStyle=c;cx.lineWidth=1.4;cx.beginPath();cx.moveTo(x0+6,y0);cx.lineTo(x0,y0);cx.lineTo(x0,y1);cx.lineTo(x0+6,y1);cx.moveTo(x1-6,y0);cx.lineTo(x1,y0);cx.lineTo(x1,y1);cx.lineTo(x1-6,y1);cx.stroke()}
+  
  cx.letterSpacing='0px';
 }
 // conversation
@@ -194,7 +180,7 @@ const log=document.getElementById('log');
 function add(html,cls){const d=document.createElement('div');d.className='row '+cls;d.innerHTML=html;log.appendChild(d);while(log.children.length>7)log.firstChild.remove();return d}
 const typed=document.getElementById('typed'),input=document.getElementById('input');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function type(text){input.classList.add('ready','typing');typed.style.color='#9fe3ff';typed.classList.add('cur');typed.textContent='';for(const ch of text){typed.textContent+=ch;await sleep(55)}await sleep(400);typed.classList.remove('cur');typed.textContent='';typed.style.color='';input.classList.remove('ready','typing')}
+async function type(text){input.classList.add('ready','typing');typed.style.transition='none';typed.style.opacity=1;typed.style.transform='none';typed.classList.add('cur','typingnow');typed.textContent='';for(const ch of text){typed.textContent+=ch;await sleep(55)}typed.classList.remove('typingnow');await sleep(500);window.sentAt=performance.now();typed.style.transition='opacity .3s ease-in,transform .3s ease-in';typed.style.opacity=0;typed.style.transform='translateY(-10px)';await sleep(330);typed.classList.remove('cur');typed.textContent='';typed.style.transition='none';typed.style.opacity=1;typed.style.transform='none';input.classList.remove('ready','typing')}
 const card=document.getElementById('card');
 function showCard(html){card.innerHTML=html;card.classList.add('on')}
 function hideCard(){card.classList.remove('on')}
@@ -213,7 +199,7 @@ async function loop(){let n=0;const h=document.getElementById('hello');h.style.o
  document.body.classList.add('boot');setMode(4);document.getElementById('busy').style.opacity=1;await sleep(4500);document.body.classList.remove('boot');
  document.getElementById('busy').style.opacity=0;setMode(0);await sleep(1200);h.style.opacity=1;await sleep(5000);h.style.opacity=0;await sleep(1200);while(true){
  const [q,as]=script[n++%script.length];
- setMode(1);await type(q);window.sentAt=performance.now();                         // écoute
+ setMode(1);await sleep(3200);setMode(0);await type(q);window.sentAt=performance.now();                         // écoute
  add(q,'b me');setMode(2);await sleep(1800);if(q.startsWith('Range'))await copyDemo();           // calcul
  setMode(3);for(const a of as){await say(a);await sleep(500)} // transmission
  if(n%3==2){await say('Encore du ménage… Je peux le jeter ?');const k=add('<div class="b"><span style="color:#fff">Dune (ancienne copie).mkv</span></div><div class="keys"><div class="act go"><span>Mettre à la corbeille</span></div><div class="act no"><span>Annuler</span></div></div>','r2 copycard');k.style.alignSelf='center';k.style.textAlign='center';await sleep(3500)}
