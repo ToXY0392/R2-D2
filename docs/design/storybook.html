@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>R2-D2 design storybook</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#02030A;color:#E8F6FF;font-family:Bahnschrift,"Segoe UI",sans-serif;padding:32px 40px 80px}
+h1{color:#FFE066;font-size:26px;margin:0 0 4px}h1+p{margin:0 0 28px;color:#6FD8FF;opacity:.7}
+h2{color:#6FD8FF;font-size:13px;letter-spacing:.2em;text-transform:uppercase;border-bottom:1px solid rgba(111,216,255,.25);padding-bottom:6px;margin:38px 0 14px}
+.row{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+.cell{display:flex;flex-direction:column;gap:6px}.cell small{font-size:11px;color:#6FD8FF;opacity:.6;letter-spacing:.08em}
+.sw{width:110px;height:54px;border:1px solid rgba(111,216,255,.3);display:flex;align-items:flex-end;padding:5px;font-size:11px}
+.y{color:#FFE066;font-weight:600;font-size:17px}.b{color:#6FD8FF;font-weight:600;font-size:17px}
+.chat{width:520px;display:flex;flex-direction:column;gap:12px}.chat .me{align-self:flex-end}.chat .r2{align-self:flex-start}
+.card{background:rgba(2,5,12,.88);border:1px solid rgba(111,216,255,.28);padding:12px 16px;width:400px}
+.op{font-size:16px;font-weight:600;color:#fff}.op b{color:#6FD8FF}.op i{font-style:normal;color:#7CE38B}.op em{font-style:normal;color:#FFE066;margin-left:8px}
+.pbar{display:flex;gap:3px;margin-top:8px}.pbar u{flex:1;height:18px;background:rgba(255,224,102,.19)}.pbar u.on{background:#FFE066}
+.name{text-align:center;color:#fff;font-weight:600;font-size:17px;margin-bottom:8px}.keys{display:flex;gap:10px;justify-content:center}
+.act{padding:0}.act>span{white-space:nowrap;display:flex;align-items:center;gap:10px;padding:10px 22px 10px 16px;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;clip-path:polygon(13px 0,100% 0,100% calc(100% - 13px),calc(100% - 13px) 100%,0 100%,0 13px)}
+.act>span::before{content:"";border-left:7px solid currentColor;border-top:5px solid transparent;border-bottom:5px solid transparent}
+.act.go>span{color:#1a1400;background:linear-gradient(180deg,#FFE88A,#F2C230)}.act.no>span{color:#6FD8FF;background:#050b1a;outline:1px solid rgba(111,216,255,.75);outline-offset:-1px}
+.state{font-weight:600;font-size:17px;color:#FFE066;text-align:center;margin-top:4px}.pulse{animation:p 1.2s ease-in-out infinite}@keyframes p{50%{opacity:.35}}
+canvas{display:block}
+</style></head><body>
+<h1>R2-D2 design storybook</h1><p>Every piece of the home screen, in each of its states. Red is reserved for R2's anger. Open in a browser; lamps animate.</p>
+
+<h2>Palette</h2><div class="row">
+<div class="sw" style="background:#02030A">Night #02030A</div><div class="sw" style="background:#6FD8FF;color:#02030A">Holo #6FD8FF</div><div class="sw" style="background:#FFE066;color:#02030A">Yellow #FFE066</div><div class="sw" style="background:#EEF7FF;color:#02030A">White #EEF7FF</div><div class="sw" style="background:rgba(2,5,12,.88)">Card #020510</div></div>
+
+<h2>State card</h2><div class="row" id="states"></div>
+
+<h2>Conversation</h2><div class="chat"><div class="b me">Range Photos 2019 sur la clé.</div><div class="y r2">Photos 2019 est copié sur la clé.</div></div>
+
+<h2>Copy card (runs in the background, aligned with R2)</h2><div class="row" id="copies"></div>
+
+<h2>Trash question (centred, right under R2's sentence)</h2><div class="row"><div class="cell"><div class="y">Encore du ménage… Je peux le jeter ?</div><div class="card" style="margin:14px 0 0 0"><div class="name">Dune (ancienne copie).mkv</div><div class="keys"><div class="act go"><span>Mettre à la corbeille</span></div><div class="act no"><span>Annuler</span></div></div></div></div></div>
+
+<h2>Plate buttons</h2><div class="row"><div class="cell"><div class="act go"><span>Primary</span></div><small>yellow gradient</small></div><div class="cell"><div class="act no"><span>Secondary</span></div><small>dark, blue outline</small></div></div>
+
+<h2>Chat bar (cockpit)</h2><div class="row" id="bars"></div>
+
+<script>
+const BLUE='#6FD8FF',YEL='#FFE066',WHITE='#EEF7FF';
+function lamp(c,x,y,r,col,a,g){c.globalAlpha=a;c.fillStyle=col;if(g){c.globalAlpha=a*.15;c.beginPath();c.arc(x,y,r*2.4,0,7);c.fill();c.globalAlpha=a}c.beginPath();c.arc(x,y,r,0,7);c.fill();c.globalAlpha=1}
+function mk(parent,w,h,label,draw){const d=document.createElement('div');d.className='cell';const cv=document.createElement('canvas');const k=devicePixelRatio||1;cv.width=w*k;cv.height=h*k;cv.style.width=w+'px';cv.style.height=h+'px';const c=cv.getContext('2d');c.scale(k,k);d.appendChild(cv);const s=document.createElement('small');s.textContent=label;d.appendChild(s);parent.appendChild(d);(function f(){c.clearRect(0,0,w,h);draw(c,performance.now()/1000);requestAnimationFrame(f)})()}
+// state card
+const sh=Array.from({length:100},Math.random);let last=0;
+function card(c,t,mode){if(t-last>.4){last=t;for(let i=0;i<100;i++)if(Math.random()<.25)sh[i]=Math.random()}
+ for(let i=0;i<20;i++)for(let j=0;j<5;j++){const s=sh[i*5+j];let col=BLUE,a=.1;if(s>.85){col=WHITE;a=.9}else if(s>.6)a=.6;lamp(c,12+i*11,12+j*11,mode==2?3.2:2.6,col,mode==3?a:a,mode==3&&s>.85)}
+ if(mode==1)for(let i=0;i<20;i++){const l=Math.abs(Math.sin(t*4+i*.6));c.fillStyle=YEL;c.globalAlpha=.9;c.fillRect(6+i*11,76-l*14,8,l*14+2)}c.globalAlpha=1}
+const S=document.getElementById('states');
+[['EN ATTENTE',0,''],['ÉCOUTE',1,''],['CALCUL EN COURS',2,'pulse'],['TRANSMISSION',3,''],['CONNEXION À R2-D2',0,'']].forEach(([n,m,cls])=>{const d=document.createElement('div');d.className='cell';S.appendChild(d);mk(d,232,90,"",(c,t)=>card(c,t,m));const st=document.createElement('div');st.className='state '+cls;st.textContent=n;d.insertBefore(st,d.lastChild)});
+// copy cards
+const C=document.getElementById('copies');[12,58,100].forEach(p=>{const d=document.createElement('div');d.className='card';d.innerHTML='<div class="op"><b>Copie</b> Photos 2019 → <i>Clé USB</i><em>'+(p==100?'Terminé.':p+' %')+'</em></div><div class="pbar">'+Array.from({length:36},(_,i)=>'<u class="'+(i<p*.36?'on':'')+'"></u>').join('')+'</div>';C.appendChild(d)});
+// chat bar
+function bar(c,t,mode){const W=520,H=72;c.fillStyle='rgba(2,5,12,.88)';c.fillRect(0,0,W,H);c.strokeStyle='rgba(111,216,255,.28)';c.strokeRect(.5,.5,W-1,H-1);
+ const L=mode==1,T=mode>=2,hot=L||T;
+ const sx=((t*170)%(W+260))-130,g=c.createLinearGradient(sx-70,0,sx,0);g.addColorStop(0,'rgba(111,216,255,0)');g.addColorStop(1,'rgba(111,216,255,.11)');c.fillStyle=g;c.fillRect(sx-70,1,70,H-2);
+ c.strokeStyle=hot?'rgba(255,224,102,.95)':'rgba(111,216,255,.7)';c.lineWidth=1.6;[[3,3,1,1],[W-3,3,-1,1],[3,H-3,1,-1],[W-3,H-3,-1,-1]].forEach(([x,y,a,b])=>{c.beginPath();c.moveTo(x,y+b*14);c.lineTo(x,y);c.lineTo(x+a*14,y);c.stroke()});
+ c.font='600 9.5px Segoe UI';c.textBaseline='middle';lamp(c,96,11,2.2,L?YEL:BLUE,L?1:.3,L);c.fillStyle=L?YEL:'rgba(111,216,255,.45)';c.fillText('MICRO',104,11);
+ c.fillStyle='rgba(111,216,255,.45)';c.textAlign='right';c.fillText(L?'ÉCOUTE':T?'PRÊT':'VEILLE',W-14,H-11);c.textAlign='left';
+ c.strokeStyle=hot?YEL:BLUE;c.lineWidth=2;c.beginPath();c.arc(36,36,22,0,7);c.stroke();c.fillStyle='#E0020510';
+ c.beginPath();c.roundRect(30,24,12,16,6);c.stroke();c.beginPath();c.arc(36,36,9,0,Math.PI);c.moveTo(36,45);c.lineTo(36,48);c.stroke();
+ if(L){c.strokeStyle=YEL;c.lineWidth=1.6;for(let k=0;k<2;k++){c.beginPath();c.arc(36,36,32,t*2+k*Math.PI,t*2+k*Math.PI+1.1);c.stroke()}
+  for(let i=0;i<14;i++){const ld=Math.abs(Math.sin(t*5+i*.7))*Math.abs(Math.sin(t*1.9+i*.23));for(let r=0;r<7;r++){const lit=Math.abs(r-3)<=ld*3.4;lamp(c,86+i*11.5,14+r*7.4,2.4,lit?YEL:BLUE,lit?1:.2,lit)}}}
+ if(T){c.fillStyle=YEL;c.font='600 17px Segoe UI';c.fillText('Range Photos 2019',92,36);c.strokeStyle='rgba(255,224,102,.85)';c.lineWidth=1.4;c.beginPath();c.moveTo(94,24);c.lineTo(88,24);c.lineTo(88,48);c.lineTo(94,48);c.moveTo(220,24);c.lineTo(226,24);c.lineTo(226,48);c.lineTo(220,48);c.stroke()}
+ const P=['...#....','....#...','#######.','....#...','...#....'];if(T)lamp(c,W-60,36,20,YEL,.3+.2*Math.sin(t*4));
+ P.forEach((row,r)=>[...row].forEach((ch,k)=>{if(ch=='#')lamp(c,W-92+k*10,16+r*10,3,T?YEL:BLUE,T?1:.3,T)}))}
+const B=document.getElementById('bars');[['Idle',0],['Listening',1],['Ready to send',2]].forEach(([n,m])=>mk(B,520,72,n,(c,t)=>bar(c,t,m)));
+</script></body></html>
