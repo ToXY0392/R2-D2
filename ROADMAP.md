@@ -27,8 +27,15 @@
    - 7c search and preview (#142): first version delivered, not yet tried on screen; then 7d work with R2 (#143): to do
 2. [ ] Everyday speech: context, loose names, the user's words
 3. [ ] R2 and Windows: the bickering couple
-4. [ ] More powers, one box each, unticked by default: open programs, run commands, terminal with an administrator mode (#105, #13)
-5. [ ] Automations (#14, #15, #23, #24), memory (#57)
+4. [ ] Before adding powers: tools loaded by context (files, mail, GitHub) so the model is not flooded; a sentence bench per tool group (#169)
+5. [ ] More powers, one box each, unticked by default: open programs, run commands, terminal with an administrator mode (#105, #13)
+   - Program launching first: a closed list detected from the Start menu and the Store, no arguments, user aliases, choices shown when several programs fit, journal
+   - Then: file + program, folder in an editor, profiles ("work mode") together with automations
+6. [ ] Read-only mail: R2 lists the mailbox (IMAP first, then Gmail and Outlook), one box per provider, unticked by default (#170)
+7. [ ] Controlled GitHub, one box per tier, unticked by default: read, then soft write, then local git, then push and PR (never merge or destructive actions) (#171)
+   - Coded frame, not left to the model: closed tool list, allowed repositories, protected `main`, confirmation in the chat, GitHub content treated as data, journal
+   - A GitHub sentence bench per tier before enabling it
+8. [ ] Automations (#14, #15, #23, #24), memory (#57)
 
 <img src="docs/assets/divider.svg" alt="" width="100%">
 
