@@ -185,14 +185,41 @@ internal static class Lamp
     }
 }
 
-/// <summary>The back of the chat bar: a grid of very faint unlit lamps, no frame.</summary>
+/// <summary>The back of the chat bar: a grid of lamps that shimmer like the state card, the outer rows brighter so they frame the bar.</summary>
 public sealed class LampField : FrameworkElement
 {
+    private readonly Stopwatch _clock = Stopwatch.StartNew();
+    private readonly Random _dice = new();
+    private double[] _state = [];
+    private double _shuffled;
+
+    public LampField() => CompositionTarget.Rendering += (_, _) =>
+    {
+        if (IsVisible && SystemParameters.ClientAreaAnimation) InvalidateVisual();
+    };
+
     protected override void OnRender(DrawingContext dc)
     {
-        for (var x = 10.0; x < ActualWidth; x += 12)
-            for (var y = 10.0; y < ActualHeight; y += 12)
-                Lamp.Draw(dc, new Point(x, y), 1.6, Lamp.Blue, .10);
+        int columns = (int)((ActualWidth - 10) / 12) + 1, rows = (int)((ActualHeight - 10) / 12) + 1;
+        var now = _clock.Elapsed.TotalSeconds;
+        if (_state.Length != columns * rows) _state = new double[columns * rows];
+        if (now - _shuffled > .45)
+        {
+            _shuffled = now;
+            for (var i = 0; i < _state.Length; i++)
+                if (_dice.NextDouble() < .22) _state[i] = _dice.NextDouble();
+        }
+        for (var c = 0; c < columns; c++)
+            for (var r = 0; r < rows; r++)
+            {
+                var edge = r == 0 || r == rows - 1 || c == 0 || c == columns - 1;
+                var s = _state[c * rows + r];
+                var colour = Lamp.Blue;
+                var alpha = edge ? .30 : .09;
+                if (s > .86) { colour = Lamp.White; alpha = edge ? .75 : .55; }
+                else if (s > .62) alpha = edge ? .6 : .34;
+                Lamp.Draw(dc, new Point(10 + c * 12, 10 + r * 12), edge ? 1.9 : 1.6, colour, alpha);
+            }
     }
 }
 
@@ -232,14 +259,22 @@ public sealed class MicLamp : FrameworkElement
                 Lamp.Draw(dc, at, 2.6, Lamp.Yellow, Math.Max(.15, 1 - behind / 6), true);
             }
         }
+        var inner = reach * .6;
+        for (var i = 0; i < 8; i++)
+        {
+            var angle = -i / 8.0 * Math.PI * 2 - Math.PI / 2;
+            var at = new Point(centre.X + Math.Cos(angle) * inner, centre.Y + Math.Sin(angle) * inner);
+            if (!Active) Lamp.Draw(dc, at, 2, Lamp.Blue, .38);
+            else Lamp.Draw(dc, at, 2, Lamp.Yellow, Math.Max(.12, 1 - ((t * 2.4 % 8 - i) % 8 + 8) % 8 / 4), true);
+        }
         if (Active)
         {
             var breath = .65 + .35 * Math.Sin(t * 5);
-            Lamp.Draw(dc, centre, 9, Lamp.Yellow, .6 + .4 * breath, true);
+            Lamp.Draw(dc, centre, 7, Lamp.Yellow, .6 + .4 * breath, true);
         }
         else
         {
-            Lamp.Draw(dc, centre, 9, Lamp.Blue, .9);
+            Lamp.Draw(dc, centre, 7, Lamp.Blue, .9);
             Lamp.Draw(dc, new Point(centre.X - 2.5, centre.Y - 2.5), 2.6, Lamp.White, .7);
         }
     }
@@ -259,9 +294,17 @@ public sealed class ArrowLamp : FrameworkElement
         set => SetValue(ReadyProperty, value);
     }
 
+    private readonly Stopwatch _clock = Stopwatch.StartNew();
+
+    public ArrowLamp() => CompositionTarget.Rendering += (_, _) =>
+    {
+        if (Ready && IsVisible && SystemParameters.ClientAreaAnimation) InvalidateVisual();
+    };
+
     protected override void OnRender(DrawingContext dc)
     {
         double x0 = (ActualWidth - 7 * 10) / 2, y0 = (ActualHeight - 4 * 10) / 2;
+        if (Ready) Lamp.Draw(dc, new Point(ActualWidth / 2, ActualHeight / 2), 20, Lamp.Yellow, .35 + .25 * Math.Sin(_clock.Elapsed.TotalSeconds * 4));
         for (var row = 0; row < Pattern.Length; row++)
             for (var column = 0; column < Pattern[row].Length; column++)
                 if (Pattern[row][column] == '#')
