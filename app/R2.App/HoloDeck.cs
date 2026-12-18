@@ -109,12 +109,11 @@ public sealed class HoloDeck : Grid
 public sealed class HoloFrame : Decorator
 {
     private static readonly Brush Glass = Frozen("#CC060C18");
-    private static readonly Pen Outer = new(Frozen("#6FD8FF"), 1.5), Inner = new(Frozen("#CCFFE066"), 1.2);
+    private static readonly Pen Outer = new(Frozen("#6FD8FF"), 1.5);
 
     public static void Draw(DrawingContext dc, double w, double h, double cut)
     {
         dc.DrawGeometry(Glass, Outer, Panel(1, 1, w - 2, h - 2, cut));
-        dc.DrawGeometry(null, Inner, Panel(5, 5, w - 10, h - 10, cut - 3));
     }
 
     protected override void OnRender(DrawingContext dc)
@@ -300,6 +299,5 @@ public sealed class HoloKey : Decorator
         if (w < 24 || h < 20) return;
         var fill = (Brush)FindResource("Night");
         dc.DrawGeometry(fill, new Pen((Brush)FindResource(Lit ? "Yellow" : "Holo"), 1.4), HoloFrame.Panel(1, 1, w - 2, h - 2, 9));
-        dc.DrawGeometry(null, new Pen((Brush)FindResource("Yellow"), .8), HoloFrame.Panel(4, 4, w - 8, h - 8, 7));
     }
 }

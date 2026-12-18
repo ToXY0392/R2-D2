@@ -26,7 +26,6 @@
                     <ControlTemplate TargetType="Button">
                         <Grid Background="Transparent">
                             <Path x:Name="Outer" Data="M12,1 H44 L55,12 V32 L44,43 H12 L1,32 V12 Z" Fill="#FF0F1C33" Stroke="{StaticResource Holo}" StrokeThickness="1.5" />
-                            <Path x:Name="Inner" Data="M13.5,5 H42.5 L51,13.5 V30.5 L42.5,39 H13.5 L5,30.5 V13.5 Z" Stroke="#CCFFE066" StrokeThickness="1.2" />
                             <Path Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.8" Width="18" Height="18"
                                   Stretch="Uniform" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
                         </Grid>
