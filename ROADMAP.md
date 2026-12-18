@@ -26,7 +26,7 @@
    - 7a browse and 7b act: first version delivered (#140, #141); design and layout to review
    - 7c search and preview (#142): first version delivered, not yet tried on screen; then 7d work with R2 (#143): to do
 2. [ ] Design: home screen and animation, start-up, background, lamps, animated divider — scope to be set with you (#172)
-3. [ ] Everyday speech: context, loose names, the user's words
+3. [ ] Everyday speech: context, loose names, the user's words — in progress: 1085-sentence bench (72% on the first run), fixes under way (#144)
 4. [ ] R2 and Windows: the bickering couple
 5. [ ] Before adding powers: tools loaded by context (files, mail, GitHub) so the model is not flooded; a sentence bench per tool group (#169)
 6. [ ] More powers, one box each, unticked by default: open programs, run commands, terminal with an administrator mode (#105, #13)
