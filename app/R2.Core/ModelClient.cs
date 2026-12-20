@@ -23,6 +23,9 @@ public sealed partial class ModelClient(HttpClient http, string baseUrl, string 
     // Previous turns of this conversation, without tool traffic.
     private readonly List<(string Role, string Text)> _history = [];
 
+    /// <summary>The items selected in the explorer; told to the model only when the question points at them.</summary>
+    public IReadOnlyList<string> Selection { get; set; } = [];
+
     public void Reset() => _history.Clear();
 
     /// <param name="onTool">Called after each tool with its name, arguments and result.</param>
@@ -36,7 +39,7 @@ public sealed partial class ModelClient(HttpClient http, string baseUrl, string 
         };
         foreach (var (role, content) in _history.TakeLast(12)) messages.Add((JsonNode)Message(role, content));
         var asked = NameResolver.Flat(text);
-        messages.Add((JsonNode)Message("user", text + (AboutTime().IsMatch(asked) ? Today() : "") + (Companion().IsMatch(asked) ? AboutCompanion : "")));
+        messages.Add((JsonNode)Message("user", text + (AboutTime().IsMatch(asked) ? Today() : "") + (Companion().IsMatch(asked) ? AboutCompanion : "") + (SelectionContext.Mentions(text) ? SelectionContext.Describe(Selection) : "")));
 
         var reply = new StringBuilder();
         bool acted = false, nudged = false, changed = false;
