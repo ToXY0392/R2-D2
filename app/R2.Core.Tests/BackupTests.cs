@@ -65,4 +65,10 @@ public sealed class BackupTests : IDisposable
         }
         finally { Directory.Delete(Path.GetDirectoryName(outside)!, recursive: true); }
     }
+
+    [Fact]
+    public void Only_ready_removable_drives_are_listed()
+    {
+        Assert.Equal([@"E:\"], Backup.Removable([(@"C:\", DriveType.Fixed, true), (@"D:\", DriveType.Removable, false), (@"E:\", DriveType.Removable, true), (@"Z:\", DriveType.Network, true)]));
+    }
 }

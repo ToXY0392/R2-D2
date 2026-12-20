@@ -18,4 +18,11 @@ public static class Backup
         for (var i = 2; Path.Exists(zip); i++) zip = Path.Combine(target, $"{stem}_{i}.zip");
         return engine.Compress([source], zip, cancel);
     }
+
+    /// <summary>Roots of the removable drives that are ready (USB sticks).</summary>
+    public static IReadOnlyList<string> Removable(IEnumerable<(string Root, DriveType Type, bool Ready)> drives) =>
+        drives.Where(d => d.Type == DriveType.Removable && d.Ready).Select(d => d.Root).ToList();
+
+    public static IReadOnlyList<string> Removable() =>
+        Removable(DriveInfo.GetDrives().Select(d => (d.Name, d.DriveType, d.IsReady)));
 }
