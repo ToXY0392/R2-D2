@@ -18,6 +18,9 @@ public sealed partial class FileEngine(PathGuard guard, Journal journal, IRecycl
     /// <summary>Told of every copy, and move to another drive, as it starts. Called on the working thread.</summary>
     public Action<Operation>? Started { get; set; }
 
+    /// <summary>How many files are copied at once between two paths.</summary>
+    public Func<string, string, int> Workers { get; init; } = (from, to) => TransferPlan.Workers(DiskProbe.Of(from), DiskProbe.Of(to));
+
     /// <summary>True when moving from one path to the other has to copy the data.</summary>
     public Func<string, string, bool> Crosses { get; init; } = (from, to) => !string.Equals(Path.GetPathRoot(from), Path.GetPathRoot(to), StringComparison.OrdinalIgnoreCase);
 
@@ -154,7 +157,7 @@ public sealed partial class FileEngine(PathGuard guard, Journal journal, IRecycl
     }
 
     // Copies a file or a folder. `to` does not exist beforehand: whatever fails, what was written is ours to remove.
-    private static void CopyTree(string from, string to, Action<long> copied, CancellationToken cancel, List<(string, bool)>? done)
+    private void CopyTree(string from, string to, Action<long> copied, CancellationToken cancel, List<(string, bool)>? done)
     {
         if (File.Exists(from))
         {
@@ -268,23 +271,29 @@ public sealed partial class FileEngine(PathGuard guard, Journal journal, IRecycl
         else FileSystem.MoveFile(from, to, overwrite: false);
     }
 
-    // Links found inside a copied folder are not followed: they could lead anywhere.
-    private static void CopyFolder(DirectoryInfo from, string to, Action<long> copied, CancellationToken cancel, List<(string, bool)>? done)
+    // Planned first, then copied several files at once. Links inside the folder are not followed: they could lead anywhere.
+    private void CopyFolder(DirectoryInfo from, string to, Action<long> copied, CancellationToken cancel, List<(string, bool)>? done)
     {
         cancel.ThrowIfCancellationRequested();
-        Directory.CreateDirectory(to);
-        foreach (var item in from.EnumerateFileSystemInfos("*", new EnumerationOptions { AttributesToSkip = 0, IgnoreInaccessible = false }))
+        var plan = TransferPlan.Build(from, to);
+        foreach (var folder in plan.Folders) Directory.CreateDirectory(folder);
+        var gate = new object();
+        void Count(long bytes) { lock (gate) copied(bytes); }
+        try
         {
-            if (item.LinkTarget is not null) continue;
-            var target = Path.Combine(to, item.Name);
-            if (item is DirectoryInfo sub) CopyFolder(sub, target, copied, cancel, done);
-            else
+            Parallel.ForEach(plan.Files, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Workers(from.FullName, to)), CancellationToken = cancel }, file =>
             {
-                CopyOne(item.FullName, target, copied, cancel);
-                done?.Add((item.FullName, false));
-            }
+                CopyOne(file.From, file.To, Count, cancel);
+                if (done is not null) lock (gate) done.Add((file.From, false));
+            });
         }
-        done?.Add((from.FullName, true));
+        catch (AggregateException error)
+        {
+            // Report the real failure rather than the cancellations it caused in the other workers.
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error.Flatten().InnerExceptions.OrderBy(e => e is OperationCanceledException).First()).Throw();
+        }
+        if (done is null) return;
+        foreach (var folder in plan.Folders) done.Add((from.FullName + folder[to.Length..], true));
     }
 
     private static void RemovePartial(string folder)

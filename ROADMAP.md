@@ -25,11 +25,15 @@
 1. [ ] **Step 7, file explorer: work in progress** ([plan](docs/PLAN-windows-app.md#step-7--the-file-explorer))
    - 7a browse and 7b act: first version delivered (#140, #141); design and layout to review
    - 7c search and preview (#142): first version delivered, not yet tried on screen; then 7d work with R2 (#143): to do
+   - [x] Faster copies of folders (rustyfiles method, our own C# code): the plan is made before the first byte (big files over 8 MB first, small ones alternating between folders), then several files are copied at once, as many as the disk allows (1 for hard disk or stick, 2 network, up to 16 NVMe; the slower of source and destination counts). Same-drive moves stay a single rename. Yellow bar, Stop, undo journal and allowed folders unchanged. Bench, 10 000 small files on NVMe: 5.1 s one at a time, 1.9 s in parallel
+   - [ ] Try it on a stick and a network drive, and keep the bench in `docs/bench`
+   - [ ] Design review of the explorer with the `frontend-design` and `ui-ux-pro-max` plugins; diagrams for the docs with `diagram-design`
 2. [ ] Design: home screen and animation (#172) — ported to the app and checked on screen (branches `design/home-screen-refresh`, `design/chat-bar`): opening on the state card with the mood name, frameless card, conversation sides, copy and trash cards, answer keys, chat bar (the mic opens into a capsule with the lamp wave while listening, the send plate turns yellow with text, multiline input: Enter sends, Shift+Enter new line), markdown window with a COPY key, replies laid out in colours (title, numbers, labels), clickable paths and web links, gear key on the home screen, drawer, keys and settings controls as simple blue-lined cards; design storybook and animated mockup in `docs/design/`. R2 can show and create markdown files (tools `afficher_markdown`, `creer_markdown`). Left: the microphone drop-down (still Windows style), animated background, glide of the card at start-up, animated divider
 3. [ ] Everyday speech: context, loose names, the user's words — in progress: 1085-sentence bench (72% on the first run), fixes under way (#144)
 4. [ ] R2 and Windows: the bickering couple
 5. [ ] Before adding powers: tools loaded by context (files, mail, GitHub) so the model is not flooded; a sentence bench per tool group (#169)
 6. [ ] More powers, one box each, unticked by default: open programs, run commands, terminal with an administrator mode (#105, #13)
+   - [ ] Before the first of these powers: `security-guidance` plugin reviews every change to code that moves, renames or deletes (installed); `context7` checks .NET 10, WPF and LM Studio APIs before coding (installed)
    - Program launching first: a closed list detected from the Start menu and the Store, no arguments, user aliases, choices shown when several programs fit, journal
    - Then: file + program, folder in an editor, profiles ("work mode") together with automations
 7. [ ] Read-only mail: R2 lists the mailbox (IMAP first, then Gmail and Outlook), one box per provider, unticked by default (#170)
@@ -44,6 +48,7 @@
 
 - [ ] Step 6 — Installer proven on a clean PC, then offered for download (built; no other PC to try it on for now)
 - [ ] Study — R2 sound databases: licences first, no download yet
+- [ ] Demo videos with the `hyperframes` plugin (installed), once the explorer is done
 - Light Spotify (#83), web use in your browser (#84)
 
 <img src="docs/assets/divider.svg" alt="" width="100%">
