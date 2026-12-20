@@ -28,7 +28,7 @@
 
 *Base viable avec son interface console. Pas encore de téléchargement : voir [Essayer depuis le code](#-séquence-dallumage--essayer-depuis-le-code).*
 
-<div align="center"><img src="docs/assets/screenshot.png" alt="La fenêtre de R2 : touches menu et réglages, carte console avec l’onde, une conversation avec une carte markdown, barre de chat" width="820"></div>
+<div align="center"><img src="docs/assets/screenshot.png" alt="R2 en plein écran : touches menu et réglages, carte d’état avec les lampes logiques, un dossier copié, puis R2 demande avant de mettre un fichier à la Corbeille (boutons METTRE À LA CORBEILLE et ANNULER), barre de chat" width="820"></div>
 
 ```text
 > ASTROMÉCANO ......... EN LIGNE
@@ -44,10 +44,11 @@
 
 ## ⬢ Capacités · Ce que R2 fait aujourd’hui
 
-Une **application Windows 11 en C#** où un petit droïde **gère tes fichiers**. Tout reste sur ton PC.
+Une **application Windows 11 en C#** où un petit droïde **s’occupe de tes fichiers** : il les trouve, les lit, les copie, les déplace, les renomme et, si tu es d’accord, les jette. Tout reste sur ton PC.
 
-- 🗂️ **Fichiers** — lister, chercher, lire (texte, PDF, DOCX, XLSX), créer, copier, déplacer, renommer. L’application trouve les vrais fichiers à partir des noms que tu dis.
+- 🗂️ **Fichiers** — lister, chercher, lire et résumer (texte, PDF, DOCX, XLSX), créer, copier, déplacer, renommer, compresser, Corbeille. L’application trouve les vrais fichiers à partir des noms que tu dis.
 - 🧭 **Explorateur de fichiers (en chantier)** — dans le menu : lecteurs et clés USB, arbre des dossiers, liste et icônes, ouvrir, copier, déplacer, renommer, Corbeille, annuler, glisser-déposer. Il fonctionne sans le modèle. Son design, la recherche, l’aperçu et « Demander à R2 » restent à venir.
+- ⚡ **Copies rapides** — la copie d’un dossier est planifiée avant le premier octet (gros fichiers d’abord, petits alternés entre dossiers), puis plusieurs fichiers sont copiés à la fois, autant que le disque le plus lent le permet : 1 pour un disque dur ou une clé, 2 en réseau, jusqu’à 16 en NVMe. Un déplacement sur le même disque reste un simple renommage. 10 000 petits fichiers en NVMe : 5,1 s un par un, 1,9 s maintenant.
 - 📊 **Avancement** — une copie ou un déplacement long affiche une barre jaune dans la conversation, avec un bouton pour l’arrêter.
 - 🛡️ **Permissions** — au premier lancement, tu coches ce que R2 a le droit de faire : lire, modifier, Corbeille. Seule la lecture est cochée au départ. La suppression te demande ton accord dans la conversation ; les changements sont journalisés et peuvent être annulés.
 - 🎙️ **Voix** — clique sur le micro, parle, reclique pour envoyer. Ta phrase s’écrit pendant que tu la dis, transcrite sur ton PC.
@@ -98,7 +99,8 @@ dotnet publish app/R2.App -c Release -o "$env:LOCALAPPDATA\R2\app"
 | 5 | Permissions et écran de première utilisation | ![FAIT](https://img.shields.io/badge/-FAIT-6fd8ff?style=flat-square) |
 | UI | Interface console | ![FAIT](https://img.shields.io/badge/-FAIT-6fd8ff?style=flat-square) |
 | UI | Design de l’écran d’accueil : barre de chat, fenêtres markdown, menu et réglages en cartes (première partie, #172) | ![FAIT](https://img.shields.io/badge/-FAIT-6fd8ff?style=flat-square) |
-| — | Fiabilité : aucune action annoncée sans être faite ; banc avec de vraies phrases | ![FAIT](https://img.shields.io/badge/-FAIT-6fd8ff?style=flat-square) |
+| — | Fiabilité : aucune action annoncée sans être faite ; banc avec de vraies phrases (une formulation échappe encore à la règle : [#178](https://github.com/ToXY0392/R2-D2/issues/178)) | ![FAIT](https://img.shields.io/badge/-FAIT-6fd8ff?style=flat-square) |
+| 7 | Copies de dossiers plus rapides : planifiées d’abord, plusieurs fichiers à la fois (#176) | ![FAIT](https://img.shields.io/badge/-FAIT-6fd8ff?style=flat-square) |
 | 7 | Explorateur de fichiers complet : parcourir et agir fonctionnent, le reste est à venir | ![EN CHANTIER](https://img.shields.io/badge/-EN%20CHANTIER-ffe066?style=flat-square) |
 | 6 | Installeur et téléchargement des modèles (écrits ; pas essayés sur un PC neuf) | ![À ESSAYER](https://img.shields.io/badge/-%C3%80%20ESSAYER-ffe066?style=flat-square) |
 
@@ -126,6 +128,10 @@ L’installeur télécharge Node.js, LM Studio, le modèle (9,6 Go) et une encyc
 ## ⬢ Banque de données · Documentation
 
 [AGENTS.md](AGENTS.md) pour les agents IA · [SKILLS.md](SKILLS.md) ce que R2 sait faire · [STATUS_REPORT.md](STATUS_REPORT.md) état actuel
+
+**Design** — le look se travaille d’abord dans deux pages de ce dépôt avant d’arriver dans l’application : la [maquette](docs/design/maquette-r2.html) animée (un panneau d’options rejoue chaque état : démarrage, attente, écoute, calcul, transmission, humeurs, chat, copie, Corbeille, markdown) et le [storybook](docs/design/storybook.html) (chaque composant : palette, carte d’état, humeurs, conversation, fenêtre markdown, carte de copie, question Corbeille, touches-plaques, menu, barre de chat). Télécharge le fichier et ouvre-le dans un navigateur.
+
+**Contribuer** — `main` et `dev/integration` sont protégées : on travaille sur une branche `feat/…`, on ouvre une pull request, et la CI (`dotnet test app/R2.slnx` pour l’application, tests de syntaxe et de contrat pour le brouillon) doit être verte. Commits au format Conventional Commits. 121 tests automatiques ; la suite est dans la [roadmap](ROADMAP.fr.md).
 
 ---
 
