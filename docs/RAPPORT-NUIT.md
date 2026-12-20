@@ -11,8 +11,7 @@ Tout est de la logique + tests. Aucune interface touchée. Rien n’est fusionn�
 | 4. Tri « à blanc » d’un dossier surveillé (désactivé par défaut) | #15 | `feat/folder-watch` | #185 | 4 tests, 129 au total |
 | 5. Sauvegarde d’un dossier en ZIP, sans jamais écraser | #22 | `feat/backup` | #186 | 4 tests, 129 au total (destination créée via le garde de chemins, après revue de sécurité) |
 | 6. Sélection de l’explorateur transmise au droïde | #143 | `feat/explorer-selection` | #187 | 3 tests (+5 cas), 132 au total |
-
-| Bonus : habitudes apprises (propositions de règles depuis le journal) | #25 | `feat/learned-habits` | 189 | 2 tests, 127 au total |
+| Bonus : habitudes apprises (propositions de règles depuis le journal) | #25 | `feat/learned-habits` | #189 | 2 tests, 127 au total |
 
 Chaque PR vise `dev/integration`, avec « Refs #… ». Chaque branche a été testée seule (`dotnet test app/R2.slnx`) : 0 échec.
 
