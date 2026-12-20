@@ -258,4 +258,10 @@ const om=document.getElementById('omoods');MOODS.forEach((m,i)=>{const b=documen
 document.getElementById('opt').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a;if(a[0]=='m'&&/^m\d+$/.test(a)){leaveBoot();curMood=MOODS[+a.slice(1)];setMode(3)}else if(OPTS[a])OPTS[a]()});
 if(MANUAL){leaveBoot();setMode(0);document.getElementById('hello').style.opacity=1;document.getElementById('optauto').textContent='LECTURE AUTO ▶'}else{document.getElementById('optauto').textContent='MODE MANUEL';document.getElementById('optauto').onclick=()=>{location.hash='#manual';location.reload()}}
 if(!MANUAL){loop();document.addEventListener('click',()=>setMode((mode+1)%4))}
+// the bar answers clicks in manual mode: the mic listens, the plate sends, the rest starts typing
+if(MANUAL){const bar=document.getElementById('dbar');const zone=e=>{const r=bar.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,L=input.classList.contains('listening');
+ if(x>=r.width-118&&x<=r.width-18&&y>=16&&y<=56)return input.classList.contains('ready')?'send':'';
+ if(x>=18&&x<=(L?222:62)&&y>=14&&y<=58)return 'mic';return 'text'};
+ bar.addEventListener('click',e=>{const z=zone(e);if(z=='send')OPTS.b3();else if(z=='mic')(input.classList.contains('listening')?OPTS.b0:OPTS.b1)();else if(z=='text'&&!input.classList.contains('ready'))OPTS.b2()});
+ bar.addEventListener('mousemove',e=>{bar.style.cursor=zone(e)?'pointer':'default'})}
 </script></body></html>
