@@ -28,7 +28,7 @@
 
 *Viable base with its console interface. No download yet: see [Try it from the code](#-ignition-sequence--try-it-from-the-code).*
 
-<div align="center"><img src="docs/assets/screenshot.png" alt="The R2 window: menu and settings keys, state card with the logic lamps, a conversation with a markdown card, chat bar" width="820"></div>
+<div align="center"><img src="docs/assets/screenshot.png" alt="R2 full screen: menu and settings keys, state card with the logic lamps, a folder copied, then R2 asks before moving a file to the Recycle Bin (buttons METTRE À LA CORBEILLE and ANNULER), chat bar" width="820"></div>
 
 ```text
 > ASTROMECH ........... ONLINE
@@ -44,10 +44,11 @@
 
 ## ⬢ Capabilities · What R2 does today
 
-A **Windows 11 application in C#** where a small droid **manages your files**. Everything runs on your PC.
+A **Windows 11 application in C#** where a small droid **looks after your files**: he finds, reads, copies, moves, renames and, when you agree, throws away. Everything runs on your PC.
 
-- 🗂️ **Files** — list, search, read (text, PDF, DOCX, XLSX), create, copy, move, rename. The application finds the real files from the names you say.
+- 🗂️ **Files** — list, search, read and summarize (text, PDF, DOCX, XLSX), create, copy, move, rename, zip, Recycle Bin. The application finds the real files from the names you say.
 - 🧭 **File explorer (work in progress)** — in the menu: drives and USB sticks, folder tree, list and icons, open, copy, move, rename, Recycle Bin, undo, drag and drop. It works without the model. Its design, search, preview and "Ask R2" are still to come.
+- ⚡ **Fast copies** — a folder copy is planned before the first byte (big files first, small ones alternating between folders), then several files are copied at once, as many as the slower disk allows: 1 for a hard disk or a stick, 2 on a network, up to 16 on NVMe. Same-drive moves stay a single rename. 10,000 small files on NVMe: 5.1 s one at a time, 1.9 s now.
 - 📊 **Progress** — a long copy or move shows a yellow bar in the conversation, with a button to stop it.
 - 🛡️ **Permissions** — on first launch you tick what R2 may do: read, change, Recycle Bin. Only reading is ticked at first. Deleting asks you inside the chat; changes are journaled and can be undone.
 - 🎙️ **Voice** — click the microphone, speak, click again to send. Your sentence appears as you say it, transcribed on your PC (in French).
@@ -98,7 +99,8 @@ dotnet publish app/R2.App -c Release -o "$env:LOCALAPPDATA\R2\app"
 | 5 | Permissions and first-run screen | ![DONE](https://img.shields.io/badge/-DONE-6fd8ff?style=flat-square) |
 | UI | Console interface | ![DONE](https://img.shields.io/badge/-DONE-6fd8ff?style=flat-square) |
 | UI | Home screen design: chat bar, markdown windows, menu and settings as cards (first part, #172) | ![DONE](https://img.shields.io/badge/-DONE-6fd8ff?style=flat-square) |
-| — | Reliability: no action claimed that was not done; a bench with real sentences | ![DONE](https://img.shields.io/badge/-DONE-6fd8ff?style=flat-square) |
+| — | Reliability: no action claimed that was not done; a bench with real sentences (one wording still slips through: [#178](https://github.com/ToXY0392/R2-D2/issues/178)) | ![DONE](https://img.shields.io/badge/-DONE-6fd8ff?style=flat-square) |
+| 7 | Faster folder copies: planned first, several files at once (#176) | ![DONE](https://img.shields.io/badge/-DONE-6fd8ff?style=flat-square) |
 | 7 | Complete file explorer: browsing and actions work, the rest is to come | ![IN PROGRESS](https://img.shields.io/badge/-IN%20PROGRESS-ffe066?style=flat-square) |
 | 6 | Installer and model downloads (built; not tried on a clean PC) | ![TO TRY](https://img.shields.io/badge/-TO%20TRY-ffe066?style=flat-square) |
 
@@ -126,6 +128,10 @@ The installer downloads Node.js, LM Studio, the model (9.6 GB) and a Star Wars e
 ## ⬢ Data bank · Docs
 
 [AGENTS.md](AGENTS.md) for AI agents · [SKILLS.md](SKILLS.md) what R2 can do · [sentence bench](docs/bench/README.md) · [STATUS_REPORT.md](STATUS_REPORT.md) current state
+
+**Design** — the look is worked out in two pages of this repository before it reaches the app: the animated [mockup](docs/design/maquette-r2.html) (an options panel replays every state: start-up, waiting, listening, computing, transmission, moods, chat, copy, Recycle Bin, markdown) and the [storybook](docs/design/storybook.html) (every component: palette, state card, moods, conversation, markdown window, copy card, Recycle Bin question, plate keys, menu, chat bar). Download the file and open it in a browser.
+
+**Contributing** — `main` and `dev/integration` are protected: work on a `feat/…` branch, open a pull request, and the CI (`dotnet test app/R2.slnx` for the app, syntax and contract tests for the draft) must be green. Commits follow Conventional Commits. 121 automated tests; next steps in the [roadmap](ROADMAP.md).
 
 ---
 
