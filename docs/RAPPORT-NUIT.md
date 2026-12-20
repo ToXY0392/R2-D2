@@ -16,6 +16,7 @@ Tout est de la logique + tests. Aucune interface touchée. Rien n’est fusionn�
 | Bonus : liste déroulante au style R2 (micro, filtres de l’explorateur), storybook à jour | #172 | `design/combobox` | #191 | compile, 125 tests ; **non vu à l’écran** |
 | Outils par groupes, fichiers d’abord (comportement inchangé par défaut) | #169 | `feat/tool-groups` | #192 | 3 tests, 128 au total |
 | Langage courant : « liste/écris dans le dossier nommé » au lieu du dossier parent (2 des 3 échecs connus du banc) | #144 | `feat/everyday-speech` | 193 | 2 tests, 127 au total ; **banc non lancé** (il aurait pu faire ramer votre jeu), à lancer avant de fusionner |
+| Essai du micro : une phrase comprise n’est plus cachée par un son vide | — | `fix/mic-trial-message` | #194 | 3 tests, 128 au total ; à essayer avec votre voix |
 
 Chaque PR vise `dev/integration`, avec « Refs #… ». Chaque branche a été testée seule (`dotnet test app/R2.slnx`) : 0 échec.
 
@@ -38,5 +39,6 @@ Chaque PR vise `dev/integration`, avec « Refs #… ». Chaque branche a été t
 Outils par contexte (#169), langage courant (#144, seulement si LM Studio répond), branchement des quatre logiques ci-dessus, revue de design de l’explorateur.
 
 ## À regarder en premier le matin
-- PR #191 : lancer R2 et juger la liste déroulante du micro (je ne l’ai pas vue).
+- PR #191 : liste déroulante vue à l’écran (cadre corrigé, liste ouverte vérifiée) ; reste à la juger à votre goût.
+- PR #194 : dites une phrase dans l’essai du micro, puis faites un petit bruit : « J’ai compris » doit rester.
 - PR #190 : relire `docs/design/palette.txt` ; elle reprend les couleurs actuelles, sans validation de votre part. Après sa fusion, les garde-fous protègent #191.
