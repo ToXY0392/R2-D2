@@ -140,14 +140,14 @@ public sealed partial class ModelClient(HttpClient http, string baseUrl, string 
 
     private static JsonObject Message(string role, string content) => new() { ["role"] = role, ["content"] = content };
 
-    [GeneratedRegex(@"(^|, )(deplace|copie|renomme|cree|supprime|mets|range|fais une copie)\b")]
+    [GeneratedRegex(@"(^|, )(deplace|copie|renomme|cree|supprime|jette|mets|range|fais une copie)\b")]
     private static partial Regex ActionAsked();
 
     // Zero-width cuts, so the kept sentences can be put back together unchanged.
     [GeneratedRegex(@"(?<=[.!?])(?=\s)|(?=\n)")]
     private static partial Regex Sentences();
 
-    [GeneratedRegex(@"(\b(j'ai|je l'ai|je les ai|a ete|ont ete|est|sont) (bien )?|^\s*(le |la |un |une )?(nouveau )?(dossier|fichier|copie)( \S+)? )(cree|deplace|copie|renomme|supprime|range|ecrit|duplique|ajoute|envoye|jete|mise? a la corbeille|mise? dans)(e|s|es)?\b|\bc'est fait\b")]
+    [GeneratedRegex(@"(\b(j'ai|je l'ai|je les ai|a ete|ont ete|est|sont) (bien )?|^\s*(le |la |un |une )?(nouveau )?(dossier|fichier|copie)( \S+)? )(cree|deplace|copie|renomme|supprime|range|ecrit|duplique|ajoute|envoye|jete|mise? a la corbeille|mise? dans)(e|s|es)?\b|\b(est|sont|a ete|ont ete) (bien |maintenant |desormais |deja )*(dans|a) la corbeille\b|\bc'est fait\b")]
     private static partial Regex Claim();
 
     [GeneratedRegex(@"\b(pas|rien|aucune?|jamais|impossible)\b")]
