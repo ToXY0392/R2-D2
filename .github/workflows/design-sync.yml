@@ -1,0 +1,26 @@
+name: design-sync
+
+# Guard rail: a pull request that changes how the app looks must also update the storybook.
+on:
+  pull_request:
+    paths:
+      - 'app/R2.App/**/*.xaml'
+      - 'docs/design/**'
+
+permissions:
+  contents: read
+
+jobs:
+  storybook:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Storybook changes with the design
+        run: |
+          changed=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
+          if echo "$changed" | grep -q '^app/R2.App/.*\.xaml$' && ! echo "$changed" | grep -q '^docs/design/storybook.html$'; then
+            echo "::error::XAML changed but docs/design/storybook.html did not. Mirror the design change in the storybook."
+            exit 1
+          fi
