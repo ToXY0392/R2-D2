@@ -73,6 +73,14 @@ public sealed class NameResolverTests : IDisposable
     public void X_de_Y_is_the_folder_X_inside_Y() =>
         Assert.Equal(Path.Combine(_bench, "Archive"), Names("dans Archive de R2 bench").Existing("Archive de R2 bench", folder: true));
 
+    [Fact]
+    public void A_new_item_aimed_at_the_parent_goes_into_the_folder_the_user_named()
+    {
+        Assert.Equal(Path.Combine(_bench, "Factures"), Names("Fais-moi un nouveau dossier Factures dans R2 bench").Creation(Path.Combine(_zone, "Factures")));
+        Assert.Equal(Path.Combine(_bench, "Archive", "a.txt"), Names("crée a.txt dans Archive de R2 bench").Creation(Path.Combine(_bench, "Archive", "a.txt")));
+        Assert.Equal(Path.Combine(_zone, "Factures"), Names("crée un dossier Factures").Creation(Path.Combine(_zone, "Factures")));
+    }
+
     [Theory]
     [InlineData(@"\\serveur\partage\a.txt")]
     [InlineData("//serveur/partage/a.txt")]

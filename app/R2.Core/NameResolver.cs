@@ -94,7 +94,20 @@ public sealed class NameResolver(IReadOnlyList<string> roots, string asked)
     }
 
     /// <summary>A new file or folder: keep the path if its parent exists, otherwise find that parent.</summary>
-    public string Creation(string given)
+    public string Creation(string given) => InNamedFolder(Created(given));
+
+    // The model often drops the folder the user named ("dans R2 bench") and aims at its parent:
+    // the new item goes into the named folder next to where it was aimed.
+    private string InNamedFolder(string path)
+    {
+        var parent = Path.IsPathFullyQualified(path) ? Path.GetDirectoryName(path) : null;
+        if (parent is null || !Directory.Exists(parent)) return path;
+        var named = Directory.EnumerateDirectories(parent)
+            .Where(d => !d.Equals(path, StringComparison.OrdinalIgnoreCase) && Mentioned(Path.GetFileName(d))).ToList();
+        return named.Count == 1 ? Path.Combine(named[0], Path.GetFileName(path)) : path;
+    }
+
+    private string Created(string given)
     {
         Check(given);
         var parts = Segments(given);
