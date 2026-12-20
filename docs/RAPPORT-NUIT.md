@@ -1,0 +1,33 @@
+# Rapport de la nuit (20 décembre 2026)
+
+## Ce qui est fait
+Tout est de la logique + tests. Aucune interface touchée. Rien n’est fusionné, rien n’est fermé.
+
+| Tâche | Issue | Branche | PR | Tests |
+|---|---|---|---|---|
+| 1. État de départ | — | — | — | 128 réussis, 0 échec : rien à réparer |
+| 2. Explorateur : tests tri, recherche, aperçu, déplacement inter-disques | #140 #141 #142 | `feat/explorer-tests` | #183 (déjà ouverte avant la nuit, mêmes tests + fiche de banc) | voir PR |
+| 3. Rapport du jour (résumé markdown depuis le journal) | #24 | `feat/daily-report` | #184 | 3 tests |
+| 4. Tri « à blanc » d’un dossier surveillé (désactivé par défaut) | #15 | `feat/folder-watch` | #185 | 4 tests, 129 au total |
+| 5. Sauvegarde d’un dossier en ZIP, sans jamais écraser | #22 | `feat/backup` | #186 | 3 tests, 128 au total |
+| 6. Sélection de l’explorateur transmise au droïde | #143 | `feat/explorer-selection` | #187 | 3 tests (+5 cas), 132 au total |
+
+Chaque PR vise `dev/integration`, avec « Refs #… ». Chaque branche a été testée seule (`dotnet test app/R2.slnx`) : 0 échec.
+
+## Choix faits à ma place
+- Tâche 2 : une PR (#183) faisait déjà ce travail. J’avais écrit 4 tests identiques, je les ai retirés (mis de côté dans un `git stash` nommé `dup-explorer-tests`) pour ne pas faire doublon. Je n’ai pas trouvé de « banc des transferts » à ranger dans `docs/bench` ; la fiche de banc de #183 s’en charge peut-être.
+- Tâche 3 : le code existait déjà, non commité, sur `feat/daily-report`. Je l’ai vérifié et commité tel quel.
+- Tâche 4 : le tri propose seulement (Images, Documents, Vidéos/Musique selon l’extension). Les fichiers en cours de téléchargement, cachés ou inconnus sont ignorés. Un nom déjà pris est signalé. Réglage ajouté : `Settings.WatchDownloads`, faux par défaut.
+- Tâche 5 : la destination ne peut pas être dans le dossier sauvegardé. Nom du ZIP : `Dossier_AAAA-MM-JJ_HH-MM.zip` ; un second le même jour reçoit `_2`.
+- Tâche 6 : la sélection n’est envoyée au modèle que si la phrase la désigne (« ces fichiers », « la sélection », « celui-ci »…). Les chemins sont donnés comme des noms, pas comme des consignes.
+- Grandes tâches 7 (#169) et 8 (#144) : sautées, par prudence sur le budget. Pas de banc de phrases lancé cette nuit, donc pas de chiffres de banc.
+
+## À faire par vous
+- Relire et fusionner les PR #184 à #187 (et #183) vers `dev/integration`.
+- Brancher dans l’interface : le rapport du jour (#24), le surveillant de dossier (#15), la sauvegarde (#22), et `ModelClient.Selection` depuis l’explorateur (#143). Rien de cela n’est encore visible dans R2.
+- Détection de clé USB (#22) : non faite, elle demande du matériel pour être testée.
+- Roadmap non cochée : aucune tâche n’est finie de bout en bout tant qu’elle n’est pas branchée.
+- Essai sur clé USB et disque réseau (ROADMAP, étape 7) : à faire sur votre matériel.
+
+## Ce qui reste
+Outils par contexte (#169), langage courant (#144, seulement si LM Studio répond), branchement des quatre logiques ci-dessus, revue de design de l’explorateur.
