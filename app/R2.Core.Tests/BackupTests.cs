@@ -53,4 +53,16 @@ public sealed class BackupTests : IDisposable
         Assert.Throws<FileRefusedException>(() => Backup.Run(_engine, _src, _src, Now));
         Assert.Throws<FileRefusedException>(() => Backup.Run(_engine, Path.Combine(_tmp, "absent"), _dest, Now));
     }
+
+    [Fact]
+    public void A_destination_outside_the_allowed_folders_is_refused_and_nothing_is_created()
+    {
+        var outside = Path.Combine(Directory.CreateTempSubdirectory("r2out-").FullName, "usb");
+        try
+        {
+            Assert.ThrowsAny<Exception>(() => Backup.Run(_engine, _src, outside, Now));
+            Assert.False(Directory.Exists(outside));
+        }
+        finally { Directory.Delete(Path.GetDirectoryName(outside)!, recursive: true); }
+    }
 }

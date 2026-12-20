@@ -11,7 +11,7 @@ public static class Backup
         if (!Directory.Exists(source)) throw new FileRefusedException("Dossier introuvable : " + folder);
         if (target.Equals(source, StringComparison.OrdinalIgnoreCase) || target.StartsWith(source + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
             throw new FileRefusedException("La destination est dans le dossier à sauvegarder : " + destination);
-        Directory.CreateDirectory(target);
+        if (!Directory.Exists(target)) engine.CreateFolder(target);
         var name = Path.GetFileName(source) is { Length: > 0 } n ? n : "sauvegarde";
         var stem = $"{name}_{now:yyyy-MM-dd_HH-mm}";
         var zip = Path.Combine(target, stem + ".zip");
