@@ -12,6 +12,8 @@ Tout est de la logique + tests. Aucune interface touchée. Rien n’est fusionn�
 | 5. Sauvegarde d’un dossier en ZIP, sans jamais écraser | #22 | `feat/backup` | #186 | 5 tests, 130 au total, liste des clés USB prêtes (filtre testé sans matériel ; la détection au branchement reste à brancher) (destination créée via le garde de chemins, après revue de sécurité) |
 | 6. Sélection de l’explorateur transmise au droïde | #143 | `feat/explorer-selection` | #187 | 3 tests (+5 cas), 132 au total |
 | Bonus : habitudes apprises (propositions de règles depuis le journal) | #25 | `feat/learned-habits` | #189 | 2 tests, 127 au total |
+| Bonus : garde-fous du design (palette de couleurs, divider et storybook présents) + vérification de PR « le storybook change avec le XAML » | — | `feat/design-guard` | #190 | 2 tests, 127 au total ; la vérification de PR n’a pas pu être essayée |
+| Bonus : liste déroulante au style R2 (micro, filtres de l’explorateur), storybook à jour | #172 | `design/combobox` | #191 | compile, 125 tests ; **non vu à l’écran** |
 
 Chaque PR vise `dev/integration`, avec « Refs #… ». Chaque branche a été testée seule (`dotnet test app/R2.slnx`) : 0 échec.
 
@@ -32,3 +34,7 @@ Chaque PR vise `dev/integration`, avec « Refs #… ». Chaque branche a été t
 
 ## Ce qui reste
 Outils par contexte (#169), langage courant (#144, seulement si LM Studio répond), branchement des quatre logiques ci-dessus, revue de design de l’explorateur.
+
+## À regarder en premier le matin
+- PR #191 : lancer R2 et juger la liste déroulante du micro (je ne l’ai pas vue).
+- PR #190 : relire `docs/design/palette.txt` ; elle reprend les couleurs actuelles, sans validation de votre part. Après sa fusion, les garde-fous protègent #191.
