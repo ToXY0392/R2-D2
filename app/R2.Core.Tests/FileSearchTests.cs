@@ -46,6 +46,23 @@ public sealed class FileSearchTests : IDisposable
     }
 
     [Fact]
+    public void A_search_stops_at_the_limit_and_says_so()
+    {
+        var many = Directory.CreateDirectory(Path.Combine(_zone, "beaucoup")).FullName;
+        for (var i = 0; i < FileSearch.Limit + 1; i++) File.WriteAllText(Path.Combine(many, "rapport" + i + ".txt"), "x");
+        var found = FileSearch.Find(_zone, "rapport", SearchKind.All, null, CancellationToken.None, out var truncated);
+        Assert.True(truncated);
+        Assert.Equal(FileSearch.Limit, found.Count);
+    }
+
+    [Fact]
+    public void A_search_with_no_match_is_empty_and_not_truncated()
+    {
+        Assert.Empty(FileSearch.Find(_zone, "zzzintrouvable", SearchKind.All, null, CancellationToken.None, out var truncated));
+        Assert.False(truncated);
+    }
+
+    [Fact]
     public void A_cancelled_search_stops()
     {
         using var stop = new CancellationTokenSource();
