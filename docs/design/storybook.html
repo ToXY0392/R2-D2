@@ -42,6 +42,7 @@ canvas{display:block}
 <h2>Palette</h2><div class="row">
 <div class="sw" style="background:#02030A">Night #02030A</div><div class="sw" style="background:#6FD8FF;color:#02030A">Holo #6FD8FF</div><div class="sw" style="background:#FFE066;color:#02030A">Yellow #FFE066</div><div class="sw" style="background:#EEF7FF;color:#02030A">White #EEF7FF</div><div class="sw" style="background:rgba(2,5,12,.88)">Card #020510</div></div>
 
+<h2>Header panel (full width, R2 big in the middle)</h2><div class="row" id="hd"></div>
 <h2>State card</h2><div class="row" id="states"></div>
 
 <h2>State card, moods (while he speaks, TRANSMISSION)</h2><p style="color:#6FD8FF;opacity:.7;margin:0 0 12px;font-size:13px">The lamps take the colour of his mood. Brightness follows his volume, activity follows how fast he speaks. Same values as app/R2.App/DroidVoice.cs. Red is only for the two angry ones.</p><div class="row" id="moods"></div>
@@ -62,6 +63,7 @@ canvas{display:block}
 <div class="cell"><div class="st"><div class="ck"><div class="bx on"><svg viewBox="0 0 20 20"><path d="M4,10 L8,14 L16,5"/></svg></div>Lire et chercher dans les fichiers</div><div class="ck"><div class="bx"></div>Mettre à la Corbeille (avec confirmation)</div><div class="wb">Tout cocher</div><div>Parle : la barre doit bouger.</div><div class="lv"><i></i></div><div>Sensibilité</div><div class="sl"><i></i><b></b></div></div><small>Settings: check box, word button, level bar, slider</small></div>
 </div>
 
+<h2>Game menu (opens from the key, tiles on the left, detail on the right)</h2><div style="width:960px;height:540px;overflow:hidden;border:1px solid rgba(111,216,255,.2)"><iframe src="proposition-menu.html#B" title="Game menu" style="width:1440px;height:800px;border:0;transform:scale(.6667);transform-origin:0 0"></iframe></div>
 <h2>Chat bar</h2><div class="row" id="bars"></div>
 
 <script>
@@ -78,6 +80,14 @@ function card(c,t,mode){if(t-last>.4){last=t;for(let i=0;i<100;i++)if(Math.rando
  c.globalAlpha=1}
 const S=document.getElementById('states');
 [['EN ATTENTE',0,''],['ÉCOUTE',1,''],['CALCUL EN COURS',2,'pulse'],['TRANSMISSION',3,''],['CONNEXION À R2-D2',0,'']].forEach(([n,m,cls])=>{const d=document.createElement('div');d.className='cell';S.appendChild(d);mk(d,232,90,"",(c,t)=>card(c,t,m));const st=document.createElement('div');st.className='state '+cls;st.textContent=n;d.insertBefore(st,d.lastChild)});
+
+// header divider
+mk(document.getElementById('hd'),1000,150,'Header panel: sloping like the console, R2 big in the middle, blue line above, yellow below, menu key centred',(c,t)=>{const w=1000,h=130,l=240,r=760;
+ c.beginPath();c.moveTo(0,0);c.lineTo(w,0);c.lineTo(w,h-14);c.lineTo(r,h);c.lineTo(l,h);c.lineTo(0,h-14);c.closePath();const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#03060d');g.addColorStop(1,'#0a1426');c.fillStyle=g;c.fill();
+ c.lineWidth=1.5;c.strokeStyle='#c99a00';c.beginPath();c.moveTo(0,h-14);c.lineTo(l,h);c.lineTo(r,h);c.lineTo(w,h-14);c.stroke();
+ c.save();c.translate(500-109*.75,62-32*.75);c.scale(.75,.75);card(c,t,3);c.restore();
+ c.strokeStyle='#2b9fd1';c.lineWidth=1.5;c.fillStyle='#050b1a';c.beginPath();c.arc(60,62,22,0,7);c.fill();c.stroke();c.strokeStyle='#6FD8FF';c.lineWidth=2;for(const dy of[-7,0,7]){c.beginPath();c.moveTo(50,62+dy);c.lineTo(70,62+dy);c.stroke()}
+ c.fillStyle='#FFE066';c.font='700 15px Bahnschrift,sans-serif';c.textAlign='center';c.fillText('EN ATTENTE',500,150)});
 // moods
 const MD=[['cri',.6,.05,'#ff3b30'],['colere',.5,.07,'#ff6a3d'],['peur',.45,.06,'#ff9a3d'],['joie',.3,.09,'#6fd8ff'],['fier',.3,.1,'#5aa8ff'],['moqueur',.25,.08,'#ffd23f'],['curieux',.22,.1,'#5fe8b8'],['triste',.12,.16,'#7b8cff'],['chuchote',.05,.12,'#c8e6ff']];
 const MS=document.getElementById('moods');
@@ -87,17 +97,31 @@ MD.forEach(([n,v,s,col])=>{const d=document.createElement('div');d.className='ce
 // copy cards
 const C=document.getElementById('copies');[12,58,100].forEach(p=>{const d=document.createElement('div');d.className='card';d.innerHTML='<div class="op"><b>Copie</b> Photos 2019 → <i>Clé USB</i><em>'+(p==100?'Terminé.':p+' %')+'</em></div><div class="pbar">'+Array.from({length:36},(_,i)=>'<u class="'+(i<p*.36?'on':'')+'"></u>').join('')+'</div>';C.appendChild(d)});
 // chat bar
-function bar(c,t,mode){const W=520,H=mode==3?96:72;c.fillStyle='rgba(2,5,12,.88)';c.fillRect(0,0,W,H);c.strokeStyle='rgba(111,216,255,.28)';c.lineWidth=1;c.strokeRect(.5,.5,W-1,H-1);c.save();c.translate(0,(H-72)/2);
- const L=mode==1,T=mode>=2,col=L?'255,224,102':'111,216,255',open=L?1:0;
- // mic: round key; while listening it opens into a capsule and the wave lives inside
- c.lineWidth=2;c.strokeStyle='rgba('+col+','+(L?1:.55)+')';c.fillStyle=L?'#050b1a':'rgba(0,0,0,0)';c.beginPath();c.roundRect(18,14,44+open*160,44,22);c.fill();c.stroke();
- {const mx=40,my=36;c.lineWidth=2;c.lineCap='round';c.lineJoin='round';c.strokeStyle='rgba('+col+','+(L?1:.7)+')';c.beginPath();c.roundRect(mx-3.5,my-9,7,12,3.5);c.moveTo(mx-7,my);c.arc(mx,my,7,Math.PI,0,true);c.moveTo(mx,my+7);c.lineTo(mx,my+11);c.moveTo(mx-4,my+11);c.lineTo(mx+4,my+11);c.stroke();c.lineCap='butt'}
- if(L)for(let i=0;i<12;i++){const ld=Math.abs(Math.sin(t*5+i*.7))*Math.abs(Math.sin(t*1.9+i*.23));for(let r=0;r<5;r++){const lit=Math.abs(r-2)<=ld*2.3;lamp(c,84+i*10,22+r*7,2,lit?YEL:BLUE,lit?1:.18,false)}}
- if(T){c.fillStyle=YEL;c.font='600 17px Segoe UI';c.textBaseline='middle';if(mode==3){['Plan du jour :','1) ranger les photos','2) vider la corbeille'].forEach((l,i)=>c.fillText(l,86,36+(i-1)*21))}else c.fillText('Range Photos 2019',86,36)}
- // send: the plate of the Cancel key; blue at rest, yellow when there is text
- const sc=T?'255,224,102':'111,216,255',px=W-82,py=16,k=11;c.beginPath();c.moveTo(px+k,py);c.lineTo(px+64,py);c.lineTo(px+64,py+40-k);c.lineTo(px+64-k,py+40);c.lineTo(px,py+40);c.lineTo(px,py+k);c.closePath();c.fillStyle='#050b1a';c.fill();c.lineWidth=1.6;c.strokeStyle='rgba('+sc+','+(T?.95:.6)+')';c.stroke();
- c.fillStyle=c.strokeStyle='rgba('+sc+','+(T?1:.7)+')';c.beginPath();c.moveTo(px+34+13,py+20);c.lineTo(px+34-9,py+20-9);c.lineTo(px+34-4,py+20);c.lineTo(px+34-9,py+20+9);c.closePath();c.fill();c.lineWidth=1.6;c.lineCap='round';c.beginPath();c.moveTo(px+34-14,py+20-5);c.lineTo(px+34-20,py+20-5);c.moveTo(px+34-16,py+20);c.lineTo(px+34-23,py+20);c.moveTo(px+34-14,py+20+5);c.lineTo(px+34-20,py+20+5);c.stroke();c.lineCap='butt';c.restore()}
-const B=document.getElementById('bars');const BN=['Idle','Listening (the mic opens, the wave lives inside)','Ready to send'];[['Idle',0],['Listening (the mic opens, the wave lives inside)',1],['Ready to send',2],['Several lines (Shift+Enter): the bar grows',3]].forEach(([n,m])=>{const st={m};mk(B,520,m==3?96:72,n,(c,t)=>bar(c,t,st.m));if(m<3){const cell=B.lastChild;cell.style.cursor='pointer';cell.addEventListener('click',()=>{st.m=(st.m+1)%3;const sm=cell.querySelector('small');sm.__en=undefined;sm.firstChild.__en=undefined;sm.textContent=(document.documentElement.lang=='fr'&&FR[BN[st.m]])||BN[st.m]})}});
+function dome(c,mx,my,col,L,p,sc){c.save();c.translate(mx,my);c.scale(sc,sc);c.lineWidth=1.8/sc;c.lineCap='round';c.strokeStyle=c.fillStyle=col;c.globalAlpha=L?1:.8;
+ c.beginPath();c.moveTo(-11,2);c.lineTo(11,2);c.arc(0,2,11,0,Math.PI,true);c.stroke();
+ c.beginPath();c.arc(0,-4,3.4,0,7);c.stroke();c.globalAlpha=L?p:.8;c.beginPath();c.arc(0,-4,1.5,0,7);c.fill();c.globalAlpha=L?1:.8;
+ c.beginPath();c.arc(-6.5,-.2,1.1,0,7);c.arc(6.5,-.2,1.1,0,7);c.fill();
+ c.beginPath();c.moveTo(-8,5.5);c.lineTo(8,5.5);c.moveTo(-5.5,8.5);c.lineTo(5.5,8.5);c.moveTo(-3,11.5);c.lineTo(3,11.5);c.stroke();c.restore();c.globalAlpha=1}
+// chat bar = a cockpit console: sloping dashboard with the header lines, one screen, the microphone on its left, the send plate on its right
+function bar(c,t,mode){const W=960,sh=mode==3?94:64,FH=22+sh+20,L=mode==1,T=mode>=2,col=L?YEL:BLUE,rgb=L?'255,224,102':'111,216,255',sy=22,my=sy+sh/2,sx=235,sw=490,kk=12;
+ // dashboard: a sloping edge carrying the two header lines
+ const top=x=>x<150?30-(x/150)*20:x>810?30-((W-x)/150)*20:10;
+ c.beginPath();c.moveTo(0,top(0));for(let x=10;x<=W;x+=10)c.lineTo(x,top(x));c.lineTo(W,FH);c.lineTo(0,FH);c.closePath();const g=c.createLinearGradient(0,10,0,FH);g.addColorStop(0,'#0a1426');g.addColorStop(1,'#03060d');c.fillStyle=g;c.fill();
+ c.lineWidth=2;c.strokeStyle='#c99a00';c.beginPath();c.moveTo(0,top(0));for(let x=10;x<=W;x+=10)c.lineTo(x,top(x));c.stroke();
+ // screen
+ c.beginPath();c.moveTo(sx+kk,sy);c.lineTo(sx+sw-kk,sy);c.lineTo(sx+sw,sy+kk);c.lineTo(sx+sw,sy+sh-kk);c.lineTo(sx+sw-kk,sy+sh);c.lineTo(sx+kk,sy+sh);c.lineTo(sx,sy+sh-kk);c.lineTo(sx,sy+kk);c.closePath();
+ c.fillStyle='#02050c';c.fill();c.lineWidth=2;c.strokeStyle=col;c.globalAlpha=.85;c.stroke();c.globalAlpha=1;
+ c.save();c.clip();
+ if(L){for(let i=0;i<56;i++){const x=sx+24+i*((sw-48)/56),v=Math.abs(Math.sin(t*5+i*.7))*Math.abs(Math.sin(t*1.9+i*.23));for(let r=-2;r<=2;r++){const lit=Math.abs(r)<=v*2.4;lamp(c,x,my+r*9,2.2,lit?YEL:BLUE,lit?.95:.15,false)}}}
+ else if(T){c.fillStyle=YEL;c.font='600 18px Segoe UI';c.textBaseline='middle';if(mode==3){['Plan du jour :','1) ranger les photos','2) vider la corbeille'].forEach((l,i)=>c.fillText(l,sx+26,my+(i-1)*22))}else{c.font='600 21px Segoe UI';c.fillText('Range Photos 2019',sx+26,my)}}
+ else{c.font='600 15px Segoe UI';c.fillStyle='rgba(111,216,255,.5)';c.textBaseline='middle';c.fillText('Parle ou écris…',sx+26,my)}
+ c.restore();
+ // microphone: the dome of R2 in a round key, left of the screen
+ const mx=190;c.lineWidth=1.8;c.strokeStyle=col;c.globalAlpha=.9;c.beginPath();c.arc(mx,my,30,0,7);c.stroke();c.globalAlpha=1;c.fillStyle='rgba(5,11,26,.9)';c.beginPath();c.arc(mx,my,28,0,7);c.fill();dome(c,mx,my+1,col,L,.65+.35*Math.sin(t*5),1.5);
+ // send plate, right of the screen: cut corners, starfighter with hyperspace streaks; blue at rest, yellow with text
+ const px=738,py=my-20,k=11,sc=T?YEL:BLUE;c.beginPath();c.moveTo(px+k,py);c.lineTo(px+64,py);c.lineTo(px+64,py+40-k);c.lineTo(px+64-k,py+40);c.lineTo(px,py+40);c.lineTo(px,py+k);c.closePath();c.fillStyle='#050b1a';c.fill();c.lineWidth=1.6;c.strokeStyle=sc;c.globalAlpha=T?.95:.6;c.stroke();c.globalAlpha=1;
+ c.fillStyle=c.strokeStyle=sc;c.globalAlpha=T?1:.7;const sx2=px+34,sy2=py+20;c.beginPath();c.moveTo(sx2+13,sy2);c.lineTo(sx2-9,sy2-9);c.lineTo(sx2-4,sy2);c.lineTo(sx2-9,sy2+9);c.closePath();c.fill();c.lineWidth=1.6;c.lineCap='round';c.beginPath();c.moveTo(sx2-14,sy2-5);c.lineTo(sx2-20,sy2-5);c.moveTo(sx2-16,sy2);c.lineTo(sx2-23,sy2);c.moveTo(sx2-14,sy2+5);c.lineTo(sx2-20,sy2+5);c.stroke();c.lineCap='butt';c.globalAlpha=1}
+const B=document.getElementById('bars');const BN=['Idle','Listening (the mic opens, the wave lives inside)','Ready to send'];[['Idle',0],['Listening (the mic opens, the wave lives inside)',1],['Ready to send',2],['Several lines (Shift+Enter): the bar grows',3]].forEach(([n,m])=>{const st={m};mk(B,960,m==3?136:106,n,(c,t)=>bar(c,t,st.m));if(m<3){const cell=B.lastChild;cell.style.cursor='pointer';cell.addEventListener('click',()=>{st.m=(st.m+1)%3;const sm=cell.querySelector('small');sm.__en=undefined;sm.firstChild.__en=undefined;sm.textContent=(document.documentElement.lang=='fr'&&FR[BN[st.m]])||BN[st.m]})}});
 
 // clickable parts
 document.querySelectorAll('.act,.sq').forEach(b=>b.addEventListener('click',()=>{b.classList.add('pressed');setTimeout(()=>b.classList.remove('pressed'),180)}));

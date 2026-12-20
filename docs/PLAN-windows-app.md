@@ -109,6 +109,14 @@ Goal: a richer R2 language. **Study first, download only after the owner agrees.
 
 **Decision (2026-12-18): a richer synthesizer.** First pass over the sources found no CC0 droid library; user-fed soundboards (101soundboards, Discord ones) mostly hold film audio with no licence shown, so they are excluded from the repository. The synthesizer needs no licence and keeps R2's own sound identity. Sound folder on the user's PC stays a possible later extra.
 
+## Later — a game launcher
+
+Idea from the owner: something like a gaming launcher inside R2. Scope not decided yet; to settle with him before any work:
+
+- Which games it lists (installed games found on the PC, or a list he builds) and how R2 starts one ("lance Fallout").
+- Whether it lives in the drawer, as its own screen, or only by voice.
+- It reuses the "opening programs" tool above: unticked by default, with a confirmation in the chat.
+
 ## Not in the first version
 
 Automations, Spotify, web use, encyclopedia, quiz, themes. They stay in the roadmap for later.
