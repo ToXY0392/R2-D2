@@ -4,6 +4,9 @@ using System.Text.Json.Nodes;
 namespace R2.Core;
 
 /// <summary>The tools offered to the model, on top of <see cref="FileEngine"/>.</summary>
+/// <summary>A family of tools loaded together, so that the model is offered only what the question needs.</summary>
+public enum ToolGroup { Files, Display }
+
 public sealed class FileTools(FileEngine engine, IReadOnlyList<string> roots)
 {
     private const int MaxRead = 6000;
@@ -39,8 +42,11 @@ public sealed class FileTools(FileEngine engine, IReadOnlyList<string> roots)
 
     public static bool Writes(string name) => Writing.Contains(name);
 
-    /// <summary>The allowed tools only: the model never sees the others.</summary>
-    public JsonArray Definitions(bool writingOnly = false) => new(All.Where(t => Allows(t.Name) && (!writingOnly || Writes(t.Name))).Select(t => (JsonNode)new JsonObject
+    /// <summary>The group of a tool; unknown names belong to no group.</summary>
+    public static ToolGroup? GroupOf(string name) => All.Any(t => t.Name == name) ? (name is "afficher_markdown" ? ToolGroup.Display : ToolGroup.Files) : null;
+
+    /// <summary>The allowed tools only: the model never sees the others. <paramref name="groups"/> null means every group.</summary>
+    public JsonArray Definitions(bool writingOnly = false, IReadOnlySet<ToolGroup>? groups = null) => new(All.Where(t => Allows(t.Name) && (groups is null || groups.Contains(GroupOf(t.Name)!.Value)) && (!writingOnly || Writes(t.Name))).Select(t => (JsonNode)new JsonObject
     {
         ["type"] = "function",
         ["function"] = new JsonObject
