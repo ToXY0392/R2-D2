@@ -9,7 +9,7 @@ Tout est de la logique + tests. Aucune interface touchée. Rien n’est fusionn�
 | 2. Explorateur : tests tri, recherche, aperçu, déplacement inter-disques | #140 #141 #142 | `feat/explorer-tests` | #183 (déjà ouverte avant la nuit, mêmes tests + fiche de banc) | voir PR |
 | 3. Rapport du jour (résumé markdown depuis le journal) | #24 | `feat/daily-report` | #184 | 3 tests |
 | 4. Tri « à blanc » d’un dossier surveillé (désactivé par défaut) | #15 | `feat/folder-watch` | #185 | 4 tests, 129 au total |
-| 5. Sauvegarde d’un dossier en ZIP, sans jamais écraser | #22 | `feat/backup` | #186 | 3 tests, 128 au total |
+| 5. Sauvegarde d’un dossier en ZIP, sans jamais écraser | #22 | `feat/backup` | #186 | 4 tests, 129 au total (destination créée via le garde de chemins, après revue de sécurité) |
 | 6. Sélection de l’explorateur transmise au droïde | #143 | `feat/explorer-selection` | #187 | 3 tests (+5 cas), 132 au total |
 
 Chaque PR vise `dev/integration`, avec « Refs #… ». Chaque branche a été testée seule (`dotnet test app/R2.slnx`) : 0 échec.
