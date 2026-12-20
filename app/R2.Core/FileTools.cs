@@ -68,7 +68,7 @@ public sealed class FileTools(FileEngine engine, IReadOnlyList<string> roots)
             switch (name)
             {
                 case "lister_dossier":
-                    var list = engine.List(names.Existing(Arg("chemin"), folder: true));
+                    var list = engine.List(names.Listing(Arg("chemin")));
                     return list.Count == 0 ? "(vide)" : string.Join('\n', list.Take(200).Select(e => (e.IsFolder ? "[dossier] " : "") + Path.GetFileName(e.Path)));
                 case "lire_fichier":
                     return Read(names.Existing(Arg("chemin")));
@@ -80,7 +80,7 @@ public sealed class FileTools(FileEngine engine, IReadOnlyList<string> roots)
                     if (names.UnwantedCopy(folder) is { } there) return "REFUS : ce dossier existe déjà ici : " + there + ". L’utilisateur n’a pas demandé d’en créer un autre : appelle directement copier ou deplacer.";
                     return "Dossier créé : " + engine.CreateFolder(folder);
                 case "ecrire_fichier":
-                    return "Fichier écrit : " + engine.CreateFile(names.Creation(Arg("chemin")), Arg("contenu"));
+                    return "Fichier écrit : " + engine.CreateFile(names.CreationIn(Arg("chemin")), Arg("contenu"));
                 case "deplacer":
                 case "copier":
                     var source = names.Existing(Arg("source"));
@@ -90,7 +90,7 @@ public sealed class FileTools(FileEngine engine, IReadOnlyList<string> roots)
                     var target = names.Existing(Arg("chemin"));
                     return engine.Recycle(target) ? "Mis à la Corbeille : " + target : "REFUS : l’utilisateur a choisi de garder ce fichier, rien n’est supprimé. C’est sa décision : constate-le en une phrase, ne redemande aucune confirmation.";
                 case "creer_markdown":
-                    var note = names.Creation(Arg("chemin"));
+                    var note = names.CreationIn(Arg("chemin"));
                     if (!note.EndsWith(".md", StringComparison.OrdinalIgnoreCase)) note += ".md";
                     var written = engine.CreateFile(note, Arg("contenu"));
                     Display?.Invoke(Path.GetFileName(written), Arg("contenu"));

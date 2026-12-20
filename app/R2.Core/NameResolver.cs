@@ -106,6 +106,30 @@ public sealed class NameResolver(IReadOnlyList<string> roots, string asked)
         catch (NotFoundException) { return given; }
     }
 
+    /// <summary>A folder to list: when the user named one of its sub-folders, that sub-folder (the model often gives the parent).</summary>
+    public string Listing(string given)
+    {
+        var folder = Existing(given, folder: true);
+        return NamedChild(folder, null) ?? folder;
+    }
+
+    /// <summary>A new file: inside the sub-folder the user named, when the model wrote its parent instead.</summary>
+    public string CreationIn(string given)
+    {
+        var path = Creation(given);
+        var parent = Path.GetDirectoryName(path);
+        if (parent is null || !Directory.Exists(parent)) return path;
+        return NamedChild(parent, Path.GetFileNameWithoutExtension(path)) is { } child ? Path.Combine(child, Path.GetFileName(path)) : path;
+    }
+
+    // The only direct sub-folder of `parent` that the user named, except one called `except`.
+    private string? NamedChild(string parent, string? except)
+    {
+        var named = Directory.EnumerateDirectories(parent)
+            .Where(d => !Path.GetFileName(d).StartsWith('.') && Mentioned(Path.GetFileName(d)) && !(except is not null && Flat(Path.GetFileName(d)) == Flat(except))).ToList();
+        return named.Count == 1 ? named[0] : null;
+    }
+
     /// <summary>The existing folder of that name, when the user did not ask for a new one.</summary>
     public string? UnwantedCopy(string folder)
     {

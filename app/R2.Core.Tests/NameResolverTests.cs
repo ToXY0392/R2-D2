@@ -77,4 +77,20 @@ public sealed class NameResolverTests : IDisposable
     [InlineData(@"\\serveur\partage\a.txt")]
     [InlineData("//serveur/partage/a.txt")]
     public void Network_paths_are_not_probed(string path) => Assert.Throws<FileRefusedException>(() => Names("lis a.txt").Existing(path));
+
+    [Fact]
+    public void A_listing_goes_to_the_folder_the_user_named_not_to_its_parent()
+    {
+        Assert.Equal(_bench, Names("liste de dossier R2 bench sur mon bureau").Listing(_zone));
+        Assert.Equal(_zone, Names("liste mon bureau").Listing(_zone));
+    }
+
+    [Fact]
+    public void A_new_file_goes_in_the_folder_the_user_named_when_the_model_wrote_its_parent()
+    {
+        Assert.Equal(Path.Combine(_bench, "brouillon 2.txt"), Names("dans R2 bench tu crées un fichier texte appelé brouillon 2").CreationIn(Path.Combine(_zone, "brouillon 2.txt")));
+        Assert.Equal(Path.Combine(_zone, "brouillon 2.txt"), Names("crée un fichier brouillon 2").CreationIn(Path.Combine(_zone, "brouillon 2.txt")));
+        // A new file that carries the name of the folder is not sent inside it.
+        Assert.Equal(Path.Combine(_zone, "R2 bench.txt"), Names("crée R2 bench").CreationIn(Path.Combine(_zone, "R2 bench.txt")));
+    }
 }
