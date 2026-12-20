@@ -14,6 +14,8 @@ Tout est de la logique + tests. Aucune interface touchée. Rien n’est fusionn�
 | Bonus : habitudes apprises (propositions de règles depuis le journal) | #25 | `feat/learned-habits` | #189 | 2 tests, 127 au total |
 | Bonus : garde-fous du design (palette de couleurs, divider et storybook présents) + vérification de PR « le storybook change avec le XAML » | — | `feat/design-guard` | #190 | 2 tests, 127 au total ; la vérification de PR n’a pas pu être essayée |
 | Bonus : liste déroulante au style R2 (micro, filtres de l’explorateur), storybook à jour | #172 | `design/combobox` | #191 | compile, 125 tests ; **non vu à l’écran** |
+| Outils par groupes, fichiers d’abord (comportement inchangé par défaut) | #169 | `feat/tool-groups` | #192 | 3 tests, 128 au total |
+| Langage courant : « liste/écris dans le dossier nommé » au lieu du dossier parent (2 des 3 échecs connus du banc) | #144 | `feat/everyday-speech` | 193 | 2 tests, 127 au total ; **banc non lancé** (il aurait pu faire ramer votre jeu), à lancer avant de fusionner |
 
 Chaque PR vise `dev/integration`, avec « Refs #… ». Chaque branche a été testée seule (`dotnet test app/R2.slnx`) : 0 échec.
 
