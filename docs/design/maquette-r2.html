@@ -30,7 +30,7 @@ canvas#boot{position:fixed;inset:0;z-index:5;background:#02030A;transition:opaci
 .act.go{background:#FFE066}.act.go>span{color:#1a1400;background:linear-gradient(180deg,#FFE88A,#F2C230)}
 .act.go>span::after{content:"";position:absolute;top:0;bottom:0;width:36px;left:-60px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);animation:sweep 2.6s ease-in-out infinite}
 @keyframes sweep{0%,55%{left:-60px}100%{left:calc(100% + 30px)}}
-.act.no{background:rgba(111,216,255,.75)}.act.no>span{color:#6FD8FF;background:#050b1a}
+.act.no{background:rgba(111,216,255,.75)}.act.no>span{color:#FFE066;background:#050b1a}
 #card .keys{display:flex;gap:16px;justify-content:center}
 
 
@@ -87,13 +87,13 @@ canvas#boot{position:fixed;inset:0;z-index:5;background:#02030A;transition:opaci
 .mdwin code{background:rgba(111,216,255,.12);padding:1px 6px;color:#FFE066;font-family:Consolas,monospace;font-size:13px}
 .mdwin b{color:#fff}.mdwin .mdb::-webkit-scrollbar{width:6px}.mdwin .mdb::-webkit-scrollbar-track{background:transparent}.mdwin .mdb::-webkit-scrollbar-thumb{background:rgba(111,216,255,.35)}.mdwin .mdb{scrollbar-width:thin;scrollbar-color:rgba(111,216,255,.35) transparent}
 .mdwin h2{text-transform:none;letter-spacing:0;border:0;padding:0}.mdwin .mdh>span{display:none}.mdcopy{margin-left:auto;padding:1.5px;border:0;cursor:pointer;background:rgba(111,216,255,.85);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);font:inherit}
-.mdcopy>b{display:flex;align-items:center;gap:7px;padding:4px 12px 4px 10px;background:#050b1a;color:#6FD8FF;font-size:10px;font-weight:700;letter-spacing:.16em;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
-.mdcopy>b::before{content:"";border-left:6px solid currentColor;border-top:4px solid transparent;border-bottom:4px solid transparent}
-.mdcopy:hover{filter:brightness(1.25)}.mdcopy.done{background:#FFE066}.mdcopy.done>b{color:#FFE066}.mdcopy.done>b::before{border:0;width:5px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translate(-1px,-2px)}#opt{position:fixed;top:64px;right:12px;width:208px;max-height:calc(100vh - 80px);overflow:auto;z-index:20;background:rgba(2,5,12,.94);border:1px solid rgba(111,216,255,.3);padding:8px 10px 10px;font-size:11px}
+.mdcopy>b{display:flex;align-items:center;gap:7px;padding:6px 10px;background:#050b1a;color:#6FD8FF;font-size:10px;font-weight:700;letter-spacing:.16em;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+.mdcopy>b::before{display:none}.mdcopy.done>b svg{display:none}
+.mdcopy:hover{filter:brightness(1.25)}.mdcopy.done{background:#FFE066}.mdcopy.done>b{color:#FFE066}.mdcopy.done>b::before{display:block;content:"";border:0;width:5px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translate(-1px,-2px)}#opt{position:fixed;top:64px;right:12px;width:208px;max-height:calc(100vh - 80px);overflow:auto;z-index:20;background:rgba(2,5,12,.94);border:1px solid rgba(111,216,255,.3);padding:8px 10px 10px;font-size:11px}
 #opt.min .og,#opt.min #optauto{display:none}#opt .oh{display:flex;align-items:center;justify-content:space-between;font-weight:700;letter-spacing:.16em;color:#6FD8FF;cursor:pointer}
 #opt .og{margin-top:9px}#opt .ot{font-weight:700;letter-spacing:.16em;color:#FFE066;opacity:.8;margin-bottom:4px;font-size:10px}
 #opt .ob{display:flex;flex-wrap:wrap;gap:4px}#opt button{background:#050b1a;border:1px solid rgba(111,216,255,.4);color:#6FD8FF;font:600 11px Bahnschrift,'Segoe UI',sans-serif;padding:3px 8px;cursor:pointer}
-#opt button:hover{border-color:#FFE066;color:#FFE066}#opt button.m{border-color:currentColor}#optauto{margin-top:10px;width:100%;padding:5px;font-weight:700;letter-spacing:.12em}</style></head><body class="boot">
+#opt button:hover{border-color:#FFE066;color:#FFE066}#opt button.m{border-color:currentColor}#optauto{margin-top:10px;width:100%;padding:5px;font-weight:700;letter-spacing:.12em}.btn:hover rect{stroke-opacity:.8}#mdrawer{position:absolute;left:18px;top:68px;width:280px;padding:18px 18px 8px;background:rgba(2,5,16,.94);border:1px solid rgba(111,216,255,.28);z-index:6;transform:translateX(-310px);opacity:0;pointer-events:none;transition:transform .25s,opacity .25s}#mdrawer.open{transform:none;opacity:1;pointer-events:auto}#mdrawer .ln{display:flex;align-items:center;gap:14px;margin-bottom:12px;font-size:15px;color:#fff;cursor:pointer}#mdrawer .ln:hover .sq{border-color:rgba(111,216,255,.8)}#mdrawer .sq{width:56px;height:44px;display:flex;align-items:center;justify-content:center;background:rgba(2,5,16,.88);border:1px solid rgba(111,216,255,.28)}#mdrawer svg{width:18px;height:18px;fill:none;stroke:#6FD8FF;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}</style></head><body class="boot">
 <canvas id="sky"></canvas>
 <div id="note">Maquette animée<br>Panneau OPTIONS : tous les états</div>
 <div id="opt"><div class="oh" onclick="this.parentNode.classList.toggle('min')">OPTIONS <span>▾</span></div>
@@ -103,19 +103,20 @@ canvas#boot{position:fixed;inset:0;z-index:5;background:#02030A;transition:opaci
 <div class="og"><div class="ot">BARRE</div><div class="ob"><button data-a="b0">Repos</button><button data-a="b1">Écoute</button><button data-a="b2">Saisie</button><button data-a="b3">Envoi</button></div></div>
 <button id="optauto" onclick="location.hash='#auto';location.reload()">LECTURE AUTO ▶</button></div><div id="app">
  <div id="menu" class="btn" data-i="menu"></div>
+ <div id="mdrawer"><div class="ln"><div class="sq"><svg viewBox="0 0 24 24"><path d="M9.75,4.74 L10.31,2.14 L13.69,2.14 L14.25,4.74 L15.55,5.28 L17.77,3.83 L20.17,6.23 L18.72,8.45 L19.26,9.75 L21.86,10.31 L21.86,13.69 L19.26,14.25 L18.72,15.55 L20.17,17.77 L17.77,20.17 L15.55,18.72 L14.25,19.26 L13.69,21.86 L10.31,21.86 L9.75,19.26 L8.45,18.72 L6.23,20.17 L3.83,17.77 L5.28,15.55 L4.74,14.25 L2.14,13.69 L2.14,10.31 L4.74,9.75 L5.28,8.45 L3.83,6.23 L6.23,3.83 L8.45,5.28 Z M15,12 A3,3 0 1 1 9,12 A3,3 0 1 1 15,12 Z"/></svg></div>Réglages</div><div class="ln"><div class="sq"><svg viewBox="0 0 24 24"><path d="M4,9 H8 L13,5 V19 L8,15 H4 Z M16,9 A4,4 0 0 1 16,15 M18.5,6.5 A7.5,7.5 0 0 1 18.5,17.5"/></svg></div>Couper le son</div><div class="ln"><div class="sq"><svg viewBox="0 0 24 24"><path d="M3,6 H9 L11,8 H21 V19 H3 Z"/></svg></div>Fichiers</div></div>
  <div id="deck"><canvas id="lamps" width="436" height="128"></canvas><div id="state">EN ATTENTE</div><div id="bar"></div></div>
  <div id="hello"><b>Bonjour. Je suis là.</b></div><div id="log"></div>
  <div id="card"></div><div id="busy">R2-D2 démarre LM Studio et charge le modèle, patiente…</div><div id="input"><div id="dbar"><canvas id="dots"></canvas><div id="dtext"><span id="typed"></span></div></div></div>
 </div>
 <script>
 const MD_TEXT='# Pâte à crêpes\n\nPour **4 personnes**, environ 12 crêpes.\n\n## Ingrédients\n- 250 g de farine\n- 3 œufs\n- 50 cl de lait\n\n## Préparation\n1. Mélanger la farine et les œufs.\n2. Ajouter le lait petit à petit.\n3. Laisser reposer `1 h` au frais.\n';
-function copyMd(b){try{navigator.clipboard.writeText(MD_TEXT)}catch(e){}const l=b.querySelector('b');l.textContent='COPIÉ';b.classList.add('done');setTimeout(()=>{l.textContent='COPIER';b.classList.remove('done')},1800)}
+function copyMd(b){try{navigator.clipboard.writeText(MD_TEXT)}catch(e){}b.classList.add('done');setTimeout(()=>b.classList.remove('done'),1800)}
 document.addEventListener('click',e=>{const b=e.target.closest('.mdcopy');if(!b)return;e.stopImmediatePropagation();copyMd(b)},true);
 
 const ICON={menu:'<path d="M-8-6H8M-8 0H8M-8 6H8"/>',mic:'<rect x="-3.5" y="-9" width="7" height="12" rx="3.5"/><path d="M-7 0a7 7 0 0 0 14 0M0 7V11M-4 11H4"/>',go:'<path d="M-9 0H8M2-6L8 0L2 6"/>'};
 document.querySelectorAll('.btn[data-i]').forEach(b=>{const w=b.id=='menu'?56:40,h=b.id=='menu'?44:40,o=(x,y,W,H,k)=>[[x+k,y],[x+W-k,y],[x+W,y+k],[x+W,y+H-k],[x+W-k,y+H],[x+k,y+H],[x,y+H-k],[x,y+k]].join(' ');
  b.style.width=w+'px';b.style.height=h+'px';
- b.innerHTML='<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" style="position:absolute;inset:0"><polygon points="'+o(1,1,w-2,h-2,9)+'" fill="#050b1a" stroke="#6FD8FF" stroke-width="1.4"/><polygon points="'+o(4,4,w-8,h-8,7)+'" fill="none" stroke="#FFE066" stroke-width=".8"/><g transform="translate('+w/2+' '+h/2+')" fill="none" stroke="#6FD8FF" stroke-width="1.8" stroke-linecap="round">'+ICON[b.dataset.i]+'</g></svg>'});
+ b.innerHTML='<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" style="position:absolute;inset:0"><rect x=".5" y=".5" width="'+(w-1)+'" height="'+(h-1)+'" fill="#050b1a" fill-opacity=".88" stroke="#6FD8FF" stroke-opacity=".28"/><g transform="translate('+w/2+' '+h/2+')" fill="none" stroke="#6FD8FF" stroke-width="1.8" stroke-linecap="round">'+ICON[b.dataset.i]+'</g></svg>'});
 // ciel
 const sky=document.getElementById('sky'),sc=sky.getContext('2d');let stars=[];
 function size(){sky.width=innerWidth;sky.height=innerHeight;stars=Array.from({length:130},()=>({x:Math.random()*sky.width,y:Math.random()*sky.height,r:Math.random()*1.2+.3,p:Math.random()*6,s:.3+Math.random()*.9}))}
@@ -191,11 +192,10 @@ function drawBar(t){
  const wv=Math.max(0,(lp-.55)/.45)*env;if(wv>.02){for(let c=0;c<12;c++){const loud=Math.abs(Math.sin(now*5+c*.7))*Math.abs(Math.sin(now*1.9+c*.23));
    for(let r=0;r<5;r++){const lit=Math.abs(r-2)<=loud*env*2.3,x=84+c*10,y=22+r*7;if(lit)dot(x,y,2,YEL,.35+.65*wv);else dot(x,y,2,BLUE,.18*wv)}}}
  // 4. envoi : la plaque aux coins coupés du bouton Annuler (bleue au repos, jaune quand il y a du texte)
- {const px=W-118,py=16,pw=100,ph=40,k=11,col=ready?'255,224,102':'111,216,255';
+ {const px=W-82,py=16,pw=64,ph=40,k=11,col=ready?'255,224,102':'111,216,255';
   cx.beginPath();cx.moveTo(px+k,py);cx.lineTo(px+pw,py);cx.lineTo(px+pw,py+ph-k);cx.lineTo(px+pw-k,py+ph);cx.lineTo(px,py+ph);cx.lineTo(px,py+k);cx.closePath();
   cx.fillStyle='#050b1a';cx.fill();cx.lineWidth=1.6;cx.strokeStyle='rgba('+col+','+(ready?.95:.6)+')';cx.stroke();
-  cx.fillStyle='rgba('+col+','+(ready?1:.7)+')';cx.beginPath();cx.moveTo(px+16,py+ph/2-5);cx.lineTo(px+16,py+ph/2+5);cx.lineTo(px+23,py+ph/2);cx.closePath();cx.fill();
-  cx.font='700 11px Bahnschrift,sans-serif';cx.letterSpacing='2px';cx.textBaseline='middle';cx.fillText('ENVOYER',px+30,py+ph/2+.5);cx.letterSpacing='0px'}
+  cx.fillStyle=cx.strokeStyle='rgba('+col+','+(ready?1:.7)+')';cx.beginPath();cx.moveTo(px+pw/2+2+13,py+ph/2);cx.lineTo(px+pw/2+2-9,py+ph/2-9);cx.lineTo(px+pw/2+2-4,py+ph/2);cx.lineTo(px+pw/2+2-9,py+ph/2+9);cx.closePath();cx.fill();cx.lineWidth=1.6;cx.lineCap='round';cx.beginPath();cx.moveTo(px+pw/2+2-14,py+ph/2-5);cx.lineTo(px+pw/2+2-20,py+ph/2-5);cx.moveTo(px+pw/2+2-16,py+ph/2);cx.lineTo(px+pw/2+2-23,py+ph/2);cx.moveTo(px+pw/2+2-14,py+ph/2+5);cx.lineTo(px+pw/2+2-20,py+ph/2+5);cx.stroke();cx.lineCap='butt'}
  // 5. cockpit : balayage radar, viseur aux quatre coins, voyants de liaison, verrouillage du texte
  
  const hot=listening||typing||sentAge<.5;const L0=10;cx.lineWidth=1.6;cx.strokeStyle=hot?'rgba(255,224,102,.95)':'rgba(111,216,255,.7)';
@@ -234,7 +234,7 @@ async function loop(){let n=0;const h=document.getElementById('hello');h.style.o
  if(n%3==2){curMood=moodBy('colere');setMode(3);await say('Encore du ménage… Je peux le jeter ?');showTrash();await sleep(3500)}
  setMode(0);await sleep(2600)}}
 
-const MD_HTML='<div class="mdh"><i></i>recette-crepes.md<button class="mdcopy" title="Copier le markdown"><b>COPIER</b></button></div><div class="mdb"><h1>Pâte à crêpes</h1><p style="margin:0">Pour <b>4 personnes</b>, environ 12 crêpes.</p><h2>Ingrédients</h2><ul><li>250 g de farine</li><li>3 œufs</li><li>50 cl de lait</li></ul><h2>Préparation</h2><ol><li>Mélanger la farine et les œufs.</li><li>Ajouter le lait petit à petit.</li><li>Laisser reposer <code>1 h</code> au frais.</li></ol></div>';
+const MD_HTML='<div class="mdh"><i></i>recette-crepes.md<button class="mdcopy" title="Copier le markdown"><b><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="1.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg></b></button></div><div class="mdb"><h1>Pâte à crêpes</h1><p style="margin:0">Pour <b>4 personnes</b>, environ 12 crêpes.</p><h2>Ingrédients</h2><ul><li>250 g de farine</li><li>3 œufs</li><li>50 cl de lait</li></ul><h2>Préparation</h2><ol><li>Mélanger la farine et les œufs.</li><li>Ajouter le lait petit à petit.</li><li>Laisser reposer <code>1 h</code> au frais.</li></ol></div>';
 const TRASH_HTML='<div class="b"><span style="color:#fff">Dune (ancienne copie).mkv</span></div><div class="keys"><div class="act go"><span>Mettre à la corbeille</span></div><div class="act no"><span>Annuler</span></div></div>';
 function showMd(){return add(MD_HTML,'r2 copycard mdwin')}
 function showTrash(){const k=add(TRASH_HTML,'r2 copycard');k.style.alignSelf='center';k.style.textAlign='center';return k}
@@ -258,9 +258,10 @@ const om=document.getElementById('omoods');MOODS.forEach((m,i)=>{const b=documen
 document.getElementById('opt').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a;if(a[0]=='m'&&/^m\d+$/.test(a)){leaveBoot();curMood=MOODS[+a.slice(1)];setMode(3)}else if(OPTS[a])OPTS[a]()});
 if(MANUAL){leaveBoot();setMode(0);document.getElementById('hello').style.opacity=1;document.getElementById('optauto').textContent='LECTURE AUTO ▶'}else{document.getElementById('optauto').textContent='MODE MANUEL';document.getElementById('optauto').onclick=()=>{location.hash='#manual';location.reload()}}
 if(!MANUAL){loop();document.addEventListener('click',()=>setMode((mode+1)%4))}
+{const dw=document.getElementById('mdrawer');document.getElementById('menu').addEventListener('click',e=>{e.stopPropagation();dw.classList.toggle('open')});document.addEventListener('click',e=>{if(e.target.closest('#menu'))return;if(!dw.contains(e.target)||e.target.closest('.ln'))dw.classList.remove('open')},true)}
 // the bar answers clicks in manual mode: the mic listens, the plate sends, the rest starts typing
 if(MANUAL){const bar=document.getElementById('dbar');const zone=e=>{const r=bar.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,L=input.classList.contains('listening');
- if(x>=r.width-118&&x<=r.width-18&&y>=16&&y<=56)return input.classList.contains('ready')?'send':'';
+ if(x>=r.width-82&&x<=r.width-18&&y>=16&&y<=56)return input.classList.contains('ready')?'send':'';
  if(x>=18&&x<=(L?222:62)&&y>=14&&y<=58)return 'mic';return 'text'};
  bar.addEventListener('click',e=>{const z=zone(e);if(z=='send')OPTS.b3();else if(z=='mic')(input.classList.contains('listening')?OPTS.b0:OPTS.b1)();else if(z=='text'&&!input.classList.contains('ready'))OPTS.b2()});
  bar.addEventListener('mousemove',e=>{bar.style.cursor=zone(e)?'pointer':'default'})}
