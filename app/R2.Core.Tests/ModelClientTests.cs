@@ -133,6 +133,8 @@ public sealed class ModelClientTests : IDisposable
     [InlineData("HUMEUR: joie\nDossier créé : Photos")]
     [InlineData("La note a été déplacée dans Archive.")]
     [InlineData("C’est fait !")]
+    [InlineData("Le fichier brouillon.txt est maintenant dans la Corbeille.")]
+    [InlineData("HUMEUR: joie\nLe fichier est bien à la Corbeille.")]
     public async Task A_claim_without_any_tool_is_corrected(string claim)
     {
         var reply = await Client(new FakeModel(Text(claim))).AskAsync("Occupe-toi de mes affaires.");
@@ -147,6 +149,18 @@ public sealed class ModelClientTests : IDisposable
     public async Task A_reply_that_claims_nothing_is_kept(string said)
     {
         Assert.Equal(said, await Client(new FakeModel(Text(said))).AskAsync("Bonjour."));
+    }
+
+    [Fact]
+    public async Task A_recycle_claim_for_a_thrown_away_file_forces_the_tool()
+    {
+        var path = Path.Combine(_zone, "brouillon.txt");
+        File.WriteAllText(path, "n");
+        var fake = new FakeModel(Text("Le fichier brouillon.txt est maintenant dans la Corbeille."), Call("supprimer", new() { ["chemin"] = path }), Text("Je demande confirmation."));
+        var results = new List<string>();
+        await Client(fake).AskAsync("Jette le fichier " + path + " à la Corbeille", (_, _, result) => results.Add(result));
+        Assert.Equal("required", fake.Requests[1]["tool_choice"]?.GetValue<string>());
+        Assert.Single(results);
     }
 
     [Fact]
