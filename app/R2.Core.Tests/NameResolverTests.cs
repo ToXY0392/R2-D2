@@ -81,6 +81,17 @@ public sealed class NameResolverTests : IDisposable
         Assert.Equal(Path.Combine(_zone, "Factures"), Names("crée un dossier Factures").Creation(Path.Combine(_zone, "Factures")));
     }
 
+    [Fact]
+    public void An_item_written_before_its_folder_is_found_inside_it() =>
+        Assert.Equal(Path.Combine(_bench, "Archive"), Names("dans le dossier archives de R2 bench").Existing("archives R2 bench", folder: true));
+
+    [Fact]
+    public void Listing_the_parent_lists_the_folder_the_user_named()
+    {
+        Assert.Equal(_bench, Names("liste de dossier R2 bench sur mon bureau").Listing(_zone));
+        Assert.Equal(_zone, Names("qu'est-ce qu'il y a sur mon bureau").Listing(_zone));
+    }
+
     [Theory]
     [InlineData(@"\\serveur\partage\a.txt")]
     [InlineData("//serveur/partage/a.txt")]

@@ -45,6 +45,15 @@ public sealed class NameResolver(IReadOnlyList<string> roots, string asked)
             var parent = Flat(name[(of.Index + of.Length)..]);
             matches = Matches(name[..of.Index]).Where(p => Flat(Path.GetFileName(Path.GetDirectoryName(p)!)) == parent).ToList();
         }
+        // "archives R2 bench": the item written first, inside the folder written last.
+        var words = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        for (var cut = 1; matches.Count == 0 && cut < words.Length; cut++)
+        {
+            var parent = Flat(string.Join(' ', words[cut..]));
+            var child = string.Join(' ', words[..cut]);
+            matches = Matches(child).Concat(Matches(child, plural: true)).Distinct()
+                .Where(p => Flat(Path.GetFileName(Path.GetDirectoryName(p)!)) == parent).ToList();
+        }
         return Best(matches, given)
             ?? throw new NotFoundException("Introuvable : « " + name + " » n’existe pas dans les dossiers de l’utilisateur.");
     }
@@ -117,6 +126,13 @@ public sealed class NameResolver(IReadOnlyList<string> roots, string asked)
         // A parent that exists nowhere is a new folder: keep the path as written.
         try { return Path.Combine(Existing(string.Join('\\', parts[..^1]), folder: true), parts[^1]); }
         catch (NotFoundException) { return given; }
+    }
+
+    /// <summary>The folder to list: the model often aims at the parent of the folder the user named.</summary>
+    public string Listing(string folder)
+    {
+        var named = Directory.EnumerateDirectories(folder).Where(d => Mentioned(Path.GetFileName(d))).ToList();
+        return named.Count == 1 ? named[0] : folder;
     }
 
     /// <summary>The existing folder of that name, when the user did not ask for a new one.</summary>
