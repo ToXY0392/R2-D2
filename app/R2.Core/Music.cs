@@ -6,6 +6,9 @@ namespace R2.Core;
 
 public enum MusicCommand { Play, Pause, Next, Previous }
 
+/// <summary>What the player shows.</summary>
+public sealed record Track(string Title, string Artist, bool Playing, TimeSpan Position, TimeSpan Length);
+
 /// <summary>The music player of the PC, as R2 is allowed to drive it.</summary>
 public interface IMusic
 {
@@ -31,6 +34,19 @@ public sealed class SpotifyMusic : IMusic
         var track = await session.TryGetMediaPropertiesAsync();
         return track.Artist.Length > 0 ? track.Title + " — " + track.Artist : track.Title;
     });
+
+    /// <returns>Null when Spotify is not open.</returns>
+    public Track? Current() => Wait(async () =>
+    {
+        if (await SessionAsync() is not { } session) return null;
+        var media = await session.TryGetMediaPropertiesAsync();
+        var time = session.GetTimelineProperties();
+        var playing = session.GetPlaybackInfo().PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
+        return new Track(media.Title, media.Artist, playing, time.Position, time.EndTime);
+    });
+
+    public bool Seek(TimeSpan position) => Wait(async () =>
+        await SessionAsync() is { } session && await session.TryChangePlaybackPositionAsync(position.Ticks));
 
     public bool Send(MusicCommand command) => Wait(async () =>
     {

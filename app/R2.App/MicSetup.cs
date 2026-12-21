@@ -22,50 +22,81 @@ public sealed class MicSetup : StackPanel, IDisposable
     private Microphone? _microphone;
     private string? _understood; // the last sentence understood, kept on screen
 
+    private readonly CheckBox _mute = Box("Couper le son de R2");
+    private Settings _current;
+
+    /// <summary>Raised at every change: there is no button to save.</summary>
     public event Action<Settings>? Saved;
 
-    public MicSetup(Settings current, Func<Task<Transcriber>> transcriber)
+    public MicSetup(Settings current, Func<Task<Transcriber>> transcriber, bool muted, Action<bool> mute)
     {
         _transcriber = transcriber;
-        Width = 360;
+        _current = current;
         foreach (var name in Microphone.Devices()) _devices.Items.Add(name);
         _devices.SelectedIndex = Math.Max(0, _devices.Items.IndexOf(current.Microphone));
-        _devices.SelectionChanged += (_, _) => Start();
         _threshold.Value = current.Threshold;
-        var save = new Button { Content = "Enregistrer", Margin = new Thickness(0, 10, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
-        save.Click += (_, _) =>
-        {
-            Dispose();
-            IsEnabled = false;
-            Saved?.Invoke(new Settings(_devices.SelectedItem as string, _threshold.Value,
-                _read.IsChecked == true, _write.IsChecked == true, _recycle.IsChecked == true, Confirmed: true,
-                WatchDownloads: current.WatchDownloads, Music: _music.IsChecked == true));
-        };
         _read.IsChecked = current.Read;
         _write.IsChecked = current.Write;
         _recycle.IsChecked = current.Recycle;
         _music.IsChecked = current.Music;
-        var all = new Button { Content = "Tout cocher", Margin = new Thickness(0, 6, 0, 14), HorizontalAlignment = HorizontalAlignment.Left };
-        all.Click += (_, _) => _read.IsChecked = _write.IsChecked = _recycle.IsChecked = _music.IsChecked = true;
-        var privacy = new Button { Content = "Confidentialité du micro (Windows)", Margin = new Thickness(0, 8, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
+        _mute.IsChecked = muted;
+
+        foreach (var box in new[] { _read, _write, _recycle, _music })
+        {
+            box.Checked += (_, _) => Keep();
+            box.Unchecked += (_, _) => Keep();
+        }
+        _devices.SelectionChanged += (_, _) => { Keep(); Start(); };
+        _threshold.ValueChanged += (_, _) => Keep();
+        _mute.Checked += (_, _) => mute(true);
+        _mute.Unchecked += (_, _) => mute(false);
+
+        var all = new Button { Content = "Tout cocher", Margin = new Thickness(0, 6, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
+        all.Click += (_, _) => _read.IsChecked = _write.IsChecked = _recycle.IsChecked = true;
+        var privacy = new Button { Content = "Confidentialité du micro (Windows)", Margin = new Thickness(0, 10, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
         privacy.Click += (_, _) => Process.Start(new ProcessStartInfo("ms-settings:privacy-microphone") { UseShellExecute = true });
-        Children.Add(Text("Ce que R2-D2 a le droit de faire"));
-        Children.Add(_read);
-        Children.Add(_write);
-        Children.Add(_recycle);
-        Children.Add(_music);
-        Children.Add(all);
-        Children.Add(Text("Réglage du micro"));
-        Children.Add(_devices);
-        Children.Add(Text("Parle : la barre doit bouger."));
-        Children.Add(_level);
-        Children.Add(_status);
-        Children.Add(Text("Sensibilité (vers la droite : plus sensible)"));
-        Children.Add(_threshold);
-        Children.Add(privacy);
-        Children.Add(save);
-        Start();
+
+        (string Name, StackPanel Page)[] pages =
+        [
+            ("Droits", Column(Text("Ce que R2-D2 a le droit de faire"), _read, _write, _recycle, all)),
+            ("Micro", Column(_devices, Text("Parle : la barre doit bouger."), _level, _status, Text("Sensibilité (vers la droite : plus sensible)"), _threshold, privacy)),
+            ("Son", Column(_mute)),
+            ("Comptes", Column(_music, Text("Spotify est piloté par les touches multimédia de Windows : aucun compte à relier."), Text("Messagerie : bientôt."))),
+            ("Général", Column(Text("Surveillance des téléchargements et démarrage avec Windows : bientôt."))),
+            ("Modèle", Column(Text("Modèle de langage : Ministral 3 14B"), Text("Moteur : LM Studio"), Text("Reconnaissance vocale : Whisper large-v3-turbo")))
+        ];
+        var tabs = new WrapPanel { Margin = new Thickness(0, 0, 0, 14) };
+        var page = new ContentControl { Focusable = false, MinHeight = 260, Content = pages[0].Page };
+        foreach (var (name, content) in pages)
+        {
+            var tab = new Button { Content = name, Padding = new Thickness(10, 5, 10, 5), Margin = new Thickness(0, 0, 6, 6) };
+            tab.Click += (_, _) =>
+            {
+                page.Content = content;
+                foreach (Button other in tabs.Children) other.SetResourceReference(Control.ForegroundProperty, other == tab ? "Yellow" : "Text");
+                // The microphone listens only while its tab is shown.
+                if (name == "Micro") Start();
+                else Dispose();
+            };
+            tabs.Children.Add(tab);
+        }
+        ((Button)tabs.Children[0]).SetResourceReference(Control.ForegroundProperty, "Yellow");
+        Children.Add(tabs);
+        Children.Add(page);
     }
+
+    private static StackPanel Column(params UIElement[] children)
+    {
+        var column = new StackPanel();
+        foreach (var child in children) column.Children.Add(child);
+        return column;
+    }
+
+    private void Keep() => Saved?.Invoke(_current = _current with
+    {
+        Microphone = _devices.SelectedItem as string, Threshold = _threshold.Value, Confirmed = true,
+        Read = _read.IsChecked == true, Write = _write.IsChecked == true, Recycle = _recycle.IsChecked == true, Music = _music.IsChecked == true
+    });
 
     // Listens with the chosen device; each sentence heard is shown and tunes the sensitivity.
     private void Start()

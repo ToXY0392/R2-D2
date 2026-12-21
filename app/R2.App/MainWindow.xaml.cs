@@ -53,11 +53,15 @@ public partial class MainWindow : Window
         Thread.LayoutUpdated += (_, _) => Recede();
         // The start-up screen says when it is over.
         Startup.Done += () => OnBoot(this, new RoutedEventArgs());
-        ListenButton.ApplyTemplate();
-        if (ListenButton.Template.FindName("Shell", ListenButton) is MicCapsule capsule) capsule.Level = () => Deck.Level;
+        BuildSignal();
+        // Closing the settings releases the microphone tried there, and keeps a first run from coming back.
+        SettingsWindow.Closed += () =>
+        {
+            CloseMicSetup();
+            if (_settings is not { Confirmed: true }) Save((_settings ?? new Settings()) with { Confirmed = true });
+        };
         Thread.LayoutUpdated += (_, _) => Hello.Visibility = Thread.Children.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         Deck.State = () => _preparing ? HoloDeck.Preparing : _microphone is null && Running() is { } running ? running : _working ? "CALCUL EN COURS" : _speaking ? "TRANSMISSION" : _microphone is not null ? "RÉCEPTION" : "EN ATTENTE";
-        SizeChanged += (_, _) => FitDrawer();
         var data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "R2");
         Directory.CreateDirectory(data);
         _journal = new Journal(Path.Combine(data, "journal.json"));
@@ -86,6 +90,7 @@ public partial class MainWindow : Window
             Boot.Focus();
             // First launch: permissions and microphone come first.
             if (_settings is not { Confirmed: true }) ShowMicSetup();
+            if (_settings?.Music == true) Player.Visibility = Visibility.Visible;
             ShowModelSetup();
             // A failure stays silent here: the click on the microphone tries again and says why.
             if (File.Exists(Transcriber.DefaultModel)) _ = LoadSpeechAsync();
@@ -116,8 +121,15 @@ public partial class MainWindow : Window
                 Scroll.ScrollToEnd();
             }
             line?.Refresh();
+            if (line is not null && !_tray.Exists(t => t.Operation == operation))
+            {
+                var item = new OperationLine(operation) { Margin = new Thickness(0, 10, 0, 0) };
+                _tray.Add((operation, item));
+                TaskItems.Children.Add(item);
+            }
             if (operation.Outcome is not null) _operations.RemoveAt(i);
         }
+        ShowTasks();
         if (_operations.Count == 0) _follow.Stop();
     }
 
@@ -138,6 +150,44 @@ public partial class MainWindow : Window
             transform.CenterX = Thread.ActualWidth / 2 - offset.X;
             transform.CenterY = line.ActualHeight / 2;
             transform.ScaleX = transform.ScaleY = scale;
+        }
+    }
+
+    // The indicator of the header: how many tasks run and how far they are; finished ones stay until the list is closed.
+    private readonly List<(Operation Operation, OperationLine Line)> _tray = [];
+
+    private void ShowTasks()
+    {
+        _tray.ForEach(t => t.Line.Refresh());
+        TaskKey.Visibility = _tray.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+        if (_tray.Count == 0) { TaskList.Visibility = Visibility.Collapsed; return; }
+        var running = _tray.Count(t => t.Operation.Outcome is null);
+        TaskLabel.Text = running switch { 0 => "Tâches terminées", 1 => "1 tâche en cours", _ => running + " tâches en cours" };
+        TaskBar.Value = _tray.Average(t => t.Operation.Outcome is null ? t.Operation.Fraction : 1);
+    }
+
+    private void OnTasks(object sender, RoutedEventArgs e)
+    {
+        if (TaskList.Visibility != Visibility.Visible) { TaskList.Visibility = Visibility.Visible; return; }
+        TaskList.Visibility = Visibility.Collapsed;
+        foreach (var done in _tray.Where(t => t.Operation.Outcome is not null).ToList())
+        {
+            TaskItems.Children.Remove(done.Line);
+            _tray.Remove(done);
+        }
+        ShowTasks();
+    }
+
+    private void BuildSignal()
+    {
+        int[] heights = [6, 10, 13, 16, 13, 10, 6];
+        for (var i = 0; i < heights.Length; i++)
+        {
+            var scale = new ScaleTransform(1, .2);
+            Signal.Children.Add(new System.Windows.Shapes.Rectangle { Width = 2, Height = heights[i], Margin = new Thickness(1, 0, 1, 0), RenderTransform = scale, RenderTransformOrigin = new Point(.5, .5), Fill = (Brush)FindResource("Yellow") });
+            if (SystemParameters.ClientAreaAnimation)
+                scale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(.2, 1, TimeSpan.FromMilliseconds(450)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, BeginTime = TimeSpan.FromMilliseconds(i * 90) });
+            else scale.ScaleY = .7;
         }
     }
 
@@ -428,11 +478,8 @@ public partial class MainWindow : Window
         // Nothing is written in the empty bar while he does not listen.
         Hint.Text = off ? "" : state;
         ListenButton.Tag = !off;
-        // The key opens into a capsule while he listens, and closes again after.
-        var width = state == Listening ? 208.0 : 48.0;
-        if (SystemParameters.ClientAreaAnimation)
-            ListenButton.BeginAnimation(WidthProperty, new DoubleAnimation(width, TimeSpan.FromMilliseconds(380)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut } });
-        else ListenButton.Width = width;
+        Signal.Visibility = state == Listening ? Visibility.Visible : Visibility.Collapsed;
+        Bar.BorderBrush = (Brush)FindResource(off ? "Holo" : "Yellow");
     }
 
     private void OnTyped(object sender, TextChangedEventArgs e) =>
@@ -500,28 +547,24 @@ public partial class MainWindow : Window
     {
         StopListening();
         CloseMicSetup();
-        var setup = new MicSetup(_settings ?? new Settings(), LoadTranscriberAsync);
-        setup.Saved += settings =>
-        {
-            _settings = settings;
-            _tools.Permissions = settings;
-            try
-            {
-                settings.Save(Settings.DefaultFile);
-                Add(Line("Réglage enregistré. Clique sur le micro pour me parler."), HorizontalAlignment.Left);
-            }
-            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
-            {
-                Add(Line("Réglage non enregistré : " + error.Message), HorizontalAlignment.Left);
-            }
-            _setup = null;
-            ShowDrawer(false);
-            Input.Focus();
-        };
+        var setup = new MicSetup(_settings ?? new Settings(), LoadTranscriberAsync, _voice.Muted, Mute);
+        setup.Saved += Save;
         _setup = setup;
         SettingsHost.Content = setup;
-        ShowPage(SettingsPage);
-        if (!_drawerOpen) ShowDrawer(true);
+        SettingsWindow.Open();
+    }
+
+    // Every change is applied and kept at once.
+    private void Save(Settings settings)
+    {
+        _settings = settings;
+        _tools.Permissions = settings;
+        if (settings.Music) Player.Visibility = Visibility.Visible;
+        try { settings.Save(Settings.DefaultFile); }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            Add(Line("Réglage non enregistré : " + error.Message), HorizontalAlignment.Left);
+        }
     }
 
     private void CloseMicSetup()
@@ -532,15 +575,10 @@ public partial class MainWindow : Window
         _setup = null;
     }
 
-    private void OnMute(object sender, RoutedEventArgs e)
+    private void Mute(bool muted)
     {
-        _voice.Muted = !_voice.Muted;
-        if (_voice.Muted) _voice.Stop();
-        MuteButton.Tag = Geometry.Parse(_voice.Muted
-            ? "M4,9 H8 L13,5 V19 L8,15 H4 Z M16,9 L21,15 M21,9 L16,15"
-            : "M4,9 H8 L13,5 V19 L8,15 H4 Z M16,9 A4,4 0 0 1 16,15 M18.5,6.5 A7.5,7.5 0 0 1 18.5,17.5");
-        MuteButton.ToolTip = _voice.Muted ? "Activer le son" : "Couper le son";
-        AutomationProperties.SetName(MuteButton, (string)MuteButton.ToolTip);
+        _voice.Muted = muted;
+        if (muted) _voice.Stop();
     }
 
     private void OnNew(object sender, RoutedEventArgs e)
