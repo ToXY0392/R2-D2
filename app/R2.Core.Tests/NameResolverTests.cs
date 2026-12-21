@@ -20,6 +20,34 @@ public sealed class NameResolverTests : IDisposable
     private NameResolver Names(string asked) => new([_zone], asked);
 
     [Fact]
+    public void A_name_without_extension_finds_the_file_and_a_plural_works_too()
+    {
+        Assert.Equal(Path.Combine(_bench, "note.txt"), Names("copie la note").Existing("note"));
+        Assert.Equal(Path.Combine(_bench, "note.txt"), Names("copie mes notes").Existing("notes"));
+    }
+
+    [Fact]
+    public void Spoken_filler_at_the_end_is_not_part_of_a_name()
+    {
+        Assert.Equal(Path.Combine(_bench, "Archive"), Names("déplace note.txt dans Archive patata").Existing("Archive patata", folder: true));
+        Assert.Equal(Path.Combine(_bench, "Archive"), Names("déplace note.txt dans Archive").Existing(Path.Combine(_bench, "Archive", "quoi"), folder: true));
+    }
+
+    [Fact]
+    public void A_new_name_stays_next_to_its_source_when_no_other_folder_is_named()
+    {
+        Assert.Equal(Path.Combine(_bench, "todo.txt"), Names("renomme note.txt en todo.txt").Destination(Path.Combine(_zone, "todo.txt"), Path.Combine(_bench, "note.txt")));
+    }
+
+    [Fact]
+    public void A_new_folder_goes_into_the_folder_the_user_named()
+    {
+        Assert.Equal(Path.Combine(_bench, "Travail"), Names("crée un dossier Travail dans R2 bench").Creation(Path.Combine(_zone, "Travail")));
+        // No folder named: the path the model wrote is kept.
+        Assert.Equal(Path.Combine(_zone, "Travail"), Names("crée un dossier Travail").Creation(Path.Combine(_zone, "Travail")));
+    }
+
+    [Fact]
     public void A_wrong_path_is_found_by_its_name() =>
         Assert.Equal(Path.Combine(_bench, "note.txt"), Names("déplace note.txt").Existing(Path.Combine(_zone, "ailleurs", "note.txt")));
 
@@ -72,6 +100,25 @@ public sealed class NameResolverTests : IDisposable
     [Fact]
     public void X_de_Y_is_the_folder_X_inside_Y() =>
         Assert.Equal(Path.Combine(_bench, "Archive"), Names("dans Archive de R2 bench").Existing("Archive de R2 bench", folder: true));
+
+    [Fact]
+    public void A_new_item_aimed_at_the_parent_goes_into_the_folder_the_user_named()
+    {
+        Assert.Equal(Path.Combine(_bench, "Factures"), Names("Fais-moi un nouveau dossier Factures dans R2 bench").Creation(Path.Combine(_zone, "Factures")));
+        Assert.Equal(Path.Combine(_bench, "Archive", "a.txt"), Names("crée a.txt dans Archive de R2 bench").Creation(Path.Combine(_bench, "Archive", "a.txt")));
+        Assert.Equal(Path.Combine(_zone, "Factures"), Names("crée un dossier Factures").Creation(Path.Combine(_zone, "Factures")));
+    }
+
+    [Fact]
+    public void An_item_written_before_its_folder_is_found_inside_it() =>
+        Assert.Equal(Path.Combine(_bench, "Archive"), Names("dans le dossier archives de R2 bench").Existing("archives R2 bench", folder: true));
+
+    [Fact]
+    public void Listing_the_parent_lists_the_folder_the_user_named()
+    {
+        Assert.Equal(_bench, Names("liste de dossier R2 bench sur mon bureau").Listing(_zone));
+        Assert.Equal(_zone, Names("qu'est-ce qu'il y a sur mon bureau").Listing(_zone));
+    }
 
     [Theory]
     [InlineData(@"\\serveur\partage\a.txt")]

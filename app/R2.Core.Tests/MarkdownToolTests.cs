@@ -43,7 +43,7 @@ public sealed class MarkdownToolTests : IDisposable
         var called = false;
         var result = Tools((_, _) => called = true).Run("afficher_markdown", "{\"nom\":\"a.md\",\"contenu\":\"  \"}", "");
 
-        Assert.StartsWith("ERREUR", result);
+        Assert.StartsWith("Rien à afficher", result);
         Assert.False(called);
     }
 }

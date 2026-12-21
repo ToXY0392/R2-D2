@@ -50,6 +50,10 @@ public static class FileSearch
         return Newest(found);
     }
 
+    /// <summary>The kind of a file by its extension: Images, Documents, Media, Archives, or All when unknown.</summary>
+    public static SearchKind KindOf(string path) =>
+        Extensions.FirstOrDefault(e => e.Value.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase)).Key is var k && k != default ? k : SearchKind.All;
+
     private static List<BrowserItem> Newest(List<BrowserItem> items) => items.OrderByDescending(i => i.Modified).ToList();
 
     private static bool Matches(FileSystemInfo entry, bool isFolder, string[] words, SearchKind kind, DateTime? since)

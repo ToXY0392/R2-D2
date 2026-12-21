@@ -99,6 +99,20 @@ public sealed class FileEngineTests : IDisposable
         Assert.Equal(("Déplacement", "Terminé.", 1d), (seen[^1].Verb, seen[^1].Outcome, seen[^1].Fraction));
     }
 
+    [Fact]
+    public void A_move_to_another_drive_can_be_undone()
+    {
+        var engine = new FileEngine(new PathGuard([_zone], [], _zone), _journal, new WindowsRecycleBin(), _ => false) { Crosses = (_, _) => true };
+        var from = Directory.CreateDirectory(Path.Combine(_zone, "lot2")).FullName;
+        File.WriteAllText(Path.Combine(from, "a.txt"), "123");
+        var to = Path.Combine(_zone, "ailleurs2");
+        engine.Move(from, to);
+        Assert.False(Directory.Exists(from));
+        engine.Undo();
+        Assert.Equal("123", File.ReadAllText(Path.Combine(from, "a.txt")));
+        Assert.False(Directory.Exists(to));
+    }
+
     public void Dispose()
     {
         // Junctions first, so that the cleanup never follows them.
@@ -244,6 +258,16 @@ public sealed class FileEngineTests : IDisposable
     {
         _engine.CreateFolder(Z("d"));
         Assert.Equal(ChangeKind.CreateFolder, new Journal(Path.Combine(_tmp, "journal.json")).Changes.Single().Kind);
+    }
+
+    [Fact]
+    public void Search_puts_the_exact_name_first_then_names_that_start_with_it()
+    {
+        Make("iba_recettes.csv");
+        Make("recettes de mamie.txt");
+        Make(Path.Combine("a", "b", "recette.txt"));
+        var found = _engine.Search(_zone, "recette").Select(e => Path.GetFileName(e.Path)).ToArray();
+        Assert.Equal(["recette.txt", "recettes de mamie.txt", "iba_recettes.csv"], found);
     }
 
     [Fact]

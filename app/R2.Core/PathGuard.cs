@@ -20,7 +20,7 @@ public sealed class PathGuard
         _home = profile is null ? null : Real(Path.GetFullPath(profile));
     }
 
-    /// <summary>The user profile, C:\Dev and every drive other than the system one.</summary>
+    /// <summary>The user profile, the user's own folders at the root of the system drive (see <see cref="UserFolders.OpenFolders"/>) and every other drive. Windows and Program Files stay read-only.</summary>
     public static PathGuard ForCurrentUser()
     {
         var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
@@ -28,7 +28,7 @@ public sealed class PathGuard
         var drives = DriveInfo.GetDrives().Where(d => d.IsReady && !d.Name.Equals(system, StringComparison.OrdinalIgnoreCase)).Select(d => d.Name);
         var main = new[] { Environment.SpecialFolder.DesktopDirectory, Environment.SpecialFolder.MyDocuments, Environment.SpecialFolder.MyPictures, Environment.SpecialFolder.MyMusic, Environment.SpecialFolder.MyVideos }
             .Select(Environment.GetFolderPath).Where(p => p.Length > 0).Append(Path.Combine(home, "Downloads")).Append(home);
-        return new PathGuard(drives.Append(home).Append(Path.Combine(system, "Dev")), main, home);
+        return new PathGuard(drives.Append(home).Concat(UserFolders.OpenFolders(system)), main, home);
     }
 
     /// <summary>Full path, refusing network and device paths.</summary>

@@ -19,6 +19,7 @@ public sealed class MicSetup : StackPanel, IDisposable
     private readonly CheckBox _write = Box("Créer, déplacer, renommer, copier");
     private readonly CheckBox _recycle = Box("Mettre à la Corbeille (avec confirmation)");
     private Microphone? _microphone;
+    private string? _understood; // the last sentence understood, kept on screen
 
     public event Action<Settings>? Saved;
 
@@ -82,6 +83,7 @@ public sealed class MicSetup : StackPanel, IDisposable
             microphone.Start();
             _microphone = microphone;
             _status.Text = "Dis une phrase, par exemple « Liste mon Bureau », puis attends.";
+            _understood = null;
         }
         // The audio library raises its own exception types.
         catch (Exception error)
@@ -101,7 +103,7 @@ public sealed class MicSetup : StackPanel, IDisposable
             var transcriber = await _transcriber();
             var text = await Task.Run(() => transcriber.TranscribeAsync(samples));
             if (text.Length > 0) _threshold.Value = threshold;
-            _status.Text = text.Length > 0 ? "J’ai compris : « " + text + " »\nSi c’est juste, clique sur Enregistrer." : "J’ai entendu un son, sans comprendre. Réessaie.";
+            _status.Text = _understood = TrialMessage.Next(text, _understood);
         }
         catch (Exception error)
         {

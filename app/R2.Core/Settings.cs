@@ -9,7 +9,8 @@ namespace R2.Core;
 /// <param name="Write">The model may create, move, rename and copy.</param>
 /// <param name="Recycle">The model may ask to send to the Recycle Bin.</param>
 /// <param name="Confirmed">The user has saved the first-run screen.</param>
-public sealed record Settings(string? Microphone = null, double Threshold = .006, bool Read = true, bool Write = false, bool Recycle = false, bool Confirmed = false)
+/// <param name="WatchDownloads">R2 proposes where to put new files in Downloads; nothing is moved. Off by default.</param>
+public sealed record Settings(string? Microphone = null, double Threshold = .006, bool Read = true, bool Write = false, bool Recycle = false, bool Confirmed = false, bool WatchDownloads = false)
 {
     public const double MinThreshold = .002, MaxThreshold = .03;
 
