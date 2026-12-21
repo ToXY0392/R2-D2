@@ -14,7 +14,7 @@ public sealed class HoloDeck : Grid
 
     private readonly Stopwatch _clock = Stopwatch.StartNew();
 
-    private readonly HoloView _wave = new() { Stars = false, Margin = new Thickness(11, 11, 11, 52), ClipToBounds = true };
+    private readonly HoloView _wave = new() { Stars = false, Margin = new Thickness(11, 11, 11, 52) };
 
     public HoloDeck()
     {
@@ -29,6 +29,9 @@ public sealed class HoloDeck : Grid
     public double Level { get; set; }
 
     private Mood? _mood;
+
+    /// <summary>The colour of the outline around the lamps.</summary>
+    public Color Colour => _wave.Colour;
 
     public void Play(float[] voice, Mood mood)
     {
@@ -57,8 +60,9 @@ public sealed class HoloDeck : Grid
         // Red is kept for his anger: while he thinks, the state stays yellow and breathes.
         if (state == "CALCUL EN COURS") dc.PushOpacity(.65 + .35 * Math.Sin(t * 5));
         // While he speaks, his mood is named next to the state, in its colour.
-        if (state == "TRANSMISSION" && _mood is { } mood) WriteMood(dc, mood, w, h - 39);
-        else Write(dc, state, Yellow, 17, w, preparing ? h - 50 : h - 39);
+        // At rest the lamps say it all, as in the mockup.
+        if (state == "TRANSMISSION" && _mood is { } mood) WriteMood(dc, mood, w, h - 50);
+        else if (state != "EN ATTENTE") Write(dc, state, Yellow, 17, w, h - 50);
         if (state == "CALCUL EN COURS") dc.Pop();
         // The bar only shows while R2-D2 gets ready: at any other time it would look stuck.
         if (!preparing) return;
@@ -186,82 +190,6 @@ internal static class Lamp
     }
 }
 
-/// <summary>The microphone key: a ring with the standard microphone. While R2 listens the key opens into a capsule and the voice level plays inside it as columns of lamps.</summary>
-public sealed class MicCapsule : FrameworkElement
-{
-    public static readonly DependencyProperty ActiveProperty = DependencyProperty.Register(
-        nameof(Active), typeof(bool), typeof(MicCapsule),
-        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender, (d, _) => ((MicCapsule)d)._since = ((MicCapsule)d)._clock.Elapsed.TotalSeconds));
-
-    private static readonly Brush Fill = new SolidColorBrush(Color.FromArgb(0xE0, 0x02, 0x05, 0x10));
-
-    private readonly Stopwatch _clock = Stopwatch.StartNew();
-    private double _since;
-
-    public MicCapsule()
-    {
-        CompositionTarget.Rendering += (_, _) =>
-        {
-            if (Active && IsVisible && SystemParameters.ClientAreaAnimation) InvalidateVisual();
-        };
-    }
-
-    public bool Active
-    {
-        get => (bool)GetValue(ActiveProperty);
-        set => SetValue(ActiveProperty, value);
-    }
-
-    /// <summary>Microphone level, from 0 to 1.</summary>
-    public Func<double> Level { get; set; } = () => 0;
-
-    protected override void OnRender(DrawingContext dc)
-    {
-        double w = ActualWidth, h = ActualHeight;
-        var d = Math.Min(44, h - 4);
-        if (w < d || d < 20) return;
-        var t = SystemParameters.ClientAreaAnimation ? _clock.Elapsed.TotalSeconds : 0;
-        var colour = Active ? Lamp.Yellow : Lamp.Blue;
-        var line = new SolidColorBrush(Color.FromArgb((byte)((Active ? 1 : .7) * 255), colour.R, colour.G, colour.B));
-        var pen = new Pen(line, 2) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
-        var ring = new Rect(1, (h - d) / 2, w - 2, d);
-        dc.DrawRoundedRectangle(Fill, pen, ring, d / 2, d / 2);
-
-        // The standard microphone, in the round end of the key.
-        var centre = new Point(ring.X + d / 2, h / 2);
-        dc.DrawRoundedRectangle(null, pen, new Rect(centre.X - 3.5, centre.Y - 9, 7, 12), 3.5, 3.5);
-        var cradle = new StreamGeometry();
-        using (var path = cradle.Open())
-        {
-            path.BeginFigure(new Point(centre.X - 7, centre.Y), false, false);
-            path.ArcTo(new Point(centre.X + 7, centre.Y), new Size(7, 7), 0, false, SweepDirection.Counterclockwise, true, false);
-            path.BeginFigure(new Point(centre.X, centre.Y + 7), false, false);
-            path.LineTo(new Point(centre.X, centre.Y + 11), true, false);
-            path.BeginFigure(new Point(centre.X - 4, centre.Y + 11), false, false);
-            path.LineTo(new Point(centre.X + 4, centre.Y + 11), true, false);
-        }
-        dc.DrawGeometry(null, pen, cradle);
-
-        // Once the key is open the voice plays inside it, fading in after the opening.
-        var open = Math.Clamp((w - d - 4) / 160, 0, 1);
-        var show = Math.Max(0, (open - .55) / .45) * Math.Clamp((t - _since - .3) / 1.1, 0, 1);
-        if (show <= .02) return;
-        var left = ring.X + d + 10;
-        var columns = Math.Min(12, (int)((ring.Right - 16 - left) / 10));
-        var loud = Math.Max(.25, Level());
-        for (var c = 0; c < columns; c++)
-        {
-            var rise = loud * Math.Abs(Math.Sin(t * 5 + c * .7)) * Math.Abs(Math.Sin(t * 1.9 + c * .23)) * show;
-            for (var r = 0; r < 5; r++)
-            {
-                var at = new Point(left + c * 10, h / 2 - 14 + r * 7);
-                if (Math.Abs(r - 2) <= rise * 2.3) Lamp.Draw(dc, at, 2, Lamp.Yellow, .35 + .65 * show);
-                else Lamp.Draw(dc, at, 2, Lamp.Blue, .18 * show);
-            }
-        }
-    }
-}
-
 /// <summary>The outline of a word button: the card line, at any width.</summary>
 public sealed class HoloKey : Decorator
 {
@@ -279,6 +207,30 @@ public sealed class HoloKey : Decorator
     {
         double w = ActualWidth, h = ActualHeight;
         if (w < 24 || h < 20) return;
-        dc.DrawRectangle(HoloFrame.Card, Lit ? HoloFrame.LitLine : HoloFrame.Line, new Rect(.5, .5, w - 1, h - 1));
+        dc.DrawRectangle(Lit ? Hover : HoloFrame.Card, null, new Rect(.5, .5, w - 1, h - 1));
+        GlowFrame.Draw(dc, w, h);
+    }
+
+    private static readonly Brush Hover = new SolidColorBrush(Color.FromRgb(0x0F, 0x1C, 0x33));
+}
+
+/// <summary>The glowing outline of the buttons: the one around R2's lamps, in the same colour at every moment.</summary>
+public sealed class GlowFrame : FrameworkElement
+{
+    /// <summary>Shared by every button: changing its colour repaints them all.</summary>
+    public static readonly SolidColorBrush Colour = new(Color.FromRgb(0x6F, 0xD8, 0xFF));
+
+    protected override void OnRender(DrawingContext dc) => Draw(dc, ActualWidth, ActualHeight);
+
+    internal static void Draw(DrawingContext dc, double width, double height)
+    {
+        if (width < 8 || height < 8) return;
+        var edge = new Rect(.75, .75, width - 1.5, height - 1.5);
+        foreach (var (thickness, light) in new[] { (7.0, .07), (4.5, .13), (3.0, .25), (1.5, 1.0) })
+        {
+            dc.PushOpacity(light);
+            dc.DrawRectangle(null, new Pen(Colour, thickness), edge);
+            dc.Pop();
+        }
     }
 }

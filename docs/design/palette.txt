@@ -23,3 +23,5 @@ FF3B30  red (alert)
 1A1400  yellow-tinted black
 02030A  background (App.xaml)
 131A30  panel navy (App.xaml)
+C99A00  gold (header and footer lines)
+02050C  background of the chat bar

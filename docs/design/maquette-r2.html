@@ -5,13 +5,13 @@
 html,body{margin:0;height:100%;background:#02040c;color:#6FD8FF;font-family:Bahnschrift,"Segoe UI",sans-serif;overflow:hidden}
 #sky{position:fixed;inset:0}
 #app{position:relative;height:100%;display:flex;flex-direction:column}
-header,footer{flex:none;position:relative;display:flex;align-items:center;justify-content:center;background:linear-gradient(#0a1426,#03060d)}
+header,footer{flex:none;position:relative;display:flex;align-items:center;justify-content:center}
 header{height:150px;border-bottom:2px solid #c99a00}
 footer{height:92px;gap:16px;padding:0 24px;border-top:2px solid #c99a00}
 main{flex:1}
 #menu{position:absolute;left:24px;top:24px;width:56px;height:44px;padding:0;border:0;background:none;cursor:pointer}
 #deck{width:328px;text-align:center}
-#lamps{display:block;width:328px;height:96px}
+#lamps{display:block;width:328px;height:96px;transition:box-shadow .4s}
 .key{flex:none;padding:0;border:0;background:none;cursor:pointer}
 #text{width:680px;min-width:0;height:44px;padding:0 20px;background:#02050c;border:1px solid #6FD8FF;border-radius:0;color:#FFE066;caret-color:#FFE066;font:600 18px Bahnschrift,"Segoe UI",sans-serif;outline:0}
 footer.listening #text{border-color:#FFE066}
@@ -117,6 +117,40 @@ footer.listening #cbar{border-color:#FFE066}
 footer.listening .sig{opacity:1}footer.listening .sig i{animation-play-state:running}
 @keyframes sig{0%,100%{transform:scaleY(.2);opacity:.55}50%{transform:scaleY(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){.sig i{animation:none;transform:scaleY(.7)}}
+/* cards: the player and the running tasks can be moved to the four ends of the two bars */
+#mini,#task{touch-action:none;user-select:none;cursor:grab}
+#mini[data-slot$=l]{left:96px;right:auto}#mini[data-slot$=r]{right:14px;left:auto}
+#task[data-slot$=r]{left:auto;right:24px}
+footer #mini[data-slot]{display:flex;flex-wrap:wrap;width:256px}footer #mini[data-slot=bl]{left:14px}footer #mini[data-slot=br]{right:14px}
+footer #mini .mt{width:100%;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}footer #mini .mt small{display:none}
+footer #mini .mc{margin-top:4px;gap:4px}footer #mini .mc button{width:32px;height:26px}
+footer #mini .mv{flex:1;margin:4px 0 0 8px;padding:0;gap:6px}footer #mini .line{order:3;width:100%;margin:7px 0 0}
+footer #task[data-slot]{top:23px}footer #task[data-slot=bl]{left:24px}footer #task[data-slot=br]{right:24px}
+body .drag{cursor:grabbing!important;z-index:30;transition:none!important;filter:drop-shadow(0 8px 18px rgba(0,0,0,.8))}
+.drag{outline:1px solid #FFE066}
+.slot{position:absolute;width:256px;border:1px dashed rgba(255,224,102,.45);opacity:0;pointer-events:none;transition:opacity .2s,background .2s}
+header .slot{top:14px;height:122px}footer .slot{top:8px;height:74px}
+.slot.tl{left:96px}.slot.tr{right:-4px}.slot.bl{left:14px}.slot.br{right:14px}
+body.moving .slot{opacity:1}.slot.near{background:rgba(255,224,102,.12);border-style:solid}
+/* version B: the bars breathe, and a wave leaves from where a card lands */
+body.alive header{animation:breathe 4s ease-in-out infinite}body.alive footer{animation:breathe 4s ease-in-out -2s infinite}
+@keyframes breathe{50%{border-color:#FFE066;box-shadow:0 0 18px rgba(255,224,102,.22)}}
+.wave{position:absolute;height:2px;width:0;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#FFE066,transparent);box-shadow:0 0 12px #FFE066;pointer-events:none;animation:wave .9s cubic-bezier(.22,1,.36,1) forwards}
+header .wave{bottom:-2px}footer .wave{top:-2px}
+@keyframes wave{to{width:200%;opacity:0}}
+@media (prefers-reduced-motion:reduce){body.alive header,body.alive footer{animation:none}.wave{display:none}}
+/* ambilight: the player glows with the colours of the cover, each side its own */
+@property --al{syntax:'<color>';inherits:false;initial-value:transparent}@property --at{syntax:'<color>';inherits:false;initial-value:transparent}@property --ar{syntax:'<color>';inherits:false;initial-value:transparent}@property --ab{syntax:'<color>';inherits:false;initial-value:transparent}
+#mini{padding:7px 0 9px;border:1px solid transparent;background:linear-gradient(#050b1a,#050b1a) padding-box,linear-gradient(100deg,var(--al),var(--at),var(--ar),var(--ab)) border-box;box-shadow:-4px 0 9px -2px var(--al),0 -4px 9px -2px var(--at),4px 0 9px -2px var(--ar),0 4px 9px -2px var(--ab);transition:--al .9s,--at .9s,--ar .9s,--ab .9s,opacity .4s,transform .6s cubic-bezier(.22,1,.36,1),visibility 0s .5s}
+#mini.on{transition:--al .9s,--at .9s,--ar .9s,--ab .9s,opacity .4s,transform .6s cubic-bezier(.22,1,.36,1)}
+footer #mini[data-slot]{padding:4px 8px 6px}
+/* the light beats with the music: a sample tempo here, the real sound in R2 */
+#mini.playing{animation:beat .5s ease-out infinite}
+@keyframes beat{0%{box-shadow:-6px 0 18px 1px var(--al),0 -6px 18px 1px var(--at),6px 0 18px 1px var(--ar),0 6px 18px 1px var(--ab)}}
+@media (prefers-reduced-motion:reduce){#mini.playing{animation:none}}
+/* every boxed button wears R2's outline, in his colour of the moment */
+#menu,.gb,.mc button,.wb,.wx,#task{border:1px solid var(--r2,#6fd8ff)!important;box-shadow:0 0 8px var(--r2,#6fd8ff),inset 0 0 4px var(--r2,#6fd8ff)}
+#menu rect{stroke:none}
 </style></head><body>
 <canvas id="sky"></canvas>
 <div id="app">
@@ -152,6 +186,12 @@ function size(){sky.width=innerWidth;sky.height=innerHeight;stars=Array.from({le
 addEventListener('resize',size);size();
 // R2 lamps
 const lx=$('lamps').getContext('2d'),COLS=20,cells=Array.from({length:COLS*5},()=>({v:0}));
+// glowing outline around the lamps: blue at rest, the colour of his mood while he speaks
+const MOODS={cri:'#ff3b30',colere:'#ff6a3d',peur:'#ff9a3d',joie:'#6fd8ff',fier:'#5aa8ff',moqueur:'#ffd23f',curieux:'#5fe8b8',triste:'#7b8cff',chuchote:'#c8e6ff'};
+let mood='joie';
+function outline(){const col=mode==3?MOODS[mood]:'#6fd8ff';document.documentElement.style.setProperty('--r2',col);
+ $('lamps').style.boxShadow='0 0 0 2px '+col+',0 0 16px 2px '+col;
+ for(const v of ['--al','--at','--ar','--ab'])$('mini').style.setProperty(v,col)}
 // keys: comlink (mic) and fighter (send)
 function keyCanvas(id,w,h){const cv=$(id).firstChild,k=devicePixelRatio||1;cv.width=w*k;cv.height=h*k;cv.style.width=w+'px';cv.style.height=h+'px';const c=cv.getContext('2d');c.scale(k,k);return c}
 const mc=keyCanvas('mic',48,42),pc=keyCanvas('send',48,42);
@@ -168,7 +208,7 @@ function drawMic(){const c=mc,L=mode==1,col=L?'#FFE066':'#6FD8FF';c.clearRect(0,
  c.setTransform(devicePixelRatio||1,0,0,devicePixelRatio||1,0,0);c.globalAlpha=1}
 function drawSend(now){const c=pc,age=(now-sentAt)/1000,on=$('text').value.trim()||age<.9,col=on?'#FFE066':'#6FD8FF';c.clearRect(0,0,48,42);
  c.globalAlpha=on?1:.7;
- const x=29,y=21;c.fillStyle=c.strokeStyle=col;c.globalAlpha=on?1:.7;c.beginPath();c.moveTo(x+13,y);c.lineTo(x-9,y-9);c.lineTo(x-4,y);c.lineTo(x-9,y+9);c.closePath();c.fill();
+ const x=23,y=21;c.fillStyle=c.strokeStyle=col;c.globalAlpha=on?1:.7;c.beginPath();c.moveTo(x+13,y);c.lineTo(x-9,y-9);c.lineTo(x-4,y);c.lineTo(x-9,y+9);c.closePath();c.fill();
  c.lineCap='round';c.beginPath();c.moveTo(x-14,y-5);c.lineTo(x-20,y-5);c.moveTo(x-16,y);c.lineTo(x-23,y);c.moveTo(x-14,y+5);c.lineTo(x-20,y+5);c.stroke();c.lineCap='butt';c.globalAlpha=1}
 function frame(now){
  const t=now/1000;
@@ -184,7 +224,7 @@ function frame(now){
   lx.fillStyle='rgba(30,60,90,.45)';lx.beginPath();lx.arc(x,y,6,0,7);lx.fill();
   if(a>.03){lx.fillStyle=c.v>1.2?`rgba(255,255,255,${a})`:`rgba(111,216,255,${a})`;lx.beginPath();lx.arc(x,y,6,0,7);lx.fill()}
  });
- drawMic();drawSend(now);
+ outline();drawMic();drawSend(now);
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 // drawer and windows. Sample content: nothing is connected.
@@ -271,6 +311,27 @@ document.addEventListener('click',e=>{if(!e.target.closest('#task,#tlist'))fold(
 addEventListener('keydown',e=>{if(e.key=='Escape')fold()});
 item.files.w.insertAdjacentHTML('beforeend','<button class="wb" id="democopy">LANCER UNE TÂCHE D’EXEMPLE</button>');
 $('democopy').onclick=()=>{item.files.w.classList.remove('on');copy()};
+// cards: held by a free area, dropped on the nearest end of a bar, swapped if it is taken
+const head=document.querySelector('header'),cards=[$('mini'),ind],SLOTS=['tl','tr','bl','br'];
+const slots=SLOTS.map(s=>{const d=document.createElement('div');d.className='slot '+s;(s[0]=='t'?head:foot).appendChild(d);return d});
+function place(card,slot){card.dataset.slot=slot;const bar=slot[0]=='t'?head:foot;if(card.parentNode!=bar)bar.appendChild(card)}
+// the unfolded tasks open from wherever the indicator is
+function under(){const r=ind.getBoundingClientRect(),low=ind.dataset.slot[0]=='b';tl.style.left=r.left+'px';tl.style.top=low?'auto':'150px';tl.style.bottom=low?'92px':'auto'}
+place($('mini'),'tr');place(ind,'tl');
+function glide(card,from){const to=card.getBoundingClientRect();card.animate([{translate:(from.left-to.left)+'px '+(from.top-to.top)+'px'},{translate:'0 0'}],{duration:matchMedia('(prefers-reduced-motion:reduce)').matches?0:550,easing:'cubic-bezier(.22,1.2,.36,1)'})}
+function settle(card,slot){const from=card.getBoundingClientRect(),other=cards.find(c=>c!=card&&c.dataset.slot==slot),old=card.dataset.slot;
+ if(other){const was=other.getBoundingClientRect();place(other,old);card.style.translate='';place(card,slot);glide(other,was)}else{card.style.translate='';place(card,slot)}
+ glide(card,from);under();
+ if(document.body.classList.contains('alive')){const w=document.createElement('i'),r=card.getBoundingClientRect();w.className='wave';w.style.left=(r.left+r.width/2)+'px';(slot[0]=='t'?head:foot).appendChild(w);setTimeout(()=>w.remove(),900)}}
+cards.forEach(card=>{let moved=false;
+ card.addEventListener('click',e=>{if(moved){e.stopImmediatePropagation();moved=false}},true);
+ card.addEventListener('pointerdown',e=>{if(e.button||e.target.closest('.gl,.line,.mc button'))return;const x=e.clientX,y=e.clientY;moved=false;card.setPointerCapture(e.pointerId);
+  const near=m=>slots.reduce((best,d)=>{const r=d.getBoundingClientRect(),k=Math.hypot(m.clientX-r.left-r.width/2,m.clientY-r.top-r.height/2);return k<best[1]?[d,k]:best},[null,1e9])[0];
+  const move=m=>{if(!moved&&Math.hypot(m.clientX-x,m.clientY-y)<5)return;moved=true;document.body.classList.add('moving');card.classList.add('drag');card.style.translate=(m.clientX-x)+'px '+(m.clientY-y)+'px';const n=near(m);slots.forEach(d=>d.classList.toggle('near',d==n))};
+  const up=m=>{card.removeEventListener('pointermove',move);card.removeEventListener('pointerup',up);card.removeEventListener('pointercancel',up);document.body.classList.remove('moving');card.classList.remove('drag');if(moved)settle(card,SLOTS[slots.indexOf(near(m))])};
+  card.addEventListener('pointermove',move);card.addEventListener('pointerup',up);card.addEventListener('pointercancel',up)})});
+ind.addEventListener('click',under);
+$('play').addEventListener('click',()=>$('mini').classList.toggle('playing'));
 // states for the storybook: maquette-r2.html#tiroir, #jeux, #reglages-1, #musique, #ecoute, #mail
 {const [k,n]=location.hash.slice(1).split('-');
  if(k=='tiroir'||k=='jeux')menu.click();
@@ -278,6 +339,8 @@ $('democopy').onclick=()=>{item.files.w.classList.remove('on');copy()};
  if(k=='reglages'){open(setWin);setWin.querySelectorAll('[role=tab]')[+n||0].click()}
  if(k=='musique'){item.music.b.click();$('play').click()}
  if(k=='ecoute')$('mic').click();
+ if(k=='cartes'){copy(42,true);item.music.b.click();$('play').click();if(n=='b')document.body.classList.add('alive');if(n=='bas'){place($('mini'),'br');place(ind,'bl')}}
+ if(k=='humeur'){mood=n||'joie';setMode(3)}
  if(k=='copie')copy(42,true);
  if(k=='taches'){copy(42,true);copy(73,true);copy(100,true);ind.click()}
  if(k=='actif'){copy(42,true);item.music.b.click();$('play').click()}

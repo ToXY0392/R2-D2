@@ -5,11 +5,12 @@ namespace R2.Core;
 
 /// <summary>The tools offered to the model, on top of <see cref="FileEngine"/>.</summary>
 /// <summary>A family of tools loaded together, so that the model is offered only what the question needs.</summary>
-public enum ToolGroup { Files, Display }
+public enum ToolGroup { Files, Display, Music }
 
 public sealed class FileTools(FileEngine engine, IReadOnlyList<string> roots)
 {
     private const int MaxRead = 6000;
+    private const string NoPlayer = "ERREUR : Spotify ne joue rien ou n’est pas ouvert. Dis à l’utilisateur de lancer un morceau dans Spotify.";
 
     private static readonly (string Name, string Description, string[] Parameters)[] All =
     [
@@ -22,7 +23,10 @@ public sealed class FileTools(FileEngine engine, IReadOnlyList<string> roots)
         ("copier", "Copie un fichier ou un dossier entier. Si la destination est un dossier existant, copie dedans. N’écrase jamais.", ["source", "destination"]),
         ("supprimer", "Envoie un fichier ou un dossier à la Corbeille Windows, après validation par l’utilisateur.", ["chemin"]),
         ("creer_markdown", "Crée un fichier markdown (.md) sur le disque et l’affiche dans la conversation avec un bouton pour le copier. N’écrase jamais un fichier existant.", ["chemin", "contenu"]),
-        ("afficher_markdown", "Affiche dans la conversation une fenêtre de texte mis en forme en markdown (titres, listes, gras, code), avec un bouton pour le copier. À utiliser pour une fiche, une liste, un plan ou un texte à emporter. Le contenu est obligatoire ; pour une simple réponse, écris-la sans appeler cet outil.", ["nom", "contenu"])
+        ("afficher_markdown", "Affiche dans la conversation une fenêtre de texte mis en forme en markdown (titres, listes, gras, code), avec un bouton pour le copier. À utiliser pour une fiche, une liste, un plan ou un texte à emporter. Le contenu est obligatoire ; pour une simple réponse, écris-la sans appeler cet outil.", ["nom", "contenu"]),
+        ("musique_commande", "Pilote la musique de l’application Spotify ouverte. action : lecture, pause, suivant ou precedent.", ["action"]),
+        ("musique_en_cours", "Dit quel morceau Spotify joue.", []),
+        ("musique_chercher", "Ouvre Spotify sur la recherche d’un morceau, d’un artiste ou d’un album ; l’utilisateur clique pour lancer.", ["recherche"])
     ];
 
     /// <summary>What the user ticked. Only reading until told otherwise.</summary>
@@ -31,8 +35,11 @@ public sealed class FileTools(FileEngine engine, IReadOnlyList<string> roots)
     /// <summary>Called with (name, markdown) to show a markdown window in the chat.</summary>
     public Action<string, string>? Display { get; set; }
 
+    public IMusic Music { get; set; } = new SpotifyMusic();
+
     public bool Allows(string name) => name switch
     {
+        _ when IsMusic(name) => Permissions.Music,
         "afficher_markdown" => true,
         "supprimer" => Permissions.Recycle,
         _ => Writes(name) ? Permissions.Write : Permissions.Read
@@ -42,8 +49,10 @@ public sealed class FileTools(FileEngine engine, IReadOnlyList<string> roots)
 
     public static bool Writes(string name) => Writing.Contains(name);
 
+    public static bool IsMusic(string name) => name.StartsWith("musique_", StringComparison.Ordinal);
+
     /// <summary>The group of a tool; unknown names belong to no group.</summary>
-    public static ToolGroup? GroupOf(string name) => All.Any(t => t.Name == name) ? (name is "afficher_markdown" ? ToolGroup.Display : ToolGroup.Files) : null;
+    public static ToolGroup? GroupOf(string name) => All.Any(t => t.Name == name) ? (name is "afficher_markdown" ? ToolGroup.Display : IsMusic(name) ? ToolGroup.Music : ToolGroup.Files) : null;
 
     /// <summary>The allowed tools only: the model never sees the others. <paramref name="groups"/> null means every group.</summary>
     public JsonArray Definitions(bool writingOnly = false, IReadOnlySet<ToolGroup>? groups = null) => new(All.Where(t => Allows(t.Name) && (groups is null || groups.Contains(GroupOf(t.Name)!.Value)) && (!writingOnly || Writes(t.Name))).Select(t => (JsonNode)new JsonObject
@@ -106,6 +115,23 @@ public sealed class FileTools(FileEngine engine, IReadOnlyList<string> roots)
                     if (Display is null || Arg("contenu").Trim().Length == 0) return "Rien à afficher : écris ta réponse directement dans le message, sans cet outil.";
                     Display(Arg("nom"), Arg("contenu"));
                     return "Affiché dans la conversation. Le bouton COPIER est déjà dans la fenêtre : ne recopie pas le texte, n’écris ni lien ni commande, dis seulement qu’il est affiché.";
+                case "musique_commande":
+                    MusicCommand? command = NameResolver.Flat(Arg("action")) switch
+                    {
+                        "lecture" => MusicCommand.Play,
+                        "pause" => MusicCommand.Pause,
+                        "suivant" => MusicCommand.Next,
+                        "precedent" => MusicCommand.Previous,
+                        _ => null
+                    };
+                    if (command is not { } wanted) return "ERREUR : action inconnue. Actions : lecture, pause, suivant, precedent.";
+                    return Music.Send(wanted) ? "Fait dans Spotify : " + Arg("action") + "." : NoPlayer;
+                case "musique_en_cours":
+                    return Music.NowPlaying() is { } track ? "Morceau en cours : " + track : NoPlayer;
+                case "musique_chercher":
+                    var wish = Arg("recherche").Trim();
+                    if (wish.Length == 0) return "ERREUR : rien à chercher.";
+                    return Music.Search(wish) ? "Spotify est ouvert sur la recherche « " + wish + " ». Rien ne joue encore : dis à l’utilisateur qu’il clique sur le titre voulu." : "ERREUR : Spotify n’est pas installé.";
                 default:
                     return "ERREUR : outil inconnu.";
             }
