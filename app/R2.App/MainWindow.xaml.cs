@@ -749,8 +749,7 @@ public partial class MainWindow : Window
     {
         var speech = ++_speech;
         _speaking = true;
-        var found = Regex.Match(reply, @"HUMEUR\s*:\s*(\w+)");
-        var mood = DroidVoice.Of(found.Success ? NameResolver.Flat(found.Groups[1].Value) : "curieux");
+        var mood = DroidVoice.Of(Subtitle.Mood(reply));
         var lines = Subtitle.Clean(Regex.Replace(reply, @"(?m)^\W*HUMEUR\s*:.*$", ""))
             .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         var inList = false;
