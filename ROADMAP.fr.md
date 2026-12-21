@@ -23,7 +23,7 @@
 ## Ensuite, dans cet ordre
 
 1. [ ] **Spotify dans l'application** (#83). Le mini lecteur est dessiné dans la maquette. Les règles développeur de Spotify interdisent un assistant qui permet de piloter Spotify à la voix : l'approche est à décider avant tout code (les commandes multimédia de Windows sont une option)
-2. [ ] **Porter le nouveau design dans l'application** : en-tête, tâches en cours, barre de chat, tiroir, fenêtres internes à R2 ([maquette](docs/design/maquette-r2.html), [storybook](docs/design/storybook.html))
+2. [ ] **Porter le nouveau design dans l'application** : conversation sans bulles (cartes pour la copie et la suppression seulement), en-tête, tâches en cours, barre de chat, tiroir, fenêtres internes à R2 ([maquette](docs/design/maquette-r2.html), [storybook](docs/design/storybook.html))
 3. [ ] Brancher ce qui est codé et testé mais pas encore visible : rapport du jour (#24), surveillance de dossier (#15), sauvegarde ZIP (#22), sélection de l'explorateur transmise au modèle (#143), habitudes apprises (#25)
 4. [ ] **Étape 7, explorateur de fichiers : en chantier** ([plan](docs/PLAN-windows-app.md#step-7--the-file-explorer))
    - 7a parcourir et 7b agir : première version livrée (#140, #141) ; design et mise en page à revoir

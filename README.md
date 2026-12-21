@@ -28,7 +28,7 @@
 
 *Viable base with its console interface. No download yet: see [Try it from the code](#-ignition-sequence--try-it-from-the-code).*
 
-<div align="center"><img src="docs/assets/screens/10-vue-complete.png" alt="R2 next design (mockup): header with the logic lamps, running tasks and mini player, framed conversation, chat bar" width="820"><br>*The new design, as a mockup: not in the application yet.*</div>
+<div align="center"><img src="docs/assets/screens/10-vue-complete.png" alt="R2 next design (mockup): header with the logic lamps, running tasks and mini player, scrolling conversation without bubbles, chat bar" width="820"><br>*The new design, as a mockup: not in the application yet.*</div>
 
 ```text
 > ASTROMECH ........... ONLINE
@@ -76,15 +76,22 @@ flowchart LR
 The interface has been redrawn in an animated mockup. **It is not in the application yet**: the application itself still has the earlier look, and the data shown below is made up.
 
 <div align="center">
-<img src="docs/assets/screens/01-accueil.png" alt="Home screen: header with the logic lamps, framed conversation, single chat bar" width="410">
+<img src="docs/assets/screens/01-accueil.png" alt="Home screen: header with the logic lamps, scrolling conversation without bubbles, single chat bar" width="410">
 <img src="docs/assets/screens/02-ecoute.png" alt="Listening: the comlink microphone inside the chat bar" width="410">
 <img src="docs/assets/screens/03-musique-spotify.png" alt="Mini music player in the header" width="410">
 <img src="docs/assets/screens/04-copies.png" alt="A folder copy inside the conversation" width="410">
 <img src="docs/assets/screens/07-taches.png" alt="Running tasks unfolding under the header" width="410">
 <img src="docs/assets/screens/08-tiroir-jeux.png" alt="Menu drawer with the games list" width="410">
 <img src="docs/assets/screens/09-reglages-comptes.png" alt="Settings window, Accounts tab" width="410">
+<img src="docs/assets/screens/12-resume-document.png" alt="A document summed up in a few lines" width="410">
+<img src="docs/assets/screens/14-copie-conversation.png" alt="A copy card inside the conversation" width="410">
+<img src="docs/assets/screens/15-renommage.png" alt="Renaming many files" width="410">
+<img src="docs/assets/screens/17-sauvegarde-zip.png" alt="ZIP backup with four tasks running" width="410">
+<img src="docs/assets/screens/18-bilan-du-jour.png" alt="Report of the day" width="410">
+<img src="docs/assets/screens/20-fichiers.png" alt="Files window over the conversation" width="410">
 </div>
 
+- A conversation that rises and fades like the start of a film, without bubbles: R2 on the left, you on the right. Only copy and deletion questions get a card.
 - A header with R2's lamps in the middle, a running-tasks indicator on the left and a mini music player on the right.
 - One chat bar, with the microphone on the left and the send arrow on the right.
 - A menu drawer: files, mail, music, games, settings.
