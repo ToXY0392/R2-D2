@@ -196,4 +196,16 @@ public sealed class ModelClientTests : IDisposable
         await Client(fake).AskAsync("Crée liste.txt avec lait");
         Assert.Equal("pain", File.ReadAllText(Path.Combine(_zone, "liste.txt")));
     }
+
+    [Fact]
+    public async Task The_selection_is_sent_only_when_the_question_points_at_it()
+    {
+        var fake = new FakeModel(Text("Fait."), Text("Fait."));
+        var client = Client(fake);
+        client.Selection = [Path.Combine(_zone, "a.txt")];
+        await client.AskAsync("Range ces fichiers");
+        await client.AskAsync("Raconte une blague");
+        Assert.Contains("SÉLECTION DANS L’EXPLORATEUR", fake.Requests[0]["messages"]!.AsArray()[^1]!["content"]!.GetValue<string>());
+        Assert.DoesNotContain("SÉLECTION DANS", fake.Requests[1]["messages"]!.AsArray()[^1]!["content"]!.GetValue<string>());
+    }
 }
