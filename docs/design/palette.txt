@@ -1,0 +1,25 @@
+# Colours allowed in app/R2.App (RGB, without alpha). One per line: hex  name.
+# A colour not listed here makes DesignGuardTests fail: the owner decides what joins the palette.
+# Mirror every change in docs/design/storybook.html.
+6FD8FF  blue (the one thin line, labels)
+FFE066  yellow (text, send plate)
+E8F6FF  text white
+C8E6FF  text pale blue
+FFE88A  yellow highlight
+FFD23F  yellow (lamp)
+F2C230  yellow (lamp)
+FF9A3D  orange (mood)
+FF6A3D  orange (mood)
+FF3B30  red (alert)
+7B8CFF  violet (mood)
+5FE8B8  green (mood)
+5AA8FF  blue (mood)
+050B1A  background navy
+020510  background deep navy
+000308  shadow
+0F1C33  panel navy
+1B2C4A  panel navy light
+2A2714  yellow-tinted dark
+1A1400  yellow-tinted black
+02030A  background (App.xaml)
+131A30  panel navy (App.xaml)
