@@ -71,6 +71,30 @@ flowchart LR
 
 <img src="docs/assets/divider.svg" alt="" width="100%">
 
+## ⬢ Projection holo · Le prochain design (maquette seulement)
+
+L’interface a été redessinée dans une maquette animée. **Elle n’est pas encore dans l’application** : la capture plus haut montre R2 tel qu’il est aujourd’hui, et les données ci-dessous sont inventées.
+
+<div align="center">
+<img src="docs/assets/screens/01-accueil.png" alt="Écran d’accueil : en-tête avec les lampes logiques, conversation encadrée, barre de chat unique" width="410">
+<img src="docs/assets/screens/02-ecoute.png" alt="Écoute : le micro comlink dans la barre de chat" width="410">
+<img src="docs/assets/screens/03-musique-spotify.png" alt="Mini lecteur de musique dans l’en-tête" width="410">
+<img src="docs/assets/screens/04-copies.png" alt="Une copie de dossier dans la conversation" width="410">
+<img src="docs/assets/screens/07-taches.png" alt="Tâches en cours dépliées sous l’en-tête" width="410">
+<img src="docs/assets/screens/08-tiroir-jeux.png" alt="Tiroir du menu avec la liste des jeux" width="410">
+<img src="docs/assets/screens/09-reglages-comptes.png" alt="Fenêtre des réglages, onglet Comptes" width="410">
+<img src="docs/assets/screens/10-vue-complete.png" alt="Vue complète : conversation, mini lecteur, tâches et une fenêtre" width="410">
+</div>
+
+- Un en-tête avec les lampes de R2 au centre, l’indicateur des tâches en cours à gauche et un mini lecteur de musique à droite.
+- Une seule barre de chat, le micro à gauche et la flèche d’envoi à droite.
+- Un tiroir : fichiers, mail, musique, jeux, réglages.
+- Des fenêtres qui s’ouvrent et se déplacent à l’intérieur de R2 (réglages à onglets, fichiers, mail).
+
+Télécharge le dépôt et ouvre [la maquette](docs/design/maquette-r2.html) dans un navigateur (ajoute `#demo` à l’adresse pour le scénario joué), ou le [storybook](docs/design/storybook.html) pour chaque composant.
+
+<img src="docs/assets/divider.svg" alt="" width="100%">
+
 ## ⬢ Séquence d’allumage · Essayer depuis le code
 
 Il n’y a **pas encore de téléchargement**. Il faut Windows 11 x64, [Git](https://git-scm.com/), le [SDK .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0) et [LM Studio](https://lmstudio.ai/) (à ouvrir une fois) avec **Ministral 3 14B Instruct 2512** (environ 9,6 Go). Les deux modèles vocaux ci-dessous pèsent environ 550 Mo et 60 Mo (le petit sert seulement à afficher ta phrase pendant que tu parles).
@@ -98,13 +122,15 @@ dotnet publish app/R2.App -c Release -o "$env:LOCALAPPDATA\R2\app"
 | 4 | Transcription vocale locale | ![FAIT](https://img.shields.io/badge/-FAIT-6fd8ff?style=flat-square) |
 | 5 | Permissions et écran de première utilisation | ![FAIT](https://img.shields.io/badge/-FAIT-6fd8ff?style=flat-square) |
 | UI | Interface console | ![FAIT](https://img.shields.io/badge/-FAIT-6fd8ff?style=flat-square) |
-| UI | Design de l’écran d’accueil : barre de chat, fenêtres markdown, menu et réglages en cartes (première partie, #172) | ![FAIT](https://img.shields.io/badge/-FAIT-6fd8ff?style=flat-square) |
-| — | Fiabilité : aucune action annoncée sans être faite ; banc avec de vraies phrases (une formulation échappe encore à la règle : [#178](https://github.com/ToXY0392/R2-D2/issues/178)) | ![FAIT](https://img.shields.io/badge/-FAIT-6fd8ff?style=flat-square) |
+| UI | Design de l’écran d’accueil : barre de chat, fenêtres markdown, menu et réglages en cartes (première version, #172) | ![FAIT](https://img.shields.io/badge/-FAIT-6fd8ff?style=flat-square) |
+| — | Fiabilité : aucune action annoncée sans être faite ; banc avec de vraies phrases  | ![FAIT](https://img.shields.io/badge/-FAIT-6fd8ff?style=flat-square) |
 | 7 | Copies de dossiers plus rapides : planifiées d’abord, plusieurs fichiers à la fois (#176) | ![FAIT](https://img.shields.io/badge/-FAIT-6fd8ff?style=flat-square) |
 | 7 | Explorateur de fichiers complet : parcourir et agir fonctionnent, le reste est à venir | ![EN CHANTIER](https://img.shields.io/badge/-EN%20CHANTIER-ffe066?style=flat-square) |
+| UI | Nouveau design : en-tête, tiroir, fenêtres internes, mini lecteur ([maquette](docs/design/maquette-r2.html)) | ![MAQUETTE](https://img.shields.io/badge/-MAQUETTE%20SEULE-ffe066?style=flat-square) |
+| — | Spotify dans l’application : approche à décider | ![ENSUITE](https://img.shields.io/badge/-ENSUITE-ffe066?style=flat-square) |
 | 6 | Installeur et téléchargement des modèles (écrits ; pas essayés sur un PC neuf) | ![À ESSAYER](https://img.shields.io/badge/-%C3%80%20ESSAYER-ffe066?style=flat-square) |
 
-Au dernier passage, 34 phrases d’essai sur 40 ont réussi avec le vrai modèle ; 10 d’entre elles ont servi au réglage, 15 sont les formulations du propriétaire. Détails : [banc](docs/bench/README.md) (en anglais) · [plan](docs/PLAN-windows-app.md) (en anglais) · [roadmap](ROADMAP.fr.md) · [cahier des charges](SPECIFICATIONS.fr.md) · [application](app/README.md) (en anglais).
+Aux deux derniers passages (20/12/2026), 38 puis 37 phrases d’essai sur 40 ont réussi avec le vrai modèle ; 10 d’entre elles ont servi au réglage, 15 sont les formulations du propriétaire. Le banc de 1085 phrases de langage courant en a réussi 776 (18/12/2026). Détails : [banc](docs/bench/README.md) (en anglais) · [plan](docs/PLAN-windows-app.md) (en anglais) · [roadmap](ROADMAP.fr.md) · [cahier des charges](SPECIFICATIONS.fr.md) · [application](app/README.md) (en anglais).
 
 <img src="docs/assets/divider.svg" alt="" width="100%">
 
@@ -129,9 +155,9 @@ L’installeur télécharge Node.js, LM Studio, le modèle (9,6 Go) et une encyc
 
 [AGENTS.md](AGENTS.md) pour les agents IA · [SKILLS.md](SKILLS.md) ce que R2 sait faire · [STATUS_REPORT.md](STATUS_REPORT.md) état actuel
 
-**Design** — le look se travaille d’abord dans deux pages de ce dépôt avant d’arriver dans l’application : la [maquette](docs/design/maquette-r2.html) animée (un panneau d’options rejoue chaque état : démarrage, attente, écoute, calcul, transmission, humeurs, chat, copie, Corbeille, markdown) et le [storybook](docs/design/storybook.html) (chaque composant : palette, carte d’état, humeurs, conversation, fenêtre markdown, carte de copie, question Corbeille, touches-plaques, menu, barre de chat). Télécharge le fichier et ouvre-le dans un navigateur.
+**Design** — le look se travaille dans [docs/design](docs/design/) avant d’arriver dans l’application : la [maquette](docs/design/maquette-r2.html), le [storybook](docs/design/storybook.html) et la [palette](docs/design/palette.txt).
 
-**Contribuer** — `main` et `dev/integration` sont protégées : on travaille sur une branche `feat/…`, on ouvre une pull request, et la CI (`dotnet test app/R2.slnx` pour l’application, tests de syntaxe et de contrat pour le brouillon) doit être verte. Commits au format Conventional Commits. 121 tests automatiques ; la suite est dans la [roadmap](ROADMAP.fr.md).
+**Contribuer** — `main` et `dev/integration` sont protégées : on travaille sur une branche `feat/…`, on ouvre une pull request, et la CI (`dotnet test app/R2.slnx` pour l’application, tests de syntaxe et de contrat pour le brouillon) doit être verte. Commits au format Conventional Commits. 176 tests automatiques pour l’application et 57 pour le brouillon ; la suite est dans la [roadmap](ROADMAP.fr.md).
 
 ---
 
