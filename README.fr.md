@@ -28,7 +28,7 @@
 
 *Base viable avec son interface console. Pas encore de téléchargement : voir [Essayer depuis le code](#-séquence-dallumage--essayer-depuis-le-code).*
 
-<div align="center"><img src="docs/assets/screenshot.png" alt="R2 en plein écran : touches menu et réglages, carte d’état avec les lampes logiques, un dossier copié, puis R2 demande avant de mettre un fichier à la Corbeille (boutons METTRE À LA CORBEILLE et ANNULER), barre de chat" width="820"></div>
+<div align="center"><img src="docs/assets/screens/10-vue-complete.png" alt="Prochain design de R2 (maquette) : en-tête avec les lampes, tâches en cours et mini lecteur, conversation encadrée, barre de chat" width="820"><br>*Le nouveau design, en maquette : pas encore dans l’application.*</div>
 
 ```text
 > ASTROMÉCANO ......... EN LIGNE
@@ -73,7 +73,7 @@ flowchart LR
 
 ## ⬢ Projection holo · Le prochain design (maquette seulement)
 
-L’interface a été redessinée dans une maquette animée. **Elle n’est pas encore dans l’application** : la capture plus haut montre R2 tel qu’il est aujourd’hui, et les données ci-dessous sont inventées.
+L’interface a été redessinée dans une maquette animée. **Elle n’est pas encore dans l’application** : l’application, elle, a encore l’ancien look, et les données ci-dessous sont inventées.
 
 <div align="center">
 <img src="docs/assets/screens/01-accueil.png" alt="Écran d’accueil : en-tête avec les lampes logiques, conversation encadrée, barre de chat unique" width="410">
@@ -83,7 +83,6 @@ L’interface a été redessinée dans une maquette animée. **Elle n’est pas 
 <img src="docs/assets/screens/07-taches.png" alt="Tâches en cours dépliées sous l’en-tête" width="410">
 <img src="docs/assets/screens/08-tiroir-jeux.png" alt="Tiroir du menu avec la liste des jeux" width="410">
 <img src="docs/assets/screens/09-reglages-comptes.png" alt="Fenêtre des réglages, onglet Comptes" width="410">
-<img src="docs/assets/screens/10-vue-complete.png" alt="Vue complète : conversation, mini lecteur, tâches et une fenêtre" width="410">
 </div>
 
 - Un en-tête avec les lampes de R2 au centre, l’indicateur des tâches en cours à gauche et un mini lecteur de musique à droite.
