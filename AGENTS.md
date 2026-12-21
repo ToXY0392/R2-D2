@@ -5,7 +5,7 @@ Read this file fully before acting. Everything in this repo is in English (code,
 
 ## 0. Direction
 
-The project is being rewritten as a **Windows 11 application in C# / .NET 10 (WPF)**: read [docs/PLAN-windows-app.md](docs/PLAN-windows-app.md) first. Steps 0 to 5, the console interface and reliability are done in `app/` (see [app/README.md](app/README.md); tests: `dotnet test app/R2.slnx`; sentence bench: `dotnet run --project app/R2.Cli -- bench`, results kept in [docs/bench](docs/bench/README.md)). Step 7, the file explorer, is a **work in progress** (browse and act delivered; design, 7c and 7d to do). The installer (step 6, `installer/build.ps1`) is built and postponed: no other PC to try it on. The JavaScript app described below is a **draft**: blocking fixes only. Keep R2's look, beeps and calm behaviour. Download nothing (models, sounds, SDKs) without the owner's agreement.
+The project is being rewritten as a **Windows 11 application in C# / .NET 10 (WPF)**: read [docs/PLAN-windows-app.md](docs/PLAN-windows-app.md) first. Steps 0 to 5, the console interface and reliability are done in `app/` (see [app/README.md](app/README.md); tests: `dotnet test app/R2.slnx`; sentence bench: `dotnet run --project app/R2.Cli -- bench`, results kept in [docs/bench](docs/bench/README.md)). Step 7, the file explorer, is a **work in progress** (browse and act delivered; 7c first version not yet tried on screen; design and 7d to do). The installer (step 6, `installer/build.ps1`) is built and postponed: no other PC to try it on. The JavaScript app described below is a **draft**: blocking fixes only. The next interface is drawn in [docs/design](docs/design/) and is **not** in the app yet; do not describe it as done. Keep R2's look, beeps and calm behaviour. Download nothing (models, sounds, SDKs) without the owner's agreement.
 
 ## 1. Install the draft from A to Z
 
@@ -59,6 +59,9 @@ curl http://localhost:8787/api/status                    # "lmstudio":true,"load
 | `local/encyclo.js` | Wiki download, `--update` update, BM25 search. |
 | `local/exe/` | `R2.cs` launcher, `icon.ps1`, `build-exe.ps1`, `shortcuts.ps1`. |
 | `local/start-r2.ps1` | Manual start without the exe. |
+| `app/` | The Windows 11 application ([app/README.md](app/README.md)). |
+| `docs/design/` | Mockup, scripted demo (`demo.js`), storybook, palette. |
+| `docs/bench/` | Sentence bench results: add runs, never replace them. |
 
 Tests: `node --test "local/test/*.test.js"` (no LM Studio needed; also run by GitHub Actions on Windows).
 
@@ -84,4 +87,5 @@ Branches: `main` (stable) ← `dev/integration` ← `feat/*` (e.g. `feat/<topic>
 Work on a `feat/` branch, merge into `dev/integration`, test, then `main`.
 `main` and `dev/integration` are protected: changes only through a pull request with green tests.
 **Merging:** agents (Claude Code, GitHub Copilot) merge a PR **only when the owner explicitly says so in the chat** for that PR. They then merge it as the owner's account `ToXY0392`, with `gh pr merge <n> --merge`, after the checks are green. Never `--admin`, never a direct push to a protected branch.
+`dev/design` is the permanent design branch: taken from `dev/integration`, never deleted. A design change goes to `docs/design/storybook.html` in the same commit as the mockup.
 Commits: Conventional Commits (`feat:`, `fix:`, `docs:`…). Next steps: [ROADMAP.md](ROADMAP.md). Priority and steps: see § 0.

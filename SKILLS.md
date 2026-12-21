@@ -8,11 +8,12 @@
 | List folders, search by name, read text, PDF, DOCX and XLSX | Read |
 | Create folders and text files, move, rename, copy; never overwrites | Change |
 | Send to the Recycle Bin, confirmed inside the chat | Recycle Bin |
+| Show a list or a sheet in a markdown window, and write it as a new `.md` file | Change for the file |
 | Journal and undo | — |
 | Progress bar in the conversation for long copies and moves, with a stop button | — |
 | File explorer in the menu (work in progress): browse drives and sticks, open, copy, move, rename, Recycle Bin, drag and drop | the user’s own clicks |
 
-Lore, achievements and the USB announcements exist only in the draft. Plan: [docs/PLAN-windows-app.md](docs/PLAN-windows-app.md).
+Daily report, folder watch, ZIP backup and learned habits are coded and tested but not reachable from the window yet. Lore, achievements and the USB announcements exist only in the draft. Plan: [docs/PLAN-windows-app.md](docs/PLAN-windows-app.md).
 
 ## The draft
 
@@ -45,4 +46,4 @@ Tool and permission names are the French identifiers used in `local/server.js`.
 
 ## 🛠️ Next
 
-See [ROADMAP.md](ROADMAP.md) and the GitHub Project **R2-D2 Roadmap**: reliability first (no action claimed that was not done), then the file explorer. The installer is built and postponed. Automations and integrations come later.
+See [ROADMAP.md](ROADMAP.md) and the GitHub Project **R2-D2 Roadmap**: Spotify, the new design, then the file explorer. The installer is built and postponed. Automations and integrations come later.
