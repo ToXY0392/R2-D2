@@ -46,17 +46,6 @@ public sealed class SpotifyMusic : IMusic
         return new Track(media.Title, media.Artist, playing, position < time.EndTime ? position : time.EndTime, time.EndTime);
     });
 
-    /// <returns>The picture Windows holds for the track, or null.</returns>
-    public byte[]? Cover() => Wait(async () =>
-    {
-        if (await SessionAsync() is not { } session) return null;
-        if ((await session.TryGetMediaPropertiesAsync()).Thumbnail is not { } picture) return null;
-        using var stream = await picture.OpenReadAsync();
-        using var bytes = new MemoryStream();
-        await stream.AsStreamForRead().CopyToAsync(bytes);
-        return bytes.ToArray();
-    });
-
     public bool Seek(TimeSpan position) => Wait(async () =>
         await SessionAsync() is { } session && await session.TryChangePlaybackPositionAsync(position.Ticks));
 

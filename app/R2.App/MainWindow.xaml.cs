@@ -55,6 +55,7 @@ public partial class MainWindow : Window
         Startup.Done += () => OnBoot(this, new RoutedEventArgs());
         BuildSignal();
         SpaceLabels();
+        Player.Colour = () => Deck.Colour;
         Arrive(Player, 30, 0);
         Arrive(TaskKey, -20, 0);
         Arrive(TaskList, 0, -10);

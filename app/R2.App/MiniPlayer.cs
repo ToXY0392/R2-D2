@@ -19,8 +19,6 @@ public sealed class MiniPlayer : Grid
 
     private readonly SpotifyMusic _music = new();
     private readonly Ambilight _light = new();
-    private string? _lit;
-    private int _looks;
     private readonly TextBlock _title = new() { FontSize = 14, HorizontalAlignment = HorizontalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
     private readonly TextBlock _artist = new() { FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, Opacity = .65 };
     private readonly Path _play = Icon(PlayShape);
@@ -98,11 +96,15 @@ public sealed class MiniPlayer : Grid
             }
             var peak = 0f;
             foreach (var session in _spotify) peak = Math.Max(peak, session.AudioMeterInformation.MasterPeakValue);
+            if (Colour is { } colour) _light.Colour = colour();
             _light.Hear(peak, seconds);
         }
         // The sound output changed or Spotify closed: list again soon.
         catch (Exception) { _spotify.Clear(); }
     }
+
+    /// <summary>The colour of R2 at this moment, asked at each frame.</summary>
+    public Func<Color>? Colour { get; set; }
 
     private Button Key(Path icon, string name, Func<bool> act)
     {
@@ -138,13 +140,6 @@ public sealed class MiniPlayer : Grid
             var share = _length > TimeSpan.Zero ? track!.Position / _length : 0;
             var next = _playing && _length > TimeSpan.Zero ? Math.Min(1, share + _timer.Interval / _length) : share;
             _played.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(share, next, _timer.Interval));
-        }
-        // The picture can arrive after the title: look again for a few seconds after a change.
-        if (_title.Text + _artist.Text != _lit) (_lit, _looks) = (_title.Text + _artist.Text, 3);
-        if (_looks > 0)
-        {
-            _looks--;
-            _light.Show(await Task.Run(_music.Cover));
         }
         _light.Opacity = _playing ? 1 : .45;
         _volume.IsEnabled = volume is not null;

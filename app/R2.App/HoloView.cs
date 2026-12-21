@@ -46,6 +46,9 @@ public sealed class HoloView : FrameworkElement
     /// <summary>True while R2 thinks: the lamps change much faster.</summary>
     public bool Thinking { get; set; }
 
+    /// <summary>The colour of the outline: blue at rest, his mood while he speaks.</summary>
+    public Color Colour => _shown;
+
     public void Play(float[] voice, Mood mood)
     {
         _voice = voice;

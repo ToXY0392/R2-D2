@@ -30,6 +30,9 @@ public sealed class HoloDeck : Grid
 
     private Mood? _mood;
 
+    /// <summary>The colour of the outline around the lamps.</summary>
+    public Color Colour => _wave.Colour;
+
     public void Play(float[] voice, Mood mood)
     {
         _mood = mood;
