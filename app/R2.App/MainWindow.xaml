@@ -172,8 +172,8 @@
                         <ProgressBar x:Name="TaskBar" Height="3" Maximum="1" Margin="0,5,0,0" />
                     </StackPanel>
                 </Button>
-                <r2:HoloDeck x:Name="Deck" Width="240" Height="126" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                <r2:MiniPlayer x:Name="Player" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <r2:HoloDeck x:Name="Deck" Width="350" Height="159" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,14,0,0" />
+                <r2:MiniPlayer x:Name="Player" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,-4,0" />
             </Grid>
         </Border>
 
@@ -197,7 +197,7 @@
         </Grid>
 
         <!-- Footer: one bar, the comlink on the left and the fighter that sends on the right. -->
-        <Border Grid.Row="2" BorderBrush="#C99A00" BorderThickness="0,1,0,0" Padding="14,15">
+        <Border Grid.Row="2" BorderBrush="#C99A00" BorderThickness="0,1,0,0" Padding="14,22">
             <Border x:Name="Bar" MaxWidth="680" MinHeight="46" Background="#FF02050C" BorderBrush="#6FD8FF" BorderThickness="1">
                 <DockPanel>
                     <Button x:Name="SendButton" Style="{StaticResource BarKey}" DockPanel.Dock="Right" Click="OnSend" ToolTip="Envoyer" AutomationProperties.Name="Envoyer" Tag="False">
@@ -312,14 +312,21 @@
                 </ScrollViewer>
             </DockPanel>
             <!-- A yellow edge that fades as the drawer arrives. -->
-            <Rectangle x:Name="Sweep" Width="3" HorizontalAlignment="Right" Fill="{StaticResource Yellow}" Opacity="0" IsHitTestVisible="False">
-                <Rectangle.Effect><DropShadowEffect Color="#FFE066" BlurRadius="22" ShadowDepth="0" /></Rectangle.Effect>
+            <Rectangle x:Name="Sweep" Width="20" HorizontalAlignment="Right" Opacity="0" IsHitTestVisible="False">
+                <Rectangle.Fill>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="#00FFE066" Offset="0" />
+                        <GradientStop Color="#55FFE066" Offset="0.8" />
+                        <GradientStop Color="#FFE066" Offset="0.85" />
+                        <GradientStop Color="#FFE066" Offset="1" />
+                    </LinearGradientBrush>
+                </Rectangle.Fill>
             </Rectangle>
         </Grid>
     </Border>
 
     <!-- Windows inside R2, between the header and the footer. -->
-    <Grid Margin="0,150,0,78">
+    <Grid Margin="0,150,0,91">
         <r2:InnerWindow x:Name="FilesWindow" Title="Fichiers" Margin="24,8">
             <r2:InnerWindow.Body>
                 <r2:ExplorerPage x:Name="Explorer" Width="860" Height="430" />

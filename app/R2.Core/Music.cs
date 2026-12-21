@@ -42,7 +42,8 @@ public sealed class SpotifyMusic : IMusic
         var media = await session.TryGetMediaPropertiesAsync();
         var time = session.GetTimelineProperties();
         var playing = session.GetPlaybackInfo().PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
-        return new Track(media.Title, media.Artist, playing, time.Position, time.EndTime);
+        var position = playing ? time.Position + (DateTimeOffset.Now - time.LastUpdatedTime) : time.Position;
+        return new Track(media.Title, media.Artist, playing, position < time.EndTime ? position : time.EndTime, time.EndTime);
     });
 
     public bool Seek(TimeSpan position) => Wait(async () =>

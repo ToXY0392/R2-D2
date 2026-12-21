@@ -14,16 +14,27 @@ public sealed class HoloView : FrameworkElement
     private readonly double[][] _stars;
     private float[] _voice = [];
     private double _voiceStart, _volume = 1, _shuffled;
-    private const int Columns = 19, Rows = 5;
+    private const int Columns = 20, Rows = 5;
     // One brightness per lamp.
     private readonly double[] _lamps = new double[Columns * Rows];
     private Color _target = Rest, _shown = Rest;
+    private double _drawn;
+    private TimeSpan _frame;
+    // One brush per brightness, made once: hundreds of new ones at each frame made the picture stutter.
+    private static readonly SolidColorBrush[] Starlight = Enumerable.Range(0, 256).Select(a => Frozen(Color.FromArgb((byte)a, 200, 230, 255))).ToArray();
 
     public HoloView()
     {
         _stars = Enumerable.Range(0, 220).Select(_ => new[] { _random.NextDouble() * 2 - 1, _random.NextDouble() * 2 - 1, _random.NextDouble() }).ToArray();
         IsHitTestVisible = false;
-        CompositionTarget.Rendering += (_, _) => InvalidateVisual();
+        CompositionTarget.Rendering += (_, e) =>
+        {
+            // WPF may raise this twice for one frame.
+            var frame = ((RenderingEventArgs)e).RenderingTime;
+            if (frame == _frame || !IsVisible) return;
+            _frame = frame;
+            InvalidateVisual();
+        };
     }
 
     /// <summary>False when only the wave is drawn.</summary>
@@ -47,15 +58,18 @@ public sealed class HoloView : FrameworkElement
     {
         double w = ActualWidth, h = ActualHeight, now = _clock.Elapsed.TotalSeconds;
         var still = !SystemParameters.ClientAreaAnimation;
+        // Speed by the clock, not by the frame: the same on every screen.
+        var step = Math.Min(.1, now - _drawn) * .072;
+        _drawn = now;
 
         foreach (var s in Stars ? _stars : [])
         {
-            if (!still && (s[2] -= .0012) <= .02) (s[2], s[0], s[1]) = (1, _random.NextDouble() * 2 - 1, _random.NextDouble() * 2 - 1);
+            if (!still && (s[2] -= step) <= .02) (s[2], s[0], s[1]) = (1, _random.NextDouble() * 2 - 1, _random.NextDouble() * 2 - 1);
             var k = .5 / s[2];
             double x = w / 2 + s[0] * w * k * .5, y = h / 2 + s[1] * h * k * .5;
             if (x < 0 || x > w || y < 0 || y > h) continue;
             var size = (1 - s[2]) * 2.2;
-            dc.DrawRectangle(new SolidColorBrush(Color.FromArgb((byte)(Math.Min(1, (1 - s[2]) * 1.3) * 255), 200, 230, 255)), null, new Rect(x, y, size, size));
+            dc.DrawRectangle(Starlight[(int)(Math.Clamp((1 - s[2]) * 1.3, 0, 1) * 255)], null, new Rect(x, y, size, size));
         }
 
         if (!Wave) return;
@@ -73,14 +87,14 @@ public sealed class HoloView : FrameworkElement
                 if (talking || Thinking || _random.NextDouble() < .3) _lamps[i] = _random.NextDouble();
         }
 
-        var cell = Math.Min((w - 8) / Columns, (h - 8) / Rows);
+        // The layout of the mockup: a grid of 436 by 128, stretched to the card.
+        double sx = w / 436, sy = h / 128, radius = 6 * Math.Min(sx, sy);
         dc.DrawRectangle(Shade(Color.FromRgb(0x02, 0x05, 0x0C), 1), new Pen(Shade(Rest, .35), 1), new Rect(.5, .5, w - 1, h - 1));
 
         // A glowing outline around the lamps, in the colour of his mood.
         var edge = new Rect(1, 1, w - 2, h - 2);
         foreach (var (width, light) in new[] { (14.0, .07), (9.0, .13), (5.0, .25), (2.0, 1.0) })
             dc.DrawRectangle(null, new Pen(Shade(_shown, light), width), edge);
-        double x0 = (w - Columns * cell) / 2, y0 = (h - Rows * cell) / 2;
         for (var column = 0; column < Columns; column++)
         {
             // While he beeps, each column rises from the middle row with its own slice of the sound.
@@ -98,11 +112,18 @@ public sealed class HoloView : FrameworkElement
                 // At rest most lamps are dim, some blue, a few white, like the front of his dome.
                 var colour = talking ? _shown : lamp > .86 ? Color.FromRgb(0xEE, 0xF7, 0xFF) : Rest;
                 var light = reached ? 1 : talking ? .1 : lamp > (Thinking ? .45 : .6) ? .35 + lamp * .65 : .1;
-                var centre = new Point(x0 + (column + .5) * cell, y0 + (row + .5) * cell);
-                if (light > .5) dc.DrawEllipse(Shade(colour, light * .25), null, centre, cell * .62, cell * .62);
-                dc.DrawEllipse(Shade(colour, light), null, centre, cell * .34, cell * .34);
+                var centre = new Point((column * 21.8 + 11) * sx, (row * 25 + 13) * sy);
+                if (light > .5) dc.DrawEllipse(Shade(colour, light * .25), null, centre, radius * 1.8, radius * 1.8);
+                dc.DrawEllipse(Shade(colour, light), null, centre, radius, radius);
             }
         }
+    }
+
+    private static SolidColorBrush Frozen(Color colour)
+    {
+        var brush = new SolidColorBrush(colour);
+        brush.Freeze();
+        return brush;
     }
 
     private static SolidColorBrush Shade(Color colour, double opacity) => new(Color.FromArgb((byte)(Math.Clamp(opacity, 0, 1) * 255), colour.R, colour.G, colour.B));

@@ -57,8 +57,9 @@ public sealed class HoloDeck : Grid
         // Red is kept for his anger: while he thinks, the state stays yellow and breathes.
         if (state == "CALCUL EN COURS") dc.PushOpacity(.65 + .35 * Math.Sin(t * 5));
         // While he speaks, his mood is named next to the state, in its colour.
-        if (state == "TRANSMISSION" && _mood is { } mood) WriteMood(dc, mood, w, h - 39);
-        else Write(dc, state, Yellow, 17, w, preparing ? h - 50 : h - 39);
+        // At rest the lamps say it all, as in the mockup.
+        if (state == "TRANSMISSION" && _mood is { } mood) WriteMood(dc, mood, w, h - 50);
+        else if (state != "EN ATTENTE") Write(dc, state, Yellow, 17, w, h - 50);
         if (state == "CALCUL EN COURS") dc.Pop();
         // The bar only shows while R2-D2 gets ready: at any other time it would look stuck.
         if (!preparing) return;

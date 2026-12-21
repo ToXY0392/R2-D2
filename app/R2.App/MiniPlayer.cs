@@ -1,7 +1,10 @@
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 using NAudio.CoreAudioApi;
@@ -18,15 +21,18 @@ public sealed class MiniPlayer : StackPanel
     private readonly TextBlock _title = new() { FontSize = 14, HorizontalAlignment = HorizontalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
     private readonly TextBlock _artist = new() { FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, Opacity = .65 };
     private readonly Path _play = Icon(PlayShape);
-    private readonly Slider _progress = new() { Maximum = 1, IsMoveToPointEnabled = true, Height = 16, Margin = new Thickness(20, 2, 20, 0) };
-    private readonly Slider _volume = new() { Maximum = 1, IsMoveToPointEnabled = true, Height = 16, Margin = new Thickness(20, 0, 20, 0), ToolTip = "Volume de Spotify" };
+    private readonly ScaleTransform _played = new(0, 1);
+    private readonly Grid _progress = new() { Height = 17, Margin = new Thickness(28, 4, 28, 0), Background = Brushes.Transparent, Cursor = Cursors.Hand };
+    private readonly UniformGrid _segments = new() { Rows = 1 };
+    private readonly DockPanel _volume = new() { Margin = new Thickness(0, 1, 28, 0), Background = Brushes.Transparent, Cursor = Cursors.Hand, ToolTip = "Volume de Spotify" };
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
     private TimeSpan _length;
-    private bool _playing, _reading;
+    private bool _playing;
 
     public MiniPlayer()
     {
         Width = 256;
+        BuildBars();
         Visibility = Visibility.Collapsed;
         var keys = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 4, 0, 0) };
         keys.Children.Add(Key(Icon("M18,6 L10,12 L18,18 Z M7,6 V18"), "Précédent", () => _music.Send(MusicCommand.Previous)));
@@ -38,12 +44,21 @@ public sealed class MiniPlayer : StackPanel
         Children.Add(_progress);
         Children.Add(_volume);
 
-        _progress.PreviewMouseLeftButtonUp += (_, _) =>
+        Hold(_progress, _progress, share =>
         {
-            var at = _length * _progress.Value;
+            _played.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+            _played.ScaleX = share;
+        }, share =>
+        {
+            var at = _length * share;
             _ = Task.Run(() => _music.Seek(at));
-        };
-        _volume.ValueChanged += (_, e) => { if (!_reading) SetVolume((float)e.NewValue); };
+        });
+        Hold(_volume, _segments, share =>
+        {
+            var lit = (int)Math.Round(share * 10);
+            Light(lit);
+            SetVolume(lit / 10f);
+        }, _ => { });
         _timer.Tick += async (_, _) => await ReadAsync();
         // Nothing is read while the player is hidden.
         IsVisibleChanged += async (_, _) =>
@@ -55,7 +70,7 @@ public sealed class MiniPlayer : StackPanel
 
     private Button Key(Path icon, string name, Func<bool> act)
     {
-        var key = new Button { Content = icon, Width = 44, Height = 28, Padding = new Thickness(0), Margin = new Thickness(6, 0, 6, 0), ToolTip = name };
+        var key = new Button { Content = icon, Width = 44, Height = 32, Padding = new Thickness(0), Margin = new Thickness(6, 0, 6, 0), ToolTip = name };
         System.Windows.Automation.AutomationProperties.SetName(key, name);
         key.Click += async (_, _) =>
         {
@@ -77,16 +92,63 @@ public sealed class MiniPlayer : StackPanel
     {
         var (track, volume) = await Task.Run(() => (_music.Current(), Volume()));
         _title.Text = track?.Title ?? "Spotify";
-        _artist.Text = track is null ? "aucun morceau" : track.Artist;
+        _artist.Text = track is null ? "aucun morceau" : track.Artist + " · Spotify";
         _playing = track?.Playing == true;
         _play.Data = Geometry.Parse(_playing ? PauseShape : PlayShape);
         _length = track?.Length ?? TimeSpan.Zero;
-        _reading = true;
-        // Not while the hand holds a bar.
-        if (!_progress.IsMouseCaptureWithin) _progress.Value = _length > TimeSpan.Zero ? track!.Position / _length : 0;
+        // Not while the hand holds a bar. Between two readings the line glides on.
+        if (!_progress.IsMouseCaptured)
+        {
+            var share = _length > TimeSpan.Zero ? track!.Position / _length : 0;
+            var next = _playing && _length > TimeSpan.Zero ? Math.Min(1, share + _timer.Interval / _length) : share;
+            _played.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(share, next, _timer.Interval));
+        }
         _volume.IsEnabled = volume is not null;
-        if (volume is { } level && !_volume.IsMouseCaptureWithin) _volume.Value = level;
-        _reading = false;
+        if (volume is { } level && !_volume.IsMouseCaptured) Light((int)Math.Round(level * 10));
+    }
+
+    private void BuildBars()
+    {
+        var track = new Border { Height = 3, VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false };
+        track.SetResourceReference(Border.BackgroundProperty, "Holo");
+        track.Opacity = .2;
+        var fill = new Border { Height = 3, VerticalAlignment = VerticalAlignment.Center, RenderTransform = _played };
+        fill.SetResourceReference(Border.BackgroundProperty, "Yellow");
+        _progress.Children.Add(track);
+        _progress.Children.Add(fill);
+
+        var speaker = Icon("M4,9 V15 H8 L13,19 V5 L8,9 Z M16,9 A4,4 0 0 1 16,15 M18.5,6.5 A8,8 0 0 1 18.5,17.5");
+        speaker.Width = speaker.Height = 18;
+        speaker.Margin = new Thickness(0, 0, 10, 0);
+        _volume.Children.Add(speaker);
+        for (var i = 0; i < 10; i++)
+        {
+            var segment = new Border { Margin = new Thickness(1) };
+            segment.SetResourceReference(Border.BackgroundProperty, "Holo");
+            _segments.Children.Add(segment);
+        }
+        var frame = new Border { Height = 12, BorderThickness = new Thickness(1), Child = _segments };
+        frame.SetResourceReference(Border.BorderBrushProperty, "Holo");
+        _volume.Children.Add(frame);
+    }
+
+    private void Light(int lit)
+    {
+        for (var i = 0; i < _segments.Children.Count; i++) _segments.Children[i].Opacity = i < lit ? .65 : 0;
+    }
+
+    // A click, or hold and drag: how far along the bar the hand is.
+    private static void Hold(FrameworkElement target, FrameworkElement bar, Action<double> move, Action<double> release)
+    {
+        double Share(MouseEventArgs e) => Math.Clamp(e.GetPosition(bar).X / Math.Max(1, bar.ActualWidth), 0, 1);
+        target.MouseLeftButtonDown += (_, e) => { target.CaptureMouse(); move(Share(e)); };
+        target.MouseMove += (_, e) => { if (target.IsMouseCaptured) move(Share(e)); };
+        target.MouseLeftButtonUp += (_, e) =>
+        {
+            if (!target.IsMouseCaptured) return;
+            release(Share(e));
+            target.ReleaseMouseCapture();
+        };
     }
 
     // Spotify's own line in the Windows volume mixer: the rest of the PC is left alone.
