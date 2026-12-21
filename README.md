@@ -28,7 +28,7 @@
 
 *Viable base with its console interface. No download yet: see [Try it from the code](#-ignition-sequence--try-it-from-the-code).*
 
-<div align="center"><img src="docs/assets/screenshot.png" alt="R2 full screen: menu and settings keys, state card with the logic lamps, a folder copied, then R2 asks before moving a file to the Recycle Bin (buttons METTRE À LA CORBEILLE and ANNULER), chat bar" width="820"></div>
+<div align="center"><img src="docs/assets/screens/10-vue-complete.png" alt="R2 next design (mockup): header with the logic lamps, running tasks and mini player, framed conversation, chat bar" width="820"><br>*The new design, as a mockup: not in the application yet.*</div>
 
 ```text
 > ASTROMECH ........... ONLINE
@@ -73,7 +73,7 @@ flowchart LR
 
 ## ⬢ Holo projection · The next design (mockup only)
 
-The interface has been redrawn in an animated mockup. **It is not in the application yet**: the screenshot above is what R2 looks like today, and the data shown below is made up.
+The interface has been redrawn in an animated mockup. **It is not in the application yet**: the application itself still has the earlier look, and the data shown below is made up.
 
 <div align="center">
 <img src="docs/assets/screens/01-accueil.png" alt="Home screen: header with the logic lamps, framed conversation, single chat bar" width="410">
@@ -83,7 +83,6 @@ The interface has been redrawn in an animated mockup. **It is not in the applica
 <img src="docs/assets/screens/07-taches.png" alt="Running tasks unfolding under the header" width="410">
 <img src="docs/assets/screens/08-tiroir-jeux.png" alt="Menu drawer with the games list" width="410">
 <img src="docs/assets/screens/09-reglages-comptes.png" alt="Settings window, Accounts tab" width="410">
-<img src="docs/assets/screens/10-vue-complete.png" alt="Full view: conversation, mini player, tasks and a window" width="410">
 </div>
 
 - A header with R2's lamps in the middle, a running-tasks indicator on the left and a mini music player on the right.
