@@ -28,7 +28,7 @@
 
 *Base viable avec son interface console. Pas encore de téléchargement : voir [Essayer depuis le code](#-séquence-dallumage--essayer-depuis-le-code).*
 
-<div align="center"><img src="docs/assets/screens/10-vue-complete.png" alt="Prochain design de R2 (maquette) : en-tête avec les lampes, tâches en cours et mini lecteur, conversation encadrée, barre de chat" width="820"><br>*Le nouveau design, en maquette : pas encore dans l’application.*</div>
+<div align="center"><img src="docs/assets/screens/10-vue-complete.png" alt="Prochain design de R2 (maquette) : en-tête avec les lampes, tâches en cours et mini lecteur, conversation qui défile, sans bulles, barre de chat" width="820"><br>*Le nouveau design, en maquette : pas encore dans l’application.*</div>
 
 ```text
 > ASTROMÉCANO ......... EN LIGNE
@@ -76,7 +76,7 @@ flowchart LR
 L’interface a été redessinée dans une maquette animée. **Elle n’est pas encore dans l’application** : l’application, elle, a encore l’ancien look, et les données ci-dessous sont inventées.
 
 <div align="center">
-<img src="docs/assets/screens/01-accueil.png" alt="Écran d’accueil : en-tête avec les lampes logiques, conversation encadrée, barre de chat unique" width="410">
+<img src="docs/assets/screens/01-accueil.png" alt="Écran d’accueil : en-tête avec les lampes logiques, conversation qui défile, sans bulles, barre de chat unique" width="410">
 <img src="docs/assets/screens/02-ecoute.png" alt="Écoute : le micro comlink dans la barre de chat" width="410">
 <img src="docs/assets/screens/03-musique-spotify.png" alt="Mini lecteur de musique dans l’en-tête" width="410">
 <img src="docs/assets/screens/04-copies.png" alt="Une copie de dossier dans la conversation" width="410">

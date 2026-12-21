@@ -28,7 +28,7 @@
 
 *Viable base with its console interface. No download yet: see [Try it from the code](#-ignition-sequence--try-it-from-the-code).*
 
-<div align="center"><img src="docs/assets/screens/10-vue-complete.png" alt="R2 next design (mockup): header with the logic lamps, running tasks and mini player, framed conversation, chat bar" width="820"><br>*The new design, as a mockup: not in the application yet.*</div>
+<div align="center"><img src="docs/assets/screens/10-vue-complete.png" alt="R2 next design (mockup): header with the logic lamps, running tasks and mini player, scrolling conversation without bubbles, chat bar" width="820"><br>*The new design, as a mockup: not in the application yet.*</div>
 
 ```text
 > ASTROMECH ........... ONLINE
@@ -76,7 +76,7 @@ flowchart LR
 The interface has been redrawn in an animated mockup. **It is not in the application yet**: the application itself still has the earlier look, and the data shown below is made up.
 
 <div align="center">
-<img src="docs/assets/screens/01-accueil.png" alt="Home screen: header with the logic lamps, framed conversation, single chat bar" width="410">
+<img src="docs/assets/screens/01-accueil.png" alt="Home screen: header with the logic lamps, scrolling conversation without bubbles, single chat bar" width="410">
 <img src="docs/assets/screens/02-ecoute.png" alt="Listening: the comlink microphone inside the chat bar" width="410">
 <img src="docs/assets/screens/03-musique-spotify.png" alt="Mini music player in the header" width="410">
 <img src="docs/assets/screens/04-copies.png" alt="A folder copy inside the conversation" width="410">

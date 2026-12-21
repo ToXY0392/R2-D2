@@ -43,7 +43,7 @@ addEventListener('hashchange', () => location.reload());
     await wait(700);
     return el;
   }
-  const rows = list => '<div class="card">' + list.map(r => '<div class="gr"><span>' + r[0] + '</span><em>' + r[1] + '</em></div>').join('') + '</div>';
+  const rows = list => '<div class="list">' + list.map(r => '<div class="gr"><span>' + r[0] + '</span><em>' + r[1] + '</em></div>').join('') + '</div>';
   const task = (from, name, what) => copy(from, still, name, what);
 
   const steps = [
