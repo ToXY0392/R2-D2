@@ -20,9 +20,6 @@ public sealed class MarkdownCard : Border
     public MarkdownCard(string name, string markdown)
     {
         _markdown = markdown;
-        Background = Frozen("#E0020510");
-        BorderBrush = Frozen("#486FD8FF");
-        BorderThickness = new Thickness(1);
         HorizontalAlignment = HorizontalAlignment.Left;
         MinWidth = 300;
         MaxWidth = 560;

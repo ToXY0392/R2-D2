@@ -40,7 +40,7 @@ Une **application Windows 11 stable** où R2 gère tes fichiers, au clavier ou �
 | R4 | Bouton pour parler : un clic enregistre, un second envoie, avec aperçu en direct ; transcription sur le PC, hors ligne | ⏳ (le brouillon utilise le service en ligne du navigateur) | ✅ |
 | R5 | Bouton nouvelle conversation | ✅ | ✅ |
 | R6 | Langage de R2 plus riche : bases de sons à étudier, licences d’abord | ⏳ étude | ⏳ étude |
-| R7 | Interface console : coins coupés, une seule fine ligne bleue, menu coulissant, carte d’état à lampes, démarrage automatique ; aucun mouvement si les animations de Windows sont désactivées. Prochain design : [maquette](docs/design/maquette-r2.html), pas encore dans l’application | — | ✅ |
+| R7 | Interface console : coins coupés, une seule fine ligne bleue, menu coulissant, carte d’état à lampes, démarrage automatique ; aucun mouvement si les animations de Windows sont désactivées. Design actuel : [maquette](docs/design/maquette-r2.html), porté dans l’application | — | ✅ |
 
 <img src="docs/assets/divider.svg" alt="" width="100%">
 
@@ -67,7 +67,7 @@ Une **application Windows 11 stable** où R2 gère tes fichiers, au clavier ou �
 
 ## 6. Hors périmètre tant que l’application n’est pas stable
 
-Automatisations, Internet, encyclopédie, quiz, thèmes. Spotify est maintenant le prochain chantier ; la façon de le piloter n’est pas décidée. Voir [ROADMAP.fr.md](ROADMAP.fr.md).
+Automatisations, Internet, encyclopédie, quiz, thèmes. Spotify est piloté par les commandes multimédia de Windows (sans API web). Voir [ROADMAP.fr.md](ROADMAP.fr.md).
 
 <img src="docs/assets/divider.svg" alt="" width="100%">
 

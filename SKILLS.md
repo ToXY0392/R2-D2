@@ -9,6 +9,7 @@
 | Create folders and text files, move, rename, copy; never overwrites | Change |
 | Send to the Recycle Bin, confirmed inside the chat | Recycle Bin |
 | Show a list or a sheet in a markdown window, and write it as a new `.md` file | Change for the file |
+| Spotify app: play, pause, next, previous, name the track, open a search (the user clicks what to play), through the Windows media controls: no account or web API | Music |
 | Journal and undo | — |
 | Progress bar in the conversation for long copies and moves, with a stop button | — |
 | File explorer in the menu (work in progress): browse drives and sticks, open, copy, move, rename, Recycle Bin, drag and drop | the user’s own clicks |
@@ -46,4 +47,4 @@ Tool and permission names are the French identifiers used in `local/server.js`.
 
 ## 🛠️ Next
 
-See [ROADMAP.md](ROADMAP.md) and the GitHub Project **R2-D2 Roadmap**: Spotify, the new design, then the file explorer. The installer is built and postponed. Automations and integrations come later.
+See [ROADMAP.md](ROADMAP.md) and the GitHub Project **R2-D2 Roadmap**: the file explorer, then everyday speech. The installer is built and postponed. Automations and integrations come later.
