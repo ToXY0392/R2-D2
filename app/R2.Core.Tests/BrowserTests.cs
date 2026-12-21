@@ -31,6 +31,16 @@ public sealed class BrowserTests : IDisposable
     }
 
     [Fact]
+    public void Sorting_by_date_and_by_name_can_be_reversed_and_keeps_folders_first()
+    {
+        File.SetLastWriteTime(Path.Combine(_zone, "beta.txt"), new DateTime(2020, 1, 1));
+        File.SetLastWriteTime(Path.Combine(_zone, "alpha.md"), new DateTime(2024, 1, 1));
+        Assert.Equal(["zeta", "beta.txt", "alpha.md"], Names(SortBy.Modified));
+        Assert.Equal(["zeta", "alpha.md", "beta.txt"], Names(SortBy.Modified, descending: true));
+        Assert.Equal(["zeta", "beta.txt", "alpha.md"], Names(SortBy.Name, descending: true));
+    }
+
+    [Fact]
     public void Hidden_and_dot_items_appear_on_demand()
     {
         var names = Browser.Read(_zone, showHidden: true).Select(i => i.Name).ToArray();

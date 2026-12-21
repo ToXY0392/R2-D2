@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Header proposals</title>
+<style>
+body{margin:0;background:#02030A;color:#E8F6FF;font-family:Bahnschrift,"Segoe UI",sans-serif;padding:24px 40px 60px}
+h1{color:#FFE066;font-size:22px;margin:0 0 4px}p{margin:0 0 18px;color:#6FD8FF;opacity:.7}
+h2{color:#6FD8FF;font-size:13px;letter-spacing:.2em;margin:26px 0 8px}h2 span{color:#FFE066}
+svg{display:block;width:1000px;height:250px;background:#050b1a;border:1px solid rgba(111,216,255,.15)}
+</style></head><body>
+<h1>Header: C with a bigger R2</h1><p>Blue line above, yellow line below.</p>
+<div id="b"></div>
+<script>
+const B='#2b9fd1',Y='#c99a00',W=1000,C=500;
+const grad='<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03060d"/><stop offset="1" stop-color="#0a1426"/></linearGradient></defs>';
+const lamps=(x,y,cols=22,rows=5)=>{let s='';for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)s+=`<circle cx="${x+c*9.8}" cy="${y+r*10.5}" r="2" fill="${(r*7+c*3)%17==0?'#6FD8FF':'#14304a'}"/>`;return s};
+const key=(x,y,s=44)=>`<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="#050b1a" stroke="#2b9fd1" stroke-width="1.5"/><g stroke="#6FD8FF" stroke-width="2"><path d="M${x+11},${y+14}h${s-22}M${x+11},${y+s/2}h${s-22}M${x+11},${y+s-14}h${s-22}"/></g>`;
+const rkey=(x,y,r=22)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#050b1a" stroke="#2b9fd1" stroke-width="1.5"/><g stroke="#6FD8FF" stroke-width="2"><path d="M${x-10},${y-7}h20M${x-10},${y}h20M${x-10},${y+7}h20"/></g>`;
+const txt=(x,y,t='EN ATTENTE',a='middle')=>`<text x="${x}" y="${y}" fill="#FFE066" font-weight="700" font-size="15" text-anchor="${a}">${t}</text>`;
+const L=(cx,y,k)=>{const w=21*9.8*k;return `<g transform="translate(${cx-w/2},${y}) scale(${k})">${lamps(0,0)}</g>`};
+const C3=(h,k,ly,ty,t)=>{const m=h-12;return `<polygon points="0,0 ${W},0 ${W},${m-14} 760,${m} 240,${m} 0,${m-14}" fill="url(#g)"/>
+<path d="M0,${m-20}L240,${m-6}H760L${W},${m-20}" fill="none" stroke="${B}" stroke-width="2"/><path d="M0,${m-14}L240,${m}H760L${W},${m-14}" fill="none" stroke="${Y}" stroke-width="1.5"/>
+${rkey(60,(m-6)/2)}${L(C,(m-6-(4*10.5*k+4))/2+2,k)}${txt(C,ty)}`};
+const P=[
+['C1 · R2 x1.6, panel a little deeper',C3(150,1.6,14,156)],
+['C2 · R2 x2.1, panel deeper',C3(190,2.1,12,196)],
+['C3 · R2 x2.6, big',C3(228,2.6,10,234)]];
+document.getElementById('b').innerHTML=P.map(([t,s])=>`<h2><span>${t[0]}</span>${t.slice(1)}</h2><svg viewBox="0 0 1000 250" style="height:250px">${grad}${s}</svg>`).join('');
+</script></body></html>

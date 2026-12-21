@@ -51,7 +51,15 @@ public sealed partial class FileEngine(PathGuard guard, Journal journal, IRecycl
                 if (item is DirectoryInfo sub && sub.LinkTarget is null && depth < maxDepth) queue.Enqueue((sub, depth + 1));
             }
         }
-        return found;
+        return Order(found, name);
+    }
+
+    /// <summary>The exact name (with or without its extension) first, then names that start with the text, then the others; the shallow ones keep their order.</summary>
+    public static List<Entry> Order(IEnumerable<Entry> entries, string name)
+    {
+        int Rank(Entry e) => Path.GetFileName(e.Path) is var file && (file.Equals(name, StringComparison.OrdinalIgnoreCase) || Path.GetFileNameWithoutExtension(file).Equals(name, StringComparison.OrdinalIgnoreCase)) ? 0
+            : file.StartsWith(name, StringComparison.OrdinalIgnoreCase) ? 1 : 2;
+        return entries.OrderBy(Rank).ToList();
     }
 
     public string CreateFolder(string path)
