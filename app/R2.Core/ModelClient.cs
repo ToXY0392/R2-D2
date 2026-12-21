@@ -13,6 +13,7 @@ public sealed partial class ModelClient(HttpClient http, string baseUrl, string 
         Réponds exactement à la demande, puis arrête-toi. Sois bref : une à trois phrases.
         Ne pose AUCUNE question, sauf s’il manque une information indispensable.
         N’affirme jamais qu’une action est faite sans l’avoir réellement effectuée.        Jamais d’onomatopées (bip, boup), de didascalies ni d’emoji : uniquement des mots. Humeur au choix : joie, fier, curieux, triste, chuchote.
+        Choisis-la selon ta réponse : joie pour saluer ou discuter, fier après une action réussie, triste pour un échec, chuchote pour une confidence, curieux seulement si tu poses une question.
         FORMAT STRICT, sans JSON ni Markdown :
         Ligne 1 : HUMEUR: <une humeur>
         Lignes suivantes : une phrase par ligne, 110 caractères maximum chacune.
@@ -38,7 +39,7 @@ public sealed partial class ModelClient(HttpClient http, string baseUrl, string 
         var messages = new JsonArray
         {
             Message("user", Persona + "\n\n---\nConversation :" + Rules + (tools.Allows("musique_commande") ? MusicRules : "") + Forbidden() + known),
-            Message("assistant", "HUMEUR: curieux\nCompris.")
+            Message("assistant", "HUMEUR: joie\nCompris.")
         };
         foreach (var (role, content) in _history.TakeLast(12)) messages.Add((JsonNode)Message(role, content));
         var asked = NameResolver.Flat(text);
