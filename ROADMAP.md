@@ -23,7 +23,7 @@
 ## Next, in this order
 
 1. [ ] **Spotify in the application** (#83). The mini player is drawn in the mockup. Spotify's developer policy forbids an assistant that lets the user control Spotify by voice, so the approach is to be decided before any code (Windows media controls are one option)
-2. [ ] **Port the new design to the app**: header, running tasks, chat bar, menu drawer, windows inside R2 ([mockup](docs/design/maquette-r2.html), [storybook](docs/design/storybook.html))
+2. [ ] **Port the new design to the app**: conversation without bubbles (cards only for copy and deletion), header, running tasks, chat bar, menu drawer, windows inside R2 ([mockup](docs/design/maquette-r2.html), [storybook](docs/design/storybook.html))
 3. [ ] Wire in what is coded and tested but not visible yet: daily report (#24), folder watch (#15), ZIP backup (#22), explorer selection sent to the model (#143), learned habits (#25)
 4. [ ] **Step 7, file explorer: work in progress** ([plan](docs/PLAN-windows-app.md#step-7--the-file-explorer))
    - 7a browse and 7b act: first version delivered (#140, #141); design and layout to review

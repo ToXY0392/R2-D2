@@ -35,6 +35,7 @@ A stable Windows 11 application: R2 manages your files. The current JavaScript a
 ## Interface — the console
 
 - One shape everywhere: cut corners, one thin blue line (panels, keys, cards). The next design is in [the mockup](design/maquette-r2.html).
+- In the next design the conversation has no bubbles and no background: it rises and fades like the start of a film, R2 on the left, the user on the right. Only copy and deletion questions (and the terminal later) get a card.
 - A small card at the top centre holds R2's logic lamps (they follow his voice, in the colour of his mood) and says what he is doing: EN ATTENTE, RÉCEPTION, CALCUL EN COURS, TRANSMISSION. Square at the top, cut corners at the bottom.
 - The menu is a drawer sliding from the left; the settings and the file explorer are other pages of it.
 - A long copy or move shows a yellow segmented bar in the conversation, without a card; the card shows its percentage.
