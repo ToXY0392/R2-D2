@@ -48,8 +48,8 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         // Old subtitles fade as they rise. Never while a card waits for the user.
-        var fade = Scroll.OpacityMask;
-        Scroll.ScrollChanged += (_, _) => Scroll.OpacityMask = _waiting.Count == 0 ? fade : null;
+        var fade = Film.OpacityMask;
+        Scroll.ScrollChanged += (_, _) => Film.OpacityMask = _waiting.Count == 0 ? fade : null;
         Thread.LayoutUpdated += (_, _) => Recede();
         // The start-up screen says when it is over.
         Startup.Done += () => OnBoot(this, new RoutedEventArgs());
