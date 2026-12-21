@@ -173,7 +173,7 @@
                     </StackPanel>
                 </Button>
                 <r2:HoloDeck x:Name="Deck" Width="350" Height="159" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,14,0,0" />
-                <r2:MiniPlayer x:Name="Player" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,-4,0" />
+                <r2:MiniPlayer x:Name="Player" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0" />
             </Grid>
         </Border>
 

@@ -13,18 +13,21 @@ using R2.Core;
 namespace R2.App;
 
 /// <summary>The Spotify app in the header: track, previous, play or pause, next, progress and volume.</summary>
-public sealed class MiniPlayer : StackPanel
+public sealed class MiniPlayer : Grid
 {
     private const string PlayShape = "M8,5 L19,12 L8,19 Z", PauseShape = "M8,5 V19 M16,5 V19";
 
     private readonly SpotifyMusic _music = new();
+    private readonly Ambilight _light = new();
+    private string? _lit;
+    private int _looks;
     private readonly TextBlock _title = new() { FontSize = 14, HorizontalAlignment = HorizontalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
     private readonly TextBlock _artist = new() { FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, Opacity = .65 };
     private readonly Path _play = Icon(PlayShape);
     private readonly ScaleTransform _played = new(0, 1);
     private readonly Grid _progress = new() { Height = 17, Margin = new Thickness(28, 4, 28, 0), Background = Brushes.Transparent, Cursor = Cursors.Hand };
     private readonly UniformGrid _segments = new() { Rows = 1 };
-    private readonly DockPanel _volume = new() { Margin = new Thickness(0, 1, 28, 0), Background = Brushes.Transparent, Cursor = Cursors.Hand, ToolTip = "Volume de Spotify" };
+    private readonly DockPanel _volume = new() { Margin = new Thickness(14, 1, 28, 0), Background = Brushes.Transparent, Cursor = Cursors.Hand, ToolTip = "Volume de Spotify" };
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
     private TimeSpan _length;
     private bool _playing;
@@ -38,11 +41,9 @@ public sealed class MiniPlayer : StackPanel
         keys.Children.Add(Key(Icon("M18,6 L10,12 L18,18 Z M7,6 V18"), "Précédent", () => _music.Send(MusicCommand.Previous)));
         keys.Children.Add(Key(_play, "Lecture ou pause", () => _music.Send(_playing ? MusicCommand.Pause : MusicCommand.Play)));
         keys.Children.Add(Key(Icon("M6,6 L14,12 L6,18 Z M17,6 V18"), "Suivant", () => _music.Send(MusicCommand.Next)));
-        Children.Add(_title);
-        Children.Add(_artist);
-        Children.Add(keys);
-        Children.Add(_progress);
-        Children.Add(_volume);
+        var lines = new StackPanel { Margin = new Thickness(0, 6, 0, 8), Children = { _title, _artist, keys, _progress, _volume } };
+        Children.Add(_light);
+        Children.Add(lines);
 
         Hold(_progress, _progress, share =>
         {
@@ -103,6 +104,14 @@ public sealed class MiniPlayer : StackPanel
             var next = _playing && _length > TimeSpan.Zero ? Math.Min(1, share + _timer.Interval / _length) : share;
             _played.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(share, next, _timer.Interval));
         }
+        // The picture can arrive after the title: look again for a few seconds after a change.
+        if (_title.Text + _artist.Text != _lit) (_lit, _looks) = (_title.Text + _artist.Text, 3);
+        if (_looks > 0)
+        {
+            _looks--;
+            _light.Show(await Task.Run(_music.Cover));
+        }
+        _light.Opacity = _playing ? 1 : .45;
         _volume.IsEnabled = volume is not null;
         if (volume is { } level && !_volume.IsMouseCaptured) Light((int)Math.Round(level * 10));
     }
