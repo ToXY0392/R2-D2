@@ -29,17 +29,25 @@ public sealed class MiniPlayer : Grid
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
     private TimeSpan _length;
     private bool _playing;
+    private readonly StackPanel _row = new();
+    private StackPanel _keys = null!;
 
     public MiniPlayer()
     {
         Width = 256;
+        // The whole card can be held, not only what is drawn on it.
+        Background = Brushes.Transparent;
         BuildBars();
         Visibility = Visibility.Collapsed;
         var keys = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 4, 0, 0) };
         keys.Children.Add(Key(Icon("M18,6 L10,12 L18,18 Z M7,6 V18"), "Précédent", () => _music.Send(MusicCommand.Previous)));
         keys.Children.Add(Key(_play, "Lecture ou pause", () => _music.Send(_playing ? MusicCommand.Pause : MusicCommand.Play)));
         keys.Children.Add(Key(Icon("M6,6 L14,12 L6,18 Z M17,6 V18"), "Suivant", () => _music.Send(MusicCommand.Next)));
-        var lines = new StackPanel { Margin = new Thickness(0, 6, 0, 8), Children = { _title, _artist, keys, _progress, _volume } };
+        _keys = keys;
+        _row.Children.Add(keys);
+        _row.Children.Add(_progress);
+        _row.Children.Add(_volume);
+        var lines = new StackPanel { Margin = new Thickness(0, 6, 0, 8), Children = { _title, _artist, _row } };
         Children.Add(_light);
         Children.Add(lines);
 
@@ -105,6 +113,38 @@ public sealed class MiniPlayer : Grid
 
     /// <summary>The colour of R2 at this moment, asked at each frame.</summary>
     public Func<Color>? Colour { get; set; }
+
+    /// <summary>On the bottom bar the card is lower: no artist, the volume beside the keys.</summary>
+    public void Compact(bool small)
+    {
+        _artist.Visibility = small ? Visibility.Collapsed : Visibility.Visible;
+        _row.Orientation = small ? Orientation.Horizontal : Orientation.Vertical;
+        _row.Margin = small ? new Thickness(8, 0, 0, 0) : default;
+        _keys.Margin = new Thickness(0, small ? 2 : 4, 0, 0);
+        foreach (Button key in _keys.Children)
+        {
+            (key.Width, key.Height) = small ? (32, 24) : (44, 32);
+            key.Margin = small ? new Thickness(0, 0, 4, 0) : new Thickness(6, 0, 6, 0);
+        }
+        // The progress line comes first when the card is tall, last when it is low.
+        _volume.Width = small ? 130 : double.NaN;
+        _volume.Margin = small ? new Thickness(4, 2, 0, 0) : new Thickness(14, 1, 28, 0);
+        _progress.Margin = small ? new Thickness(8, 0, 8, 0) : new Thickness(28, 4, 28, 0);
+        _progress.Height = small ? 11 : 17;
+        var lines = (StackPanel)_row.Parent;
+        lines.Margin = small ? new Thickness(0, 3, 0, 3) : new Thickness(0, 6, 0, 8);
+        ((Panel)_progress.Parent).Children.Remove(_progress);
+        if (small) lines.Children.Add(_progress);
+        else _row.Children.Insert(1, _progress);
+    }
+
+    /// <summary>True on a key or a bar: holding there does not move the card.</summary>
+    public bool IsControl(DependencyObject? at)
+    {
+        for (; at is not null && at != this; at = VisualTreeHelper.GetParent(at))
+            if (at is Button || at == _progress || at == _volume) return true;
+        return false;
+    }
 
     private Button Key(Path icon, string name, Func<bool> act)
     {

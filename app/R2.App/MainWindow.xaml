@@ -161,8 +161,8 @@
         </Grid.RowDefinitions>
 
         <!-- Header: the menu and the running tasks on the left, R2 in the middle, the music on the right. -->
-        <Border BorderBrush="#C99A00" BorderThickness="0,0,0,1">
-            <Grid>
+        <Border x:Name="HeaderBar" BorderBrush="#C99A00" BorderThickness="0,0,0,1">
+            <Grid x:Name="Head">
                 <Button x:Name="MenuButton" Style="{StaticResource CutKey}" Width="56" Margin="24,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center"
                         Click="OnMenu" ToolTip="Menu" AutomationProperties.Name="Menu" Tag="M4,7 H20 M4,12 H20 M4,17 H20" />
                 <Rectangle x:Name="MenuMark" Width="56" Height="3" Margin="24,62,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Fill="{StaticResource Yellow}" Visibility="Collapsed" />
@@ -197,8 +197,9 @@
         </Grid>
 
         <!-- Footer: one bar, the comlink on the left and the fighter that sends on the right. -->
-        <Border Grid.Row="2" BorderBrush="#C99A00" BorderThickness="0,1,0,0" Padding="14,22">
-            <Border x:Name="Bar" MaxWidth="680" MinHeight="46" Background="#FF02050C" BorderBrush="#6FD8FF" BorderThickness="1">
+        <Border x:Name="FooterBar" Grid.Row="2" BorderBrush="#C99A00" BorderThickness="0,1,0,0">
+            <Grid x:Name="Foot">
+            <Border x:Name="Bar" Margin="14,22" MaxWidth="680" MinHeight="46" Background="#FF02050C" BorderBrush="#6FD8FF" BorderThickness="1">
                 <DockPanel>
                     <Button x:Name="SendButton" Style="{StaticResource BarKey}" DockPanel.Dock="Right" Click="OnSend" ToolTip="Envoyer" AutomationProperties.Name="Envoyer" Tag="False">
                         <Grid Width="36" Height="18" Margin="0,0,12,0">
@@ -241,8 +242,12 @@
                     </Grid>
                 </DockPanel>
             </Border>
+            </Grid>
         </Border>
     </Grid>
+
+    <!-- Where a card can be dropped, and the wave it sends along the bar. -->
+    <Grid x:Name="Overlay" IsHitTestVisible="False" />
 
     <!-- The running tasks unfold under their indicator. -->
     <Border x:Name="TaskList" Visibility="Collapsed" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="96,150,0,0" Width="420" MaxHeight="360" Padding="14,6,14,12"

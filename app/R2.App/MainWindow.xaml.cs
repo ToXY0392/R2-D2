@@ -56,6 +56,7 @@ public partial class MainWindow : Window
         BuildSignal();
         SpaceLabels();
         Player.Colour = () => Deck.Colour;
+        BuildCards();
         Arrive(Player, 30, 0);
         Arrive(TaskKey, -20, 0);
         Arrive(TaskList, 0, -10);
