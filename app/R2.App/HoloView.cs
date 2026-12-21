@@ -75,6 +75,11 @@ public sealed class HoloView : FrameworkElement
 
         var cell = Math.Min((w - 8) / Columns, (h - 8) / Rows);
         dc.DrawRectangle(Shade(Color.FromRgb(0x02, 0x05, 0x0C), 1), new Pen(Shade(Rest, .35), 1), new Rect(.5, .5, w - 1, h - 1));
+
+        // A glowing outline around the lamps, in the colour of his mood.
+        var edge = new Rect(1, 1, w - 2, h - 2);
+        foreach (var (width, light) in new[] { (14.0, .07), (9.0, .13), (5.0, .25), (2.0, 1.0) })
+            dc.DrawRectangle(null, new Pen(Shade(_shown, light), width), edge);
         double x0 = (w - Columns * cell) / 2, y0 = (h - Rows * cell) / 2;
         for (var column = 0; column < Columns; column++)
         {

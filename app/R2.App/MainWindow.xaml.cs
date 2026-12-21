@@ -54,6 +54,10 @@ public partial class MainWindow : Window
         // The start-up screen says when it is over.
         Startup.Done += () => OnBoot(this, new RoutedEventArgs());
         BuildSignal();
+        SpaceLabels();
+        Arrive(Player, 30, 0);
+        Arrive(TaskKey, -20, 0);
+        Arrive(TaskList, 0, -10);
         // Closing the settings releases the microphone tried there, and keeps a first run from coming back.
         SettingsWindow.Closed += () =>
         {
@@ -649,6 +653,7 @@ public partial class MainWindow : Window
             sentence.Foreground = (Brush)FindResource(own ? "Holo" : "Yellow");
             Aside(sentence, own);
             sentence.Margin = new Thickness(0, 0, 0, 8);
+            if (SystemParameters.ClientAreaAnimation) sentence.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(400)));
             Thread.Children.Add(sentence);
             Scroll.ScrollToEnd();
             return;

@@ -11,7 +11,7 @@ footer{height:92px;gap:16px;padding:0 24px;border-top:2px solid #c99a00}
 main{flex:1}
 #menu{position:absolute;left:24px;top:24px;width:56px;height:44px;padding:0;border:0;background:none;cursor:pointer}
 #deck{width:328px;text-align:center}
-#lamps{display:block;width:328px;height:96px}
+#lamps{display:block;width:328px;height:96px;transition:box-shadow .4s}
 .key{flex:none;padding:0;border:0;background:none;cursor:pointer}
 #text{width:680px;min-width:0;height:44px;padding:0 20px;background:#02050c;border:1px solid #6FD8FF;border-radius:0;color:#FFE066;caret-color:#FFE066;font:600 18px Bahnschrift,"Segoe UI",sans-serif;outline:0}
 footer.listening #text{border-color:#FFE066}
@@ -152,6 +152,10 @@ function size(){sky.width=innerWidth;sky.height=innerHeight;stars=Array.from({le
 addEventListener('resize',size);size();
 // R2 lamps
 const lx=$('lamps').getContext('2d'),COLS=20,cells=Array.from({length:COLS*5},()=>({v:0}));
+// glowing outline around the lamps: blue at rest, the colour of his mood while he speaks
+const MOODS={cri:'#ff3b30',colere:'#ff6a3d',peur:'#ff9a3d',joie:'#6fd8ff',fier:'#5aa8ff',moqueur:'#ffd23f',curieux:'#5fe8b8',triste:'#7b8cff',chuchote:'#c8e6ff'};
+let mood='joie';
+function outline(){const col=mode==3?MOODS[mood]:'#6fd8ff';$('lamps').style.boxShadow='0 0 0 2px '+col+',0 0 16px 2px '+col}
 // keys: comlink (mic) and fighter (send)
 function keyCanvas(id,w,h){const cv=$(id).firstChild,k=devicePixelRatio||1;cv.width=w*k;cv.height=h*k;cv.style.width=w+'px';cv.style.height=h+'px';const c=cv.getContext('2d');c.scale(k,k);return c}
 const mc=keyCanvas('mic',48,42),pc=keyCanvas('send',48,42);
@@ -168,7 +172,7 @@ function drawMic(){const c=mc,L=mode==1,col=L?'#FFE066':'#6FD8FF';c.clearRect(0,
  c.setTransform(devicePixelRatio||1,0,0,devicePixelRatio||1,0,0);c.globalAlpha=1}
 function drawSend(now){const c=pc,age=(now-sentAt)/1000,on=$('text').value.trim()||age<.9,col=on?'#FFE066':'#6FD8FF';c.clearRect(0,0,48,42);
  c.globalAlpha=on?1:.7;
- const x=29,y=21;c.fillStyle=c.strokeStyle=col;c.globalAlpha=on?1:.7;c.beginPath();c.moveTo(x+13,y);c.lineTo(x-9,y-9);c.lineTo(x-4,y);c.lineTo(x-9,y+9);c.closePath();c.fill();
+ const x=23,y=21;c.fillStyle=c.strokeStyle=col;c.globalAlpha=on?1:.7;c.beginPath();c.moveTo(x+13,y);c.lineTo(x-9,y-9);c.lineTo(x-4,y);c.lineTo(x-9,y+9);c.closePath();c.fill();
  c.lineCap='round';c.beginPath();c.moveTo(x-14,y-5);c.lineTo(x-20,y-5);c.moveTo(x-16,y);c.lineTo(x-23,y);c.moveTo(x-14,y+5);c.lineTo(x-20,y+5);c.stroke();c.lineCap='butt';c.globalAlpha=1}
 function frame(now){
  const t=now/1000;
@@ -184,7 +188,7 @@ function frame(now){
   lx.fillStyle='rgba(30,60,90,.45)';lx.beginPath();lx.arc(x,y,6,0,7);lx.fill();
   if(a>.03){lx.fillStyle=c.v>1.2?`rgba(255,255,255,${a})`:`rgba(111,216,255,${a})`;lx.beginPath();lx.arc(x,y,6,0,7);lx.fill()}
  });
- drawMic();drawSend(now);
+ outline();drawMic();drawSend(now);
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 // drawer and windows. Sample content: nothing is connected.
@@ -278,6 +282,7 @@ $('democopy').onclick=()=>{item.files.w.classList.remove('on');copy()};
  if(k=='reglages'){open(setWin);setWin.querySelectorAll('[role=tab]')[+n||0].click()}
  if(k=='musique'){item.music.b.click();$('play').click()}
  if(k=='ecoute')$('mic').click();
+ if(k=='humeur'){mood=n||'joie';setMode(3)}
  if(k=='copie')copy(42,true);
  if(k=='taches'){copy(42,true);copy(73,true);copy(100,true);ind.click()}
  if(k=='actif'){copy(42,true);item.music.b.click();$('play').click()}

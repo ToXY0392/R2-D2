@@ -14,7 +14,7 @@ public sealed class HoloDeck : Grid
 
     private readonly Stopwatch _clock = Stopwatch.StartNew();
 
-    private readonly HoloView _wave = new() { Stars = false, Margin = new Thickness(11, 11, 11, 52), ClipToBounds = true };
+    private readonly HoloView _wave = new() { Stars = false, Margin = new Thickness(11, 11, 11, 52) };
 
     public HoloDeck()
     {

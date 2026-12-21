@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 
 namespace R2.App;
 
@@ -10,7 +11,8 @@ namespace R2.App;
 public sealed class InnerWindow : Border
 {
     private static int _front = 10;
-    private readonly TranslateTransform _moved = new();
+    private readonly TranslateTransform _moved = new(), _rise = new();
+    private bool _open;
     private readonly ContentControl _body = new() { Focusable = false, Margin = new Thickness(16, 4, 16, 16) };
     private readonly TextBlock _title = new() { FontSize = 18, FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(16, 0, 0, 0), IsHitTestVisible = false };
 
@@ -25,7 +27,7 @@ public sealed class InnerWindow : Border
         HorizontalAlignment = HorizontalAlignment.Center;
         VerticalAlignment = VerticalAlignment.Center;
         Visibility = Visibility.Collapsed;
-        RenderTransform = _moved;
+        RenderTransform = new TransformGroup { Children = { _rise, _moved } };
 
         var drag = new Thumb { Height = 44, Cursor = Cursors.SizeAll, Template = Bare() };
         drag.DragDelta += (_, e) => Move(e.HorizontalChange, e.VerticalChange);
@@ -54,20 +56,30 @@ public sealed class InnerWindow : Border
         set => _body.Content = value;
     }
 
-    public bool IsOpen => Visibility == Visibility.Visible;
+    public bool IsOpen => _open;
 
     public void Open()
     {
         Panel.SetZIndex(this, ++_front);
+        if (_open) return;
+        _open = IsHitTestVisible = true;
         Visibility = Visibility.Visible;
+        BeginAnimation(OpacityProperty, Motion(0, 1, 300));
+        _rise.BeginAnimation(TranslateTransform.YProperty, Motion(12, 0, 400));
     }
 
     public void Close()
     {
-        if (!IsOpen) return;
-        Visibility = Visibility.Collapsed;
+        if (!_open) return;
+        _open = IsHitTestVisible = false;
+        var fade = Motion(1, 0, 250);
+        fade.Completed += (_, _) => { if (!_open) Visibility = Visibility.Collapsed; };
+        BeginAnimation(OpacityProperty, fade);
         Closed?.Invoke();
     }
+
+    private static DoubleAnimation Motion(double from, double to, int milliseconds) =>
+        new(from, to, TimeSpan.FromMilliseconds(SystemParameters.ClientAreaAnimation ? milliseconds : 0)) { EasingFunction = new QuinticEase() };
 
     // Never so far that the title cannot be caught again.
     private void Move(double x, double y)
