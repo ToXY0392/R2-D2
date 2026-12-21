@@ -2,7 +2,7 @@
 
 [🇬🇧 English](SPECIFICATIONS.md) · 🇫🇷 Français
 
-> Version 2.1 · 17/12/2026 · Projet de fan non officiel · Langue du produit : français
+> Version 2.2 · 21/12/2026 · Projet de fan non officiel · Langue du produit : français
 
 <img src="docs/assets/divider.svg" alt="" width="100%">
 
@@ -22,7 +22,7 @@ Une **application Windows 11 stable** où R2 gère tes fichiers, au clavier ou �
 | F4 | Supprimer uniquement vers la Corbeille, après validation à l’écran | ✅ | ✅ dans la conversation |
 | F5 | C’est l’application, pas le modèle, qui trouve les vrais chemins ; elle demande seulement si plusieurs correspondent | ⏳ | ✅ |
 | F6 | Journal conservé ✅, avec annulation quand Windows le permet ⏳ | ⏳ | ✅ (la Corbeille se restaure depuis Windows) |
-| F7 | Au moins 9 phrases courantes sur 10 réussies ([banc](docs/bench/README.md)) | ⏳ | ⚠️ 34/40 |
+| F7 | Au moins 9 phrases courantes sur 10 réussies ([banc](docs/bench/README.md)) | ⏳ | ⚠️ 37/40 |
 | F8 | Le contenu d’un fichier ou du web est une donnée, jamais une consigne | ⚠️ consigne seulement | ⚠️ consigne et permissions |
 | F9 | L’utilisateur coche ce que le modèle a le droit de faire ; un pouvoir non coché n’est ni proposé ni exécuté | — | ✅ |
 | F10 | Un explorateur de fichiers complet dans R2, utilisable sans le modèle (plan, étape 7) | ⚠️ mini explorateur | ⏳ en chantier : parcourir et agir |
@@ -40,7 +40,7 @@ Une **application Windows 11 stable** où R2 gère tes fichiers, au clavier ou �
 | R4 | Bouton pour parler : un clic enregistre, un second envoie, avec aperçu en direct ; transcription sur le PC, hors ligne | ⏳ (le brouillon utilise le service en ligne du navigateur) | ✅ |
 | R5 | Bouton nouvelle conversation | ✅ | ✅ |
 | R6 | Langage de R2 plus riche : bases de sons à étudier, licences d’abord | ⏳ étude | ⏳ étude |
-| R7 | Interface console : une seule forme à coins coupés, menu coulissant, carte d’état à lampes, démarrage automatique ; aucun mouvement si les animations de Windows sont désactivées | — | ✅ |
+| R7 | Interface console : coins coupés, une seule fine ligne bleue, menu coulissant, carte d’état à lampes, démarrage automatique ; aucun mouvement si les animations de Windows sont désactivées. Prochain design : [maquette](docs/design/maquette-r2.html), pas encore dans l’application | — | ✅ |
 
 <img src="docs/assets/divider.svg" alt="" width="100%">
 
@@ -67,7 +67,7 @@ Une **application Windows 11 stable** où R2 gère tes fichiers, au clavier ou �
 
 ## 6. Hors périmètre tant que l’application n’est pas stable
 
-Automatisations, Spotify, Internet, encyclopédie, quiz, thèmes. Voir [ROADMAP.fr.md](ROADMAP.fr.md).
+Automatisations, Internet, encyclopédie, quiz, thèmes. Spotify est maintenant le prochain chantier ; la façon de le piloter n’est pas décidée. Voir [ROADMAP.fr.md](ROADMAP.fr.md).
 
 <img src="docs/assets/divider.svg" alt="" width="100%">
 

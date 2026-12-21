@@ -71,6 +71,30 @@ flowchart LR
 
 <img src="docs/assets/divider.svg" alt="" width="100%">
 
+## ⬢ Holo projection · The next design (mockup only)
+
+The interface has been redrawn in an animated mockup. **It is not in the application yet**: the screenshot above is what R2 looks like today, and the data shown below is made up.
+
+<div align="center">
+<img src="docs/assets/screens/01-accueil.png" alt="Home screen: header with the logic lamps, framed conversation, single chat bar" width="410">
+<img src="docs/assets/screens/02-ecoute.png" alt="Listening: the comlink microphone inside the chat bar" width="410">
+<img src="docs/assets/screens/03-musique-spotify.png" alt="Mini music player in the header" width="410">
+<img src="docs/assets/screens/04-copies.png" alt="A folder copy inside the conversation" width="410">
+<img src="docs/assets/screens/07-taches.png" alt="Running tasks unfolding under the header" width="410">
+<img src="docs/assets/screens/08-tiroir-jeux.png" alt="Menu drawer with the games list" width="410">
+<img src="docs/assets/screens/09-reglages-comptes.png" alt="Settings window, Accounts tab" width="410">
+<img src="docs/assets/screens/10-vue-complete.png" alt="Full view: conversation, mini player, tasks and a window" width="410">
+</div>
+
+- A header with R2's lamps in the middle, a running-tasks indicator on the left and a mini music player on the right.
+- One chat bar, with the microphone on the left and the send arrow on the right.
+- A menu drawer: files, mail, music, games, settings.
+- Windows that open and move inside R2 (settings with tabs, files, mail).
+
+Download the repository and open [the mockup](docs/design/maquette-r2.html) in a browser (add `#demo` to the address for the scripted scenario), or the [storybook](docs/design/storybook.html) for every component.
+
+<img src="docs/assets/divider.svg" alt="" width="100%">
+
 ## ⬢ Ignition sequence · Try it from the code
 
 There is **no download yet**. You need Windows 11 x64, [Git](https://git-scm.com/), the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), and [LM Studio](https://lmstudio.ai/) (open it once) with **Ministral 3 14B Instruct 2512** (about 9.6 GB). The two speech models below are about 550 MB and 60 MB (the small one only shows your sentence while you speak).
@@ -98,13 +122,15 @@ dotnet publish app/R2.App -c Release -o "$env:LOCALAPPDATA\R2\app"
 | 4 | Local speech-to-text | ![DONE](https://img.shields.io/badge/-DONE-6fd8ff?style=flat-square) |
 | 5 | Permissions and first-run screen | ![DONE](https://img.shields.io/badge/-DONE-6fd8ff?style=flat-square) |
 | UI | Console interface | ![DONE](https://img.shields.io/badge/-DONE-6fd8ff?style=flat-square) |
-| UI | Home screen design: chat bar, markdown windows, menu and settings as cards (first part, #172) | ![DONE](https://img.shields.io/badge/-DONE-6fd8ff?style=flat-square) |
-| — | Reliability: no action claimed that was not done; a bench with real sentences (one wording still slips through: [#178](https://github.com/ToXY0392/R2-D2/issues/178)) | ![DONE](https://img.shields.io/badge/-DONE-6fd8ff?style=flat-square) |
+| UI | Home screen design: chat bar, markdown windows, menu and settings as cards (first version, #172) | ![DONE](https://img.shields.io/badge/-DONE-6fd8ff?style=flat-square) |
+| — | Reliability: no action claimed that was not done; a bench with real sentences  | ![DONE](https://img.shields.io/badge/-DONE-6fd8ff?style=flat-square) |
 | 7 | Faster folder copies: planned first, several files at once (#176) | ![DONE](https://img.shields.io/badge/-DONE-6fd8ff?style=flat-square) |
 | 7 | Complete file explorer: browsing and actions work, the rest is to come | ![IN PROGRESS](https://img.shields.io/badge/-IN%20PROGRESS-ffe066?style=flat-square) |
+| UI | New design: header, drawer, inner windows, mini player ([mockup](docs/design/maquette-r2.html)) | ![MOCKUP](https://img.shields.io/badge/-MOCKUP%20ONLY-ffe066?style=flat-square) |
+| — | Spotify in the application: approach to be decided | ![NEXT](https://img.shields.io/badge/-NEXT-ffe066?style=flat-square) |
 | 6 | Installer and model downloads (built; not tried on a clean PC) | ![TO TRY](https://img.shields.io/badge/-TO%20TRY-ffe066?style=flat-square) |
 
-On the last run, 34 of 40 test sentences succeeded on the real model; 10 of them were used for tuning, 15 are the owner’s own wordings. Details: [bench](docs/bench/README.md) · [plan](docs/PLAN-windows-app.md) · [roadmap](ROADMAP.md) · [specifications](SPECIFICATIONS.md) · [app](app/README.md).
+On the last two runs (2026-12-20), 38 then 37 of 40 test sentences succeeded on the real model; 10 of them were used for tuning, 15 are the owner’s own wordings. The 1085-sentence everyday-speech bench passed 776 (2026-12-18). Details: [bench](docs/bench/README.md) · [plan](docs/PLAN-windows-app.md) · [roadmap](ROADMAP.md) · [specifications](SPECIFICATIONS.md) · [app](app/README.md).
 
 <img src="docs/assets/divider.svg" alt="" width="100%">
 
@@ -129,9 +155,9 @@ The installer downloads Node.js, LM Studio, the model (9.6 GB) and a Star Wars e
 
 [AGENTS.md](AGENTS.md) for AI agents · [SKILLS.md](SKILLS.md) what R2 can do · [sentence bench](docs/bench/README.md) · [STATUS_REPORT.md](STATUS_REPORT.md) current state
 
-**Design** — the look is worked out in two pages of this repository before it reaches the app: the animated [mockup](docs/design/maquette-r2.html) (an options panel replays every state: start-up, waiting, listening, computing, transmission, moods, chat, copy, Recycle Bin, markdown) and the [storybook](docs/design/storybook.html) (every component: palette, state card, moods, conversation, markdown window, copy card, Recycle Bin question, plate keys, menu, chat bar). Download the file and open it in a browser.
+**Design** — the look is worked out in [docs/design](docs/design/) before it reaches the app: the [mockup](docs/design/maquette-r2.html), the [storybook](docs/design/storybook.html) and the [palette](docs/design/palette.txt).
 
-**Contributing** — `main` and `dev/integration` are protected: work on a `feat/…` branch, open a pull request, and the CI (`dotnet test app/R2.slnx` for the app, syntax and contract tests for the draft) must be green. Commits follow Conventional Commits. 121 automated tests; next steps in the [roadmap](ROADMAP.md).
+**Contributing** — `main` and `dev/integration` are protected: work on a `feat/…` branch, open a pull request, and the CI (`dotnet test app/R2.slnx` for the app, syntax and contract tests for the draft) must be green. Commits follow Conventional Commits. 176 automated tests for the app and 57 for the draft; next steps in the [roadmap](ROADMAP.md).
 
 ---
 

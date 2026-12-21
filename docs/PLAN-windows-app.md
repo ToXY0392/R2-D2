@@ -1,6 +1,6 @@
 # R2 for Windows 11 — project plan
 
-> Date: 2026-12-17 · Status: steps 0 to 5, the console interface and reliability done ([app/](../app/README.md)). **Step 7, the file explorer, is a work in progress**: first version of 7a, 7b and 7c delivered (7c not yet tried on screen); design and 7d to do. Step 6 (installer, which does not download the small preview model yet) is built and postponed: no other PC to try it on. Ministral 3 14B kept.
+> Date: 2026-12-21 · Status: steps 0 to 5, the console interface and reliability done ([app/](../app/README.md)). **Step 7, the file explorer, is a work in progress**: first version of 7a, 7b and 7c delivered (7c not yet tried on screen); design and 7d to do. Step 6 (installer, which does not download the small preview model yet) is built and postponed: no other PC to try it on. Ministral 3 14B kept. A new interface is drawn in [the mockup](design/maquette-r2.html), not in the app yet. Next: Spotify, approach to be decided ([roadmap](../ROADMAP.md)).
 
 ## Goal
 
@@ -34,7 +34,7 @@ A stable Windows 11 application: R2 manages your files. The current JavaScript a
 
 ## Interface — the console
 
-- One shape everywhere: cut corners, a blue line doubled by a yellow one (panels, keys, cards).
+- One shape everywhere: cut corners, one thin blue line (panels, keys, cards). The next design is in [the mockup](design/maquette-r2.html).
 - A small card at the top centre holds R2's logic lamps (they follow his voice, in the colour of his mood) and says what he is doing: EN ATTENTE, RÉCEPTION, CALCUL EN COURS, TRANSMISSION. Square at the top, cut corners at the bottom.
 - The menu is a drawer sliding from the left; the settings and the file explorer are other pages of it.
 - A long copy or move shows a yellow segmented bar in the conversation, without a card; the card shows its percentage.
@@ -119,7 +119,7 @@ Idea from the owner: something like a gaming launcher inside R2. Scope not decid
 
 ## Not in the first version
 
-Automations, Spotify, web use, encyclopedia, quiz, themes. They stay in the roadmap for later.
+Automations, Spotify (now next in the roadmap), web use, encyclopedia, quiz, themes. They stay in the roadmap for later.
 
 ## Risks
 
