@@ -144,6 +144,10 @@ header .wave{bottom:-2px}footer .wave{top:-2px}
 #mini{padding:7px 0 9px;border:1px solid transparent;background:linear-gradient(#050b1a,#050b1a) padding-box,linear-gradient(100deg,var(--al),var(--at),var(--ar),var(--ab)) border-box;box-shadow:-4px 0 9px -2px var(--al),0 -4px 9px -2px var(--at),4px 0 9px -2px var(--ar),0 4px 9px -2px var(--ab);transition:--al .9s,--at .9s,--ar .9s,--ab .9s,opacity .4s,transform .6s cubic-bezier(.22,1,.36,1),visibility 0s .5s}
 #mini.on{transition:--al .9s,--at .9s,--ar .9s,--ab .9s,opacity .4s,transform .6s cubic-bezier(.22,1,.36,1)}
 footer #mini[data-slot]{padding:4px 8px 6px}
+/* the light beats with the music: a sample tempo here, the real sound in R2 */
+#mini.playing{animation:beat .5s ease-out infinite}
+@keyframes beat{0%{box-shadow:-6px 0 18px 1px var(--al),0 -6px 18px 1px var(--at),6px 0 18px 1px var(--ar),0 6px 18px 1px var(--ab)}}
+@media (prefers-reduced-motion:reduce){#mini.playing{animation:none}}
 </style></head><body>
 <canvas id="sky"></canvas>
 <div id="app">
@@ -325,6 +329,7 @@ ind.addEventListener('click',under);
 // sample covers: left, top, right, bottom
 {const COVERS=[['#ff3b30','#ff9a3d','#ffd23f','#ff6a3d'],['#7b8cff','#5aa8ff','#5fe8b8','#6fd8ff'],['#ffd23f','#5fe8b8','#5aa8ff','#7b8cff']];let at=0;
 const light=()=>COVERS[at%COVERS.length].forEach((c,i)=>$('mini').style.setProperty(['--al','--at','--ar','--ab'][i],c));light();setInterval(()=>{at++;light()},5000)}
+$('play').addEventListener('click',()=>$('mini').classList.toggle('playing'));
 // states for the storybook: maquette-r2.html#tiroir, #jeux, #reglages-1, #musique, #ecoute, #mail
 {const [k,n]=location.hash.slice(1).split('-');
  if(k=='tiroir'||k=='jeux')menu.click();

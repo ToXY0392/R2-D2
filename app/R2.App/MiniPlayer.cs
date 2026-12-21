@@ -61,12 +61,47 @@ public sealed class MiniPlayer : Grid
             SetVolume(lit / 10f);
         }, _ => { });
         _timer.Tick += async (_, _) => await ReadAsync();
+        _device = new MMDeviceEnumerator();
         // Nothing is read while the player is hidden.
         IsVisibleChanged += async (_, _) =>
         {
             _timer.IsEnabled = IsVisible;
+            CompositionTarget.Rendering -= OnFrame;
+            if (IsVisible) CompositionTarget.Rendering += OnFrame;
             if (IsVisible) await ReadAsync();
         };
+    }
+
+    private readonly MMDeviceEnumerator _device;
+    private readonly List<AudioSessionControl> _spotify = [];
+    private TimeSpan _frame, _listed;
+
+    // The level of Spotify's own line in the mixer, read at each frame: nothing is recorded.
+    private void OnFrame(object? sender, EventArgs e)
+    {
+        var frame = ((RenderingEventArgs)e).RenderingTime;
+        if (frame == _frame) return;
+        var seconds = Math.Min(.1, (frame - _frame).TotalSeconds);
+        _frame = frame;
+        try
+        {
+            if (frame - _listed > TimeSpan.FromSeconds(3))
+            {
+                _listed = frame;
+                _spotify.Clear();
+                var sessions = _device.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia).AudioSessionManager.Sessions;
+                for (var i = 0; i < sessions.Count; i++)
+                {
+                    using var process = Process.GetProcessById((int)sessions[i].GetProcessID);
+                    if (process.ProcessName.Equals("Spotify", StringComparison.OrdinalIgnoreCase)) _spotify.Add(sessions[i]);
+                }
+            }
+            var peak = 0f;
+            foreach (var session in _spotify) peak = Math.Max(peak, session.AudioMeterInformation.MasterPeakValue);
+            _light.Hear(peak, seconds);
+        }
+        // The sound output changed or Spotify closed: list again soon.
+        catch (Exception) { _spotify.Clear(); }
     }
 
     private Button Key(Path icon, string name, Func<bool> act)
