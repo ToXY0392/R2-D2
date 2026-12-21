@@ -83,8 +83,15 @@ The interface has been redrawn in an animated mockup. **It is not in the applica
 <img src="docs/assets/screens/07-taches.png" alt="Running tasks unfolding under the header" width="410">
 <img src="docs/assets/screens/08-tiroir-jeux.png" alt="Menu drawer with the games list" width="410">
 <img src="docs/assets/screens/09-reglages-comptes.png" alt="Settings window, Accounts tab" width="410">
+<img src="docs/assets/screens/12-resume-document.png" alt="A document summed up in a few lines" width="410">
+<img src="docs/assets/screens/14-copie-conversation.png" alt="A copy card inside the conversation" width="410">
+<img src="docs/assets/screens/15-renommage.png" alt="Renaming many files" width="410">
+<img src="docs/assets/screens/17-sauvegarde-zip.png" alt="ZIP backup with four tasks running" width="410">
+<img src="docs/assets/screens/18-bilan-du-jour.png" alt="Report of the day" width="410">
+<img src="docs/assets/screens/20-fichiers.png" alt="Files window over the conversation" width="410">
 </div>
 
+- A conversation that rises and fades like the start of a film, without bubbles: R2 on the left, you on the right. Only copy and deletion questions get a card.
 - A header with R2's lamps in the middle, a running-tasks indicator on the left and a mini music player on the right.
 - One chat bar, with the microphone on the left and the send arrow on the right.
 - A menu drawer: files, mail, music, games, settings.

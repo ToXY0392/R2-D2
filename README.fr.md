@@ -83,8 +83,15 @@ L’interface a été redessinée dans une maquette animée. **Elle n’est pas 
 <img src="docs/assets/screens/07-taches.png" alt="Tâches en cours dépliées sous l’en-tête" width="410">
 <img src="docs/assets/screens/08-tiroir-jeux.png" alt="Tiroir du menu avec la liste des jeux" width="410">
 <img src="docs/assets/screens/09-reglages-comptes.png" alt="Fenêtre des réglages, onglet Comptes" width="410">
+<img src="docs/assets/screens/12-resume-document.png" alt="Un document résumé en quelques lignes" width="410">
+<img src="docs/assets/screens/14-copie-conversation.png" alt="Une carte de copie dans la conversation" width="410">
+<img src="docs/assets/screens/15-renommage.png" alt="Renommage de fichiers en série" width="410">
+<img src="docs/assets/screens/17-sauvegarde-zip.png" alt="Sauvegarde ZIP avec quatre tâches en cours" width="410">
+<img src="docs/assets/screens/18-bilan-du-jour.png" alt="Bilan de la journée" width="410">
+<img src="docs/assets/screens/20-fichiers.png" alt="Fenêtre des fichiers par-dessus la conversation" width="410">
 </div>
 
+- Une conversation qui monte et s’efface comme au début d’un film, sans bulles : R2 à gauche, toi à droite. Seules les questions de copie et de suppression ont une carte.
 - Un en-tête avec les lampes de R2 au centre, l’indicateur des tâches en cours à gauche et un mini lecteur de musique à droite.
 - Une seule barre de chat, le micro à gauche et la flèche d’envoi à droite.
 - Un tiroir : fichiers, mail, musique, jeux, réglages.

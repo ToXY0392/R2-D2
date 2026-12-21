@@ -9,7 +9,7 @@ Windows 11 application in C# / .NET 10 (WPF), Ministral 3 14B in LM Studio, Whis
 - **Done**: steps 0 to 5, the console interface, reliability (no action announced that was not done), planned parallel folder copies.
 - **In progress**: step 7, the file explorer (browse and act delivered; search and preview not tried on screen).
 - **Merged, not visible yet**: daily report (#24), folder watch (#15), ZIP backup (#22), explorer selection sent to the model (#143), learned habits (#25).
-- **Mockup only**: the new interface ([mockup](docs/design/maquette-r2.html), [storybook](docs/design/storybook.html)).
+- **Mockup only**: the new interface, with a 20-step simulated scenario and a conversation without bubbles ([mockup](docs/design/maquette-r2.html), [storybook](docs/design/storybook.html)).
 - **Built, postponed**: installer (step 6), no other PC to try it on; no release is published.
 - **Next**: Spotify, approach to be decided (Spotify's developer policy forbids voice control by an assistant).
 

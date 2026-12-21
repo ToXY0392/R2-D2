@@ -106,6 +106,64 @@ addEventListener('hashchange', () => location.reload());
       await answer('Les photos sont presque passées, les vidéos en sont au tiers, le tri est terminé.');
       await click(ind);
     },
+    // 11: next track
+    async () => {
+      fold();
+      await ask('Morceau suivant.');
+      await click($('mini').querySelector('[aria-label=Suivant]'));
+      $('mini').querySelector('.mt').innerHTML = 'Binary Sunset<small>John Williams · Spotify</small>';
+      await answer('Voilà « Binary Sunset ».');
+    },
+    // 12: find a document and sum it up
+    async () => {
+      await ask('Retrouve la facture d’électricité de novembre et résume-la.');
+      await answer('Trouvée dans Téléchargements. En bref :', rows([['Période', 'novembre'], ['Montant', '84,20 €'], ['À payer avant', '28 décembre']]));
+    },
+    // 13: new folder, then move
+    async () => {
+      await ask('Range-la dans un dossier Factures 2026.');
+      await answer('Dossier créé, facture rangée dedans. Rien n’a été écrasé.');
+    },
+    // 14: a copy shown in the conversation
+    async () => {
+      await ask('Copie aussi ce dossier sur la clé.');
+      task(72, 'Factures 2026', 'Copie vers la clé USB · 38 fichiers');
+      await answer('Copie en cours :', '<div class="card"><div class="gr"><span>Factures 2026 → Clé USB</span><em>72 %</em></div><span class="tbar"><b style="width:72%"></b></span></div>');
+    },
+    // 15: renaming many files, shown before doing it
+    async () => {
+      await ask('Renomme les photos du mariage avec leur date.');
+      await answer('Voici les premiers noms. Je renomme les 1 248 photos :', rows([['IMG_4021.jpg', '2026-09-12_001.jpg'], ['IMG_4022.jpg', '2026-09-12_002.jpg'], ['IMG_4023.jpg', '2026-09-12_003.jpg']]));
+    },
+    // 16: undo
+    async () => {
+      await ask('Finalement non, annule.');
+      await answer('Annulé. Les photos ont retrouvé leur nom.');
+    },
+    // 17: ZIP backup
+    async () => {
+      await ask('Sauvegarde mes documents en ZIP sur la clé.');
+      task(27, 'Sauvegarde Documents', 'Compression en ZIP · 3 412 fichiers');
+      await answer('Sauvegarde lancée. Une archive datée, rien n’est remplacé.');
+      await click(ind); await wait(2200);
+    },
+    // 18: report of the day
+    async () => {
+      fold();
+      await ask('Qu’est-ce qu’on a fait aujourd’hui ?');
+      await answer('Votre journée en quatre lignes :', rows([['Fichiers copiés', '1 624'], ['Dossiers créés', '5'], ['Envoyés à la Corbeille', '9'], ['Actions annulées', '1']]));
+    },
+    // 19: mail window
+    async () => {
+      await click(menu); await wait(500);
+      await click(item.mail.b); await wait(1800);
+    },
+    // 20: files window, over the conversation
+    async () => {
+      await click(item.mail.w.querySelector('.wx'));
+      await click(menu); await wait(500);
+      await click(item.files.b); await wait(1800);
+    },
   ];
 
   (async () => {
