@@ -57,6 +57,7 @@ public partial class MainWindow : Window
         SpaceLabels();
         Player.Colour = () => Deck.Colour;
         BuildCards();
+        CompositionTarget.Rendering += (_, _) => { if (GlowFrame.Colour.Color != Deck.Colour) GlowFrame.Colour.Color = Deck.Colour; };
         Arrive(Player, 30, 0);
         Arrive(TaskKey, -20, 0);
         Arrive(TaskList, 0, -10);

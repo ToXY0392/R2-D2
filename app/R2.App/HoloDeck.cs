@@ -207,6 +207,30 @@ public sealed class HoloKey : Decorator
     {
         double w = ActualWidth, h = ActualHeight;
         if (w < 24 || h < 20) return;
-        dc.DrawRectangle(HoloFrame.Card, Lit ? HoloFrame.LitLine : HoloFrame.Line, new Rect(.5, .5, w - 1, h - 1));
+        dc.DrawRectangle(Lit ? Hover : HoloFrame.Card, null, new Rect(.5, .5, w - 1, h - 1));
+        GlowFrame.Draw(dc, w, h);
+    }
+
+    private static readonly Brush Hover = new SolidColorBrush(Color.FromRgb(0x0F, 0x1C, 0x33));
+}
+
+/// <summary>The glowing outline of the buttons: the one around R2's lamps, in the same colour at every moment.</summary>
+public sealed class GlowFrame : FrameworkElement
+{
+    /// <summary>Shared by every button: changing its colour repaints them all.</summary>
+    public static readonly SolidColorBrush Colour = new(Color.FromRgb(0x6F, 0xD8, 0xFF));
+
+    protected override void OnRender(DrawingContext dc) => Draw(dc, ActualWidth, ActualHeight);
+
+    internal static void Draw(DrawingContext dc, double width, double height)
+    {
+        if (width < 8 || height < 8) return;
+        var edge = new Rect(.75, .75, width - 1.5, height - 1.5);
+        foreach (var (thickness, light) in new[] { (7.0, .07), (4.5, .13), (3.0, .25), (1.5, 1.0) })
+        {
+            dc.PushOpacity(light);
+            dc.DrawRectangle(null, new Pen(Colour, thickness), edge);
+            dc.Pop();
+        }
     }
 }

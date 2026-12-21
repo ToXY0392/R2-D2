@@ -148,6 +148,9 @@ footer #mini[data-slot]{padding:4px 8px 6px}
 #mini.playing{animation:beat .5s ease-out infinite}
 @keyframes beat{0%{box-shadow:-6px 0 18px 1px var(--al),0 -6px 18px 1px var(--at),6px 0 18px 1px var(--ar),0 6px 18px 1px var(--ab)}}
 @media (prefers-reduced-motion:reduce){#mini.playing{animation:none}}
+/* every boxed button wears R2's outline, in his colour of the moment */
+#menu,.gb,.mc button,.wb,.wx,#task{border:1px solid var(--r2,#6fd8ff)!important;box-shadow:0 0 8px var(--r2,#6fd8ff),inset 0 0 4px var(--r2,#6fd8ff)}
+#menu rect{stroke:none}
 </style></head><body>
 <canvas id="sky"></canvas>
 <div id="app">
@@ -186,7 +189,8 @@ const lx=$('lamps').getContext('2d'),COLS=20,cells=Array.from({length:COLS*5},()
 // glowing outline around the lamps: blue at rest, the colour of his mood while he speaks
 const MOODS={cri:'#ff3b30',colere:'#ff6a3d',peur:'#ff9a3d',joie:'#6fd8ff',fier:'#5aa8ff',moqueur:'#ffd23f',curieux:'#5fe8b8',triste:'#7b8cff',chuchote:'#c8e6ff'};
 let mood='joie';
-function outline(){const col=mode==3?MOODS[mood]:'#6fd8ff';$('lamps').style.boxShadow='0 0 0 2px '+col+',0 0 16px 2px '+col;
+function outline(){const col=mode==3?MOODS[mood]:'#6fd8ff';document.documentElement.style.setProperty('--r2',col);
+ $('lamps').style.boxShadow='0 0 0 2px '+col+',0 0 16px 2px '+col;
  for(const v of ['--al','--at','--ar','--ab'])$('mini').style.setProperty(v,col)}
 // keys: comlink (mic) and fighter (send)
 function keyCanvas(id,w,h){const cv=$(id).firstChild,k=devicePixelRatio||1;cv.width=w*k;cv.height=h*k;cv.style.width=w+'px';cv.style.height=h+'px';const c=cv.getContext('2d');c.scale(k,k);return c}

@@ -55,14 +55,11 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Edge" Background="#050B1A" BorderBrush="#C99A00" BorderThickness="1">
+                        <Grid Background="#050B1A">
+                            <r2:GlowFrame />
                             <Path Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Stroke="{StaticResource Yellow}" StrokeThickness="1.7" Width="20" Height="20" Stretch="Uniform"
                                   StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Edge" Property="BorderBrush" Value="#FFE066" /></Trigger>
-                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Edge" Property="BorderBrush" Value="#FFE066" /></Trigger>
-                        </ControlTemplate.Triggers>
+                        </Grid>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -231,7 +228,7 @@
                                 </Style>
                             </TextBlock.Style>
                         </TextBlock>
-                        <TextBox x:Name="Input" AutomationProperties.Name="Message" KeyDown="OnKey" TextChanged="OnTyped" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="42" MaxHeight="96" FontSize="17" FontWeight="SemiBold"
+                        <TextBox x:Name="Input" AutomationProperties.Name="Message" PreviewKeyDown="OnKey" TextChanged="OnTyped" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="42" MaxHeight="96" FontSize="17" FontWeight="SemiBold"
                                  Foreground="{StaticResource Yellow}" CaretBrush="{StaticResource Yellow}">
                             <TextBox.Template>
                                 <ControlTemplate TargetType="TextBox">
