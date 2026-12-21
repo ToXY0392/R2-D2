@@ -297,10 +297,8 @@ public partial class MainWindow : Window
     private async Task SendAsync()
     {
         var text = Input.Text.Trim();
-        if (text.Length == 0 || !SendButton.IsEnabled || _leaving) return;
-        _leaving = true;
-        await FadeInputAsync();
-        _leaving = false;
+        if (text.Length == 0 || !SendButton.IsEnabled) return;
+        Input.Clear();
         // A typed message replaces the one being dictated.
         if (_microphone is not null) StopListening();
         Add(Line(text), HorizontalAlignment.Right);
@@ -492,29 +490,6 @@ public partial class MainWindow : Window
     private void OnTyped(object sender, TextChangedEventArgs e) =>
         SendButton.Tag = Input.Text.Trim().Length > 0;
 
-    // True while the typed text rises and fades away: a second Enter must not send it twice.
-    private bool _leaving;
-
-    // The text leaves the bar by rising and fading, as if it flew up to the chat.
-    private async Task FadeInputAsync()
-    {
-        if (!SystemParameters.ClientAreaAnimation)
-        {
-            Input.Clear();
-            return;
-        }
-        var rise = new TranslateTransform();
-        Input.RenderTransform = rise;
-        var time = TimeSpan.FromMilliseconds(260);
-        Input.BeginAnimation(OpacityProperty, new DoubleAnimation(0, time));
-        rise.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-10, time));
-        await Task.Delay(time);
-        Input.Clear();
-        Input.BeginAnimation(OpacityProperty, null);
-        Input.Opacity = 1;
-        Input.RenderTransform = null;
-    }
-
     private void StopListening()
     {
         _microphone?.Dispose();
@@ -648,6 +623,18 @@ public partial class MainWindow : Window
     private static TextBlock Line(string text) => new() { Text = text, TextWrapping = TextWrapping.Wrap };
 
     // Sentences are plain subtitles; only the cards (settings, confirmations) have a frame.
+    // One movement for a new sentence: the whole conversation climbs to make room, like the start of a film.
+    private void Rise(FrameworkElement sentence)
+    {
+        UpdateLayout();
+        var climb = new TranslateTransform();
+        Thread.RenderTransform = climb;
+        var time = TimeSpan.FromMilliseconds(600);
+        var ease = new QuinticEase { EasingMode = EasingMode.EaseOut };
+        climb.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(sentence.ActualHeight + sentence.Margin.Bottom, 0, time) { EasingFunction = ease });
+        sentence.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, time) { EasingFunction = ease });
+    }
+
     private void Add(UIElement content, HorizontalAlignment side)
     {
         if (content is TextBlock sentence)
@@ -656,9 +643,9 @@ public partial class MainWindow : Window
             sentence.Foreground = (Brush)FindResource(own ? "Holo" : "Yellow");
             Aside(sentence, own);
             sentence.Margin = new Thickness(0, 0, 0, 8);
-            if (SystemParameters.ClientAreaAnimation) sentence.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(400)));
             Thread.Children.Add(sentence);
             Scroll.ScrollToEnd();
+            if (SystemParameters.ClientAreaAnimation) Rise(sentence);
             return;
         }
         if (content is FrameworkElement inside) inside.Margin = new Thickness(16, 14, 16, 14);
