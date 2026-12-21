@@ -47,10 +47,10 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        // Old subtitles fade as they leave the top. Never while a card waits for the user, and not when everything fits.
+        // Old subtitles fade as they rise. Never while a card waits for the user.
         var fade = Scroll.OpacityMask;
-        Scroll.OpacityMask = null;
-        Scroll.ScrollChanged += (_, _) => Scroll.OpacityMask = Scroll.ScrollableHeight > 0 && _waiting.Count == 0 ? fade : null;
+        Scroll.ScrollChanged += (_, _) => Scroll.OpacityMask = _waiting.Count == 0 ? fade : null;
+        Thread.LayoutUpdated += (_, _) => Recede();
         // The start-up screen says when it is over.
         Startup.Done += () => OnBoot(this, new RoutedEventArgs());
         ListenButton.ApplyTemplate();
@@ -119,6 +119,26 @@ public partial class MainWindow : Window
             if (operation.Outcome is not null) _operations.RemoveAt(i);
         }
         if (_operations.Count == 0) _follow.Stop();
+    }
+
+    // The further up a line is, the smaller and the closer to the middle: the recession of a film's opening.
+    // Only the drawing is scaled, so the layout, the links and the keys stay where they are expected.
+    private const double Far = .72;
+
+    private void Recede()
+    {
+        if (Scroll.ViewportHeight <= 0) return;
+        foreach (FrameworkElement line in Thread.Children)
+        {
+            var offset = VisualTreeHelper.GetOffset(line); // where the layout put it, whatever it is drawn like
+            var at = Thread.TranslatePoint(new Point(0, offset.Y + line.ActualHeight / 2), Scroll);
+            var scale = Far + (1 - Far) * Math.Clamp(at.Y / Scroll.ViewportHeight, 0, 1);
+            if (line.RenderTransform is not ScaleTransform transform || transform.IsFrozen) line.RenderTransform = transform = new ScaleTransform();
+            // Around the middle of the conversation, not of the line, so both sides draw closer together.
+            transform.CenterX = Thread.ActualWidth / 2 - offset.X;
+            transform.CenterY = line.ActualHeight / 2;
+            transform.ScaleX = transform.ScaleY = scale;
+        }
     }
 
     // A card on the conversation, only to stand out from the sentences: a dark plate with a thin line.
