@@ -12,6 +12,27 @@ public static partial class Subtitle
         return string.Join('\n', text.Split('\n').Select(line => line.Trim()).Where(line => line.Any(char.IsLetterOrDigit)));
     }
 
+    /// <summary>The mood R2 speaks the reply in. The model invents words of its own: an unknown or missing one is joy.</summary>
+    public static string Mood(string reply)
+    {
+        var found = MoodLine().Match(reply);
+        return (found.Success ? NameResolver.Flat(found.Groups[1].Value) : "") switch
+        {
+            "cri" => "cri",
+            "colere" => "colere",
+            "peur" => "peur",
+            "fier" or "fiere" => "fier",
+            "moqueur" => "moqueur",
+            "curieux" or "curieuse" => "curieux",
+            "triste" => "triste",
+            "chuchote" => "chuchote",
+            _ => "joie"
+        };
+    }
+
+    [GeneratedRegex(@"HUMEUR\s*:\s*(\w+)")]
+    private static partial Regex MoodLine();
+
     // A stage direction about its own sounds: *bip joyeux*.
     [GeneratedRegex(@"\*[^*\n]*\b(bip|boup|siffle|sifflement)[^*\n]*\*", RegexOptions.IgnoreCase)]
     private static partial Regex Stage();
