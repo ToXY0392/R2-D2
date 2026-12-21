@@ -18,6 +18,7 @@ public sealed class MicSetup : StackPanel, IDisposable
     private readonly CheckBox _read = Box("Lire et chercher dans les fichiers");
     private readonly CheckBox _write = Box("Créer, déplacer, renommer, copier");
     private readonly CheckBox _recycle = Box("Mettre à la Corbeille (avec confirmation)");
+    private readonly CheckBox _music = Box("Piloter la musique de Spotify");
     private Microphone? _microphone;
     private string? _understood; // the last sentence understood, kept on screen
 
@@ -37,19 +38,22 @@ public sealed class MicSetup : StackPanel, IDisposable
             Dispose();
             IsEnabled = false;
             Saved?.Invoke(new Settings(_devices.SelectedItem as string, _threshold.Value,
-                _read.IsChecked == true, _write.IsChecked == true, _recycle.IsChecked == true, Confirmed: true));
+                _read.IsChecked == true, _write.IsChecked == true, _recycle.IsChecked == true, Confirmed: true,
+                WatchDownloads: current.WatchDownloads, Music: _music.IsChecked == true));
         };
         _read.IsChecked = current.Read;
         _write.IsChecked = current.Write;
         _recycle.IsChecked = current.Recycle;
+        _music.IsChecked = current.Music;
         var all = new Button { Content = "Tout cocher", Margin = new Thickness(0, 6, 0, 14), HorizontalAlignment = HorizontalAlignment.Left };
-        all.Click += (_, _) => _read.IsChecked = _write.IsChecked = _recycle.IsChecked = true;
+        all.Click += (_, _) => _read.IsChecked = _write.IsChecked = _recycle.IsChecked = _music.IsChecked = true;
         var privacy = new Button { Content = "Confidentialité du micro (Windows)", Margin = new Thickness(0, 8, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
         privacy.Click += (_, _) => Process.Start(new ProcessStartInfo("ms-settings:privacy-microphone") { UseShellExecute = true });
         Children.Add(Text("Ce que R2-D2 a le droit de faire"));
         Children.Add(_read);
         Children.Add(_write);
         Children.Add(_recycle);
+        Children.Add(_music);
         Children.Add(all);
         Children.Add(Text("Réglage du micro"));
         Children.Add(_devices);

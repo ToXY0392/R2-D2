@@ -9,6 +9,7 @@
 | Create folders and text files, move, rename, copy; never overwrites | Change |
 | Send to the Recycle Bin, confirmed inside the chat | Recycle Bin |
 | Show a list or a sheet in a markdown window, and write it as a new `.md` file | Change for the file |
+| Spotify app: play, pause, next, previous, name the track, open a search (the user clicks what to play), through the Windows media controls: no account or web API | Music |
 | Journal and undo | — |
 | Progress bar in the conversation for long copies and moves, with a stop button | — |
 | File explorer in the menu (work in progress): browse drives and sticks, open, copy, move, rename, Recycle Bin, drag and drop | the user’s own clicks |
