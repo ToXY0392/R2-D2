@@ -47,4 +47,4 @@ Tool and permission names are the French identifiers used in `local/server.js`.
 
 ## 🛠️ Next
 
-See [ROADMAP.md](ROADMAP.md) and the GitHub Project **R2-D2 Roadmap**: Spotify, the new design, then the file explorer. The installer is built and postponed. Automations and integrations come later.
+See [ROADMAP.md](ROADMAP.md) and the GitHub Project **R2-D2 Roadmap**: the file explorer, then everyday speech. The installer is built and postponed. Automations and integrations come later.

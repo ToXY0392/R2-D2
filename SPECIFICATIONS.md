@@ -40,7 +40,7 @@ A stable **Windows 11 application** where R2 manages your files, by keyboard or 
 | R4 | Talk button: click to record, click again to send, with a live preview; speech-to-text on the PC, offline | ⏳ (draft uses the browser's online service) | ✅ |
 | R5 | New conversation button | ✅ | ✅ |
 | R6 | Richer R2 language: sound databases studied, licences first | ⏳ study | ⏳ study |
-| R7 | Console interface: cut corners, one thin blue line, menu drawer, state card with logic lamps, automatic start-up; motion off when Windows animations are off. Next design: [mockup](docs/design/maquette-r2.html), not in the app yet | — | ✅ |
+| R7 | Console interface: cut corners, one thin blue line, menu drawer, state card with logic lamps, automatic start-up; motion off when Windows animations are off. Current design: [mockup](docs/design/maquette-r2.html), ported to the app | — | ✅ |
 
 <img src="docs/assets/divider.svg" alt="" width="100%">
 
@@ -67,7 +67,7 @@ A stable **Windows 11 application** where R2 manages your files, by keyboard or 
 
 ## 6. Out of scope until the app is stable
 
-Automations, web use, encyclopedia, quiz, themes. Spotify is now the next item; how it is controlled is not decided. See [ROADMAP.md](ROADMAP.md).
+Automations, web use, encyclopedia, quiz, themes. Spotify is controlled through the Windows media controls (no web API). See [ROADMAP.md](ROADMAP.md).
 
 <img src="docs/assets/divider.svg" alt="" width="100%">
 

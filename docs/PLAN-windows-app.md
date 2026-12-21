@@ -1,6 +1,6 @@
 # R2 for Windows 11 — project plan
 
-> Date: 2026-12-21 · Status: steps 0 to 5, the console interface and reliability done ([app/](../app/README.md)). **Step 7, the file explorer, is a work in progress**: first version of 7a, 7b and 7c delivered (7c not yet tried on screen); design and 7d to do. Step 6 (installer, which does not download the small preview model yet) is built and postponed: no other PC to try it on. Ministral 3 14B kept. A new interface is drawn in [the mockup](design/maquette-r2.html), not in the app yet. Next: Spotify, approach to be decided ([roadmap](../ROADMAP.md)).
+> Date: 2026-12-21 · Status: steps 0 to 5, the console interface and reliability done ([app/](../app/README.md)). **Step 7, the file explorer, is a work in progress**: first version of 7a, 7b and 7c delivered (7c not yet tried on screen); design and 7d to do. Step 6 (installer, which does not download the small preview model yet) is built and postponed: no other PC to try it on. Ministral 3 14B kept. The interface of [the mockup](design/maquette-r2.html) is ported to the app, and Spotify is controlled through the Windows media controls. Next: see the [roadmap](../ROADMAP.md).
 
 ## Goal
 
@@ -34,8 +34,8 @@ A stable Windows 11 application: R2 manages your files. The current JavaScript a
 
 ## Interface — the console
 
-- One shape everywhere: cut corners, one thin blue line (panels, keys, cards). The next design is in [the mockup](design/maquette-r2.html).
-- In the next design the conversation has no bubbles and no background: it rises and fades like the start of a film, R2 on the left, the user on the right. Only copy and deletion questions (and the terminal later) get a card.
+- One shape everywhere: cut corners, one thin blue line (panels, keys, cards). The current design is in [the mockup](design/maquette-r2.html).
+- The conversation has no bubbles and no background: it rises and fades like the start of a film, R2 on the left, the user on the right. Only copy and deletion questions (and the terminal later) get a card.
 - A small card at the top centre holds R2's logic lamps (they follow his voice, in the colour of his mood) and says what he is doing: EN ATTENTE, RÉCEPTION, CALCUL EN COURS, TRANSMISSION. Square at the top, cut corners at the bottom.
 - The menu is a drawer sliding from the left; the settings and the file explorer are other pages of it.
 - A long copy or move shows a yellow segmented bar in the conversation, without a card; the card shows its percentage.
@@ -120,7 +120,7 @@ Idea from the owner: something like a gaming launcher inside R2. Scope not decid
 
 ## Not in the first version
 
-Automations, Spotify (now next in the roadmap), web use, encyclopedia, quiz, themes. They stay in the roadmap for later.
+Automations, web use, encyclopedia, quiz, themes. They stay in the roadmap for later.
 
 ## Risks
 
