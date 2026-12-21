@@ -24,6 +24,8 @@ if (args is ["entendre", var wav])
     return 0;
 }
 if (args is ["bench"]) return await Bench.RunAsync(http, url, model, places, roots);
+// "bench speech" runs 100 sentences, "bench speech 300" three hundred, "bench speech all" every one.
+if (args is ["bench", "speech", ..var more]) return await Bench.RunSpeechAsync(http, url, model, places, more switch { [] => 100, ["all"] => null, [var n] when int.TryParse(n, out var count) => count, _ => 100 });
 
 var data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "R2");
 Directory.CreateDirectory(data);

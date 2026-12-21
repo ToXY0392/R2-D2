@@ -79,7 +79,8 @@ public sealed class FileTools(FileEngine engine, IReadOnlyList<string> roots)
                 case "lire_fichier":
                     return Read(names.Existing(Arg("chemin")));
                 case "chercher":
-                    var found = engine.Search(names.Existing(Arg("dossier"), folder: true), Arg("texte"));
+                    var text = Arg("texte");
+                    var found = FileEngine.Order(SearchFolders(names, Arg("dossier")).SelectMany(f => engine.Search(f, text)).DistinctBy(e => e.Path), text).Take(50).ToList();
                     return found.Count == 0 ? "Aucun résultat." : string.Join('\n', found.Select(e => (e.IsFolder ? "[dossier] " : "") + e.Path));
                 case "creer_dossier":
                     var folder = names.Creation(Arg("chemin"));
@@ -113,6 +114,18 @@ public sealed class FileTools(FileEngine engine, IReadOnlyList<string> roots)
         {
             return "ERREUR : " + e.Message;
         }
+    }
+
+    // The folder the model gave, when it is one of the user's; otherwise all the user's folders, not a folder the model made up.
+    private IEnumerable<string> SearchFolders(NameResolver names, string given)
+    {
+        try
+        {
+            var folder = names.Existing(given, folder: true);
+            if (roots.Any(r => PathGuard.IsInside(folder, r))) return [folder];
+        }
+        catch (FileRefusedException) { }
+        return roots;
     }
 
     private static string Read(string path)

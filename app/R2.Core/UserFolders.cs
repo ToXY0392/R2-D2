@@ -16,5 +16,20 @@ public static class UserFolders
         ["Vidéos"] = Environment.GetFolderPath(Environment.SpecialFolder.MyVideos)
     };
 
-    public static IReadOnlyList<string> SearchRoots { get; } = Places.Values.Where(p => p != Home).Append(Home).Append(@"C:\Dev").ToList();
+    private static readonly string[] SystemFolders =
+        ["Windows", "Program Files", "Program Files (x86)", "ProgramData", "Users", "PerfLogs", "Recovery", "$Recycle.Bin", "System Volume Information", "Documents and Settings"];
+
+    /// <summary>The folders at the root of a drive that are the user's own (such as a Dev or Projects folder): not Windows, Program Files, ProgramData, other profiles, nor anything hidden or system.</summary>
+    public static IReadOnlyList<string> OpenFolders(string driveRoot)
+    {
+        try
+        {
+            return new DirectoryInfo(driveRoot).EnumerateDirectories()
+                .Where(d => !SystemFolders.Contains(d.Name, StringComparer.OrdinalIgnoreCase) && !d.Attributes.HasFlag(FileAttributes.Hidden) && !d.Attributes.HasFlag(FileAttributes.System) && d.LinkTarget is null)
+                .Select(d => d.FullName).ToList();
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { return []; }
+    }
+
+    public static IReadOnlyList<string> SearchRoots { get; } = Places.Values.Where(p => p != Home).Append(Home).Concat(OpenFolders(Path.GetPathRoot(Environment.SystemDirectory)!)).ToList();
 }

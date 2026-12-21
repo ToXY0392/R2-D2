@@ -25,6 +25,7 @@ public sealed class NameResolver(IReadOnlyList<string> roots, string asked)
     /// <summary>An existing item: the given path if it exists, otherwise the best match by name.</summary>
     public string Existing(string given, bool folder = false)
     {
+        given = Unfilled(given);
         Check(given);
         if (Path.IsPathFullyQualified(given) && Path.Exists(given) && (!folder || Directory.Exists(given))) return Path.GetFullPath(given);
         var parts = Segments(given);
@@ -73,6 +74,7 @@ public sealed class NameResolver(IReadOnlyList<string> roots, string asked)
 
     private string Written(string given, string source)
     {
+        given = Unfilled(given);
         Check(given);
         var full = Path.IsPathFullyQualified(given) ? Path.GetFullPath(given) : null;
         if (full is not null && Path.Exists(full)) return full;
@@ -96,7 +98,7 @@ public sealed class NameResolver(IReadOnlyList<string> roots, string asked)
         var parent = Path.GetDirectoryName(full)!;
         var parentName = Path.GetFileName(parent);
         // A new name stays next to its source unless the user named the other folder.
-        if (Mentioned(Path.GetFileName(home)) && !Mentioned(parentName)) return near;
+        if (!Mentioned(parentName)) return near;
         if (Directory.Exists(parent)) return full;
         var sibling = Path.Combine(home, parentName);
         return Path.Combine(Directory.Exists(sibling) ? sibling : Existing(parent, folder: true), name);
@@ -118,10 +120,22 @@ public sealed class NameResolver(IReadOnlyList<string> roots, string asked)
 
     private string Created(string given)
     {
+        given = Unfilled(given);
         Check(given);
         var parts = Segments(given);
         if (parts.Length == 0) throw new FileRefusedException("Chemin vide.");
-        if (Path.IsPathFullyQualified(given) && Directory.Exists(Path.GetDirectoryName(given))) return Path.GetFullPath(given);
+        if (Path.IsPathFullyQualified(given) && Directory.Exists(Path.GetDirectoryName(given)))
+        {
+            var full = Path.GetFullPath(given);
+            var parent = Path.GetDirectoryName(full)!;
+            // The model often writes the folder above the one the user named: take the named folder inside it.
+            if (Path.GetFileName(parent) is { Length: > 0 } parentName && !Mentioned(parentName))
+            {
+                var named = Directory.EnumerateDirectories(parent).Where(d => Mentioned(Path.GetFileName(d))).ToList();
+                if (named.Count == 1) return Path.Combine(named[0], Path.GetFileName(full));
+            }
+            return full;
+        }
         if (parts.Length < 2) return given;
         // A parent that exists nowhere is a new folder: keep the path as written.
         try { return Path.Combine(Existing(string.Join('\\', parts[..^1]), folder: true), parts[^1]); }
@@ -143,6 +157,11 @@ public sealed class NameResolver(IReadOnlyList<string> roots, string asked)
         return Mentioned(name) ? Find(name).FirstOrDefault(Directory.Exists) : null;
     }
 
+    // Spoken filler at the end of a sentence ("Archive patata", "Archive quoi") is not part of a name.
+    private static readonly Regex Filler = new(@"([\s\\/]+(patata|patati|quoi|hein|stp|merci|et tout|vite fait|tout de suite|maintenant|s['’]il te pla[iî]t))+$", RegexOptions.IgnoreCase);
+
+    private static string Unfilled(string given) => Filler.Replace(given.Trim(), "");
+
     // Network paths are never probed.
     private static void Check(string path)
     {
@@ -162,6 +181,8 @@ public sealed class NameResolver(IReadOnlyList<string> roots, string asked)
     {
         string Key(string text) => plural && Flat(text) is [.. var stem, 's'] ? stem : Flat(text);
         var want = Key(name);
+        // "la recette" names recette.txt: a name without extension also matches a file without its extension.
+        var stem = !Path.HasExtension(name);
         var found = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var queue = new Queue<(string Dir, int Depth)>(roots.Select(r => (r, 0)));
@@ -174,7 +195,7 @@ public sealed class NameResolver(IReadOnlyList<string> roots, string asked)
             foreach (var item in new DirectoryInfo(dir).EnumerateFileSystemInfos("*", options))
             {
                 if (Skipped.Contains(item.Name) || item.Name.StartsWith('.')) continue;
-                if (Key(item.Name) == want) found[item.FullName] = item.FullName;
+                if (Key(item.Name) == want || (stem && item is FileInfo && Key(Path.GetFileNameWithoutExtension(item.Name)) == want)) found[item.FullName] = item.FullName;
                 if (item is DirectoryInfo && item.LinkTarget is null && depth < 5) queue.Enqueue((item.FullName, depth + 1));
             }
         }
