@@ -25,6 +25,13 @@ public sealed class PreviewTests : IDisposable
     }
 
     [Fact]
+    public void Accents_survive_and_an_empty_file_gives_an_empty_text()
+    {
+        Assert.Equal("été à Noël", Preview.Text(Make("c.txt", System.Text.Encoding.UTF8.GetBytes("été à Noël"))));
+        Assert.Equal("", Preview.Text(Make("d.txt", [])));
+    }
+
+    [Fact]
     public void A_binary_or_missing_file_has_no_text()
     {
         Assert.Null(Preview.Text(Make("c.bin", [1, 0, 2, 0])));
